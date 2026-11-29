@@ -2,7 +2,7 @@
 
 Branch plan for the chunked terrain. Delete this file once the branch is merged and the design lives in the code.
 
-> `GOAL.md` lists chunked terrain as out of scope for Stage 1 (parked for Stage 5). Decide whether it is pulled into Stage 1, and update `GOAL.md` before building.
+> `GOAL.md` now has flat chunked terrain in Stage 1 (curved, planet-scale terrain stays in Stage 5).
 
 ## Requirements
 
@@ -15,8 +15,8 @@ Branch plan for the chunked terrain. Delete this file once the branch is merged 
 
 A height point id is a global lattice coordinate, not an index into storage. Heights come from a pure function of `(x, z)`, so nothing is stored per point.
 
-- `HeightPointId` is an `int64_t` packing `(ix, iz)`: `ix` in the top 32 bits, `iz` in the bottom 32. `inline` helpers `packId(ix, iz)` and `unpackId(id)`.
-- World position: `x = ix * POINT_SPACING_M`, `z = iz * POINT_SPACING_M`.
+- A height point id is an `int64_t` packing `(ix, iz)`: `ix` in the top 32 bits, `iz` in the bottom 32. `inline` helpers `packId(ix, iz)` and `unpackId(id)`.
+- World position: `x = ix * POINT_SPACE_M`, `z = iz * POINT_SPACE_M`.
 - Height: `noise.fbm(x * FREQ, z * FREQ, OCTAVES) * HEIGHT_SCALE_M`. Signed, never clamped, so it goes below 0 on its own. Optional `SEA_LEVEL_OFFSET_M` later.
 - Chunks are a grid on X and Z (Y is height). Chunk `(cx, cz)` starts at `ix0 = cx * (POINTS_PER_SIDE - 1)`, and `iz0` likewise for `cz`.
 
@@ -25,8 +25,8 @@ A height point id is a global lattice coordinate, not an index into storage. Hei
 | Name | Value | Meaning |
 |------|-------|---------|
 | `CHUNK_SIZE_M` | 32 | chunk edge length in metres |
-| `POINT_SPACING_M` | 2 | gap between height points |
-| `POINTS_PER_SIDE` | `CHUNK_SIZE_M / POINT_SPACING_M + 1` = 17 | points along one chunk edge |
+| `POINT_SPACE_M` | 2 | gap between height points |
+| `POINTS_PER_SIDE` | `CHUNK_SIZE_M / POINT_SPACE_M + 1` = 17 | points along one chunk edge |
 | `HEIGHT_SCALE_M`, `FREQ`, `OCTAVES` | tune in play | height amplitude, noise scale per metre, fbm layers (keep low for web) |
 
 ### Classes
@@ -34,12 +34,12 @@ A height point id is a global lattice coordinate, not an index into storage. Hei
 ```
 struct Chunk
   cx, cz                         // grid coordinate
-  vector<HeightPointId> points   // row-major, POINTS_PER_SIDE²
+  vector<int64_t> heightPoints  // row-major, POINTS_PER_SIDE²
 
 class Terrain
   Terrain(int64_t seed)          // builds Noise; no World reference
-  float   getHeight(HeightPointId) const        // metres, can be < 0
-  Vector3 getPosition(HeightPointId) const      // x, z from the id, y from getHeight
+  float   getHeight(int64_t) const        // metres, can be < 0
+  Vector3 getPosition(int64_t) const      // x, z from the id, y from getHeight
   vector<const Chunk*> getChunks(Vector3 centre, float radius)
   private: Noise noise; unordered_map<int64_t, Chunk> cache   // key = packId(cx, cz)
 ```
@@ -51,7 +51,7 @@ class Terrain
 1. Ignore `centre.y` (heightfield; only X and Z matter). Say so in a comment.
 2. Chunk range: `floor((centre.x ± radius) / CHUNK_SIZE_M)`, same for Z.
 3. For each `(cx, cz)` in the range, clamp the centre into the chunk's rectangle and keep the chunk only if that distance <= `radius` (chunks that touch the circle).
-4. Look the chunk up in `cache`; if missing, build `points` with `packId(ix0 + i, iz0 + j)` for `i`, `j` in `0..POINTS_PER_SIDE-1`. Return a pointer to it.
+4. Look the chunk up in `cache`; if missing, build `heightPoints` with `packId(ix0 + i, iz0 + j)` for `i`, `j` in `0..POINTS_PER_SIDE-1`. Return a pointer to it.
 
 ## Tricky parts
 
@@ -65,7 +65,7 @@ class Terrain
 
 1. Update `GOAL.md` for chunked terrain (or decide to defer it).
 2. `Terrain` takes `int64_t seed` and drops the `World` reference and the `unordered_map<Vector2, ...>` (no `Vector2` hash exists, and it isn't needed).
-3. Add the constants, `HeightPointId`, `packId` and `unpackId`.
+3. Add the constants, `packId` and `unpackId`.
 4. `getHeight` and `getPosition`.
 5. `Chunk` and the cache; build a chunk from its coordinate.
 6. `getChunks` with the range and circle test.
@@ -82,7 +82,7 @@ Each stage below is a small branch of its own, in this order. Mesh and draw must
 Check: the flat ground plane is gone and you walk over visible hills, with no cracks between chunks.
 
 - Per chunk, build one raylib `Mesh`: one vertex per height point (289 of them), position from `getPosition(id)`, two triangles per grid square (512 triangles), `UploadMesh` once. Draw it through a `DrawCommand` with `MatrixIdentity()`, like the ground plane today. Chunk vertices are already in world coordinates, so no per-chunk transform is needed.
-- Normals: central differences. For a point, `normal = normalise(h(x-1) - h(x+1), 2 * POINT_SPACING_M, h(z-1) - h(z+1))`, where `h` is `getHeight` on the neighbouring ids. Neighbour ids can be outside the chunk, which is why heights aren't stored in `Chunk`. This is what keeps lighting seamless across borders.
+- Normals: central differences. For a point, `normal = normalise(h(x-1) - h(x+1), 2 * POINT_SPACE_M, h(z-1) - h(z+1))`, where `h` is `getHeight` on the neighbouring ids. Neighbour ids can be outside the chunk, which is why heights aren't stored in `Chunk`. This is what keeps lighting seamless across borders.
 - Keep a `Chunk` to `Mesh` map. Build meshes for chunks that appear in `getChunks` and `UnloadMesh` the ones that leave. Cap how many meshes you build per frame (a few) so walking doesn't hitch.
 - Tricky: split every square along the same diagonal in every chunk, and use the same split in collision (stage 2). If the two disagree, the player floats or sinks relative to what they see.
 
@@ -119,7 +119,7 @@ Check: you can't see chunks pop in at the edge.
 ### 5. Tune and measure
 
 - Tune `HEIGHT_SCALE_M`, `FREQ` and `OCTAVES` in play. Plain noise gives even rolling hills. For variety, try raising the noise to a power (flat plains with sharp hills) or a ridged variant, and `fbm` octaves per web or native tier (the glsl330/glsl100 rule for quality tiers also applies to terrain settings).
-- Measure frame time on the lowest-spec machine. If it is slow: raise `POINT_SPACING_M`, drop octaves, shrink the radius, or reduce chunk builds per frame.
+- Measure frame time on the lowest-spec machine. If it is slow: raise `POINT_SPACE_M`, drop octaves, shrink the radius, or reduce chunk builds per frame.
 
 ### Later (park in `VISION.md`, not for this stage)
 
@@ -136,4 +136,4 @@ Check: you can't see chunks pop in at the edge.
 
 ## Open question
 
-Does the radius mean chunks that touch the circle (recommended, no holes at the edge of view) or chunks whose centre is inside it?
+Decided: the radius means chunks that touch the circle (no holes at the edge of view), not chunks whose centre is inside it.
