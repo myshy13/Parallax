@@ -4,9 +4,11 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <set>
 #include <utility>
+#include <vector>
 
 static int fails = 0, checks = 0;
 #define CHECK(cond, ...)                                              \

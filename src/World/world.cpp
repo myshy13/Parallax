@@ -2,8 +2,8 @@
 #include "Lighting/light.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
-#include "World/seedHelpers.hpp"
 #include "rlgl.h"
+#include "seedHelpers.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <raylib.h>
