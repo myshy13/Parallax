@@ -1,8 +1,9 @@
-#include "Terrain/Noise/noise.hpp"
+#include "noise.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <random>
+#include <utility>
 
 namespace {
 
@@ -29,11 +30,13 @@ inline float gradDot(int hash, float dx, float dy) {
 Noise::Noise(int64_t seed) {
   std::iota(perm.begin(), perm.begin() + PERM_SIZE, 0);
 
-  // seed_seq takes both 32-bit halves of the seed (and is the same on every platform)
+  // seed_seq takes both 32-bit halves of the seed
   std::seed_seq seq{static_cast<uint32_t>(seed),
                     static_cast<uint32_t>(static_cast<uint64_t>(seed) >> 32)};
   std::mt19937 rng(seq);
-  std::shuffle(perm.begin(), perm.begin() + PERM_SIZE, rng);
+  // Hand-written Fisher-Yates: std::shuffle differs between standard libraries.
+  for (int i = PERM_SIZE - 1; i > 0; i--)
+    std::swap(perm[i], perm[rng() % (i + 1)]);
 
   std::copy(perm.begin(), perm.begin() + PERM_SIZE, perm.begin() + PERM_SIZE);
 }
