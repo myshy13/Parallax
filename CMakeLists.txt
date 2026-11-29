@@ -70,3 +70,16 @@ else()
             ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:${name}>/assets)
     add_dependencies(${name} ${name}_resources)
 endif()
+
+# ==== tests (native only, off by default) ==== #
+option(BUILD_TESTS "Build the terrain tests" OFF)
+if(BUILD_TESTS AND NOT EMSCRIPTEN)
+    enable_testing()
+    add_executable(terrain_test
+        tests/terrain/terrain_test.cpp
+        src/Terrain/terrain.cpp
+        src/Terrain/Noise/noise.cpp)
+    target_include_directories(terrain_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(terrain_test PRIVATE raylib)
+    add_test(NAME terrain COMMAND terrain_test)
+endif()
