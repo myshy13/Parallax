@@ -16,8 +16,7 @@ Debug::Debug(const Player &player, const Input &input, const World &world)
 
 void Debug::update() {
   speed = Vector3Length(player.getVel());
-  if (input.pressed(Action::OpenDebug))
-    enabled = !enabled;
+  if (input.pressed(Action::OpenDebug)) enabled = !enabled;
 };
 
 float getAverage(const std::deque<float> &ar) {
@@ -30,23 +29,22 @@ void Debug::drawOverlays(float dt) {
 
   while (lastFrametimes.size() > AVERAGE_FRAMETIME_COUNT)
     lastFrametimes.pop_back();
-  if (!enabled)
-    return;
+  if (!enabled) return;
 
   int fps = GetFPS();
 
-  int ROW = 0;
+  int ROW          = 0;
   Vector2 startPos = {10, 10};
 
   int ROW_HEIGHT = 30;
-  int FONTSIZE = 20;
+  int FONTSIZE   = 20;
 
   float normalTime = std::clamp(world.getDayPhase(), 0.0f, 1.0f);
   int totalSeconds = static_cast<int>(std::round(normalTime * SECS_PER_DAY));
   if (totalSeconds >= SECS_PER_DAY) {
     totalSeconds = 0;
   }
-  int hours = totalSeconds / 3600;
+  int hours   = totalSeconds / 3600;
   int minutes = (totalSeconds % 3600) / 60;
   int seconds = totalSeconds % 60;
   std::stringstream worldTime{};
@@ -70,13 +68,12 @@ void Debug::drawOverlays(float dt) {
 }
 
 void Debug::drawBoxes() {
-  if (!enabled)
-    return;
-   // visual overlays
+  if (!enabled) return;
+  // visual overlays
   constexpr Color LINES_COLOUR = WHITE;
   // Radius per metre of distance; about 1 px at the render resolution.
   constexpr float LINES_RADIUS_PER_METRE = 0.005f;
-  Vector3 viewPos = player.getViewpoint().position;
+  Vector3 viewPos                        = player.getViewpoint().position;
 
   for (const OBB &o : world.getColliders()) {
     DrawOBB(o, LINES_COLOUR, viewPos, LINES_RADIUS_PER_METRE);

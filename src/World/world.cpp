@@ -47,7 +47,7 @@ World::World(Renderer &renderer)
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_NEG_Z_BOUNDS));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_POS_Z_BOUNDS));
 
-  Shader shader = renderer.getGroundShader();
+  Shader shader     = renderer.getGroundShader();
   int seedOffsetLoc = GetShaderLocation(shader, "seedOffset");
 
   Vector2 seedOffset = hashSeed(seed);
@@ -56,7 +56,7 @@ World::World(Renderer &renderer)
   dayLengthSecs = hashDayLength(seed);
   elapsed =
       0.248f *
-      dayLengthSecs; // player first starts in the world just before sunrise
+      dayLengthSecs;  // player first starts in the world just before sunrise
 
   skyColour = hashSkyColour(seed);
 
@@ -65,10 +65,10 @@ World::World(Renderer &renderer)
 
 void World::update(float dt) {
   elapsed += dt;
-  elapsed = std::fmod(elapsed, dayLengthSecs);
-  dayFactor = getDayFactor();
-  sunDirection = getSunDirection();
-  skyFactor = getSkyFactor();
+  elapsed         = std::fmod(elapsed, dayLengthSecs);
+  dayFactor       = getDayFactor();
+  sunDirection    = getSunDirection();
+  skyFactor       = getSkyFactor();
   Color tintedSun = getSunColour();
 
   int sunLight = renderer.getSunLight();
@@ -83,8 +83,8 @@ void World::update(float dt) {
   // dayFactor.
   Color dimmedSkyColour = ColorBrightness(skyColour, skyFactor - 1.0f);
   Color dimmedSunColour = ColorBrightness(tintedSun, skyFactor - 1.0f);
-  Color haze = ColorBrightness(WHITE, skyFactor - 1.0f);
-  Color horizonColour = ColorLerp(dimmedSkyColour, haze, HORIZON_HAZE);
+  Color haze            = ColorBrightness(WHITE, skyFactor - 1.0f);
+  Color horizonColour   = ColorLerp(dimmedSkyColour, haze, HORIZON_HAZE);
   renderer.getSky().update(dt, dimmedSkyColour, horizonColour, sunDirection,
                            dimmedSunColour);
 }
@@ -102,8 +102,8 @@ Color World::getSunColour() const {
       1.0f / (height + AIRMASS_OFFSET) - 1.0f / (1.0f + AIRMASS_OFFSET);
 
   Vector3 exponent = Vector3Scale(beta, -SUN_TINT_STRENGTH * extraAirmass);
-  Vector3 tint = {expf(exponent.x), expf(exponent.y), expf(exponent.z)};
-  Vector3 tinted = Vector3Multiply(sunColourVector, tint);
+  Vector3 tint     = {expf(exponent.x), expf(exponent.y), expf(exponent.z)};
+  Vector3 tinted   = Vector3Multiply(sunColourVector, tint);
 
   return ColorFromNormalized({tinted.x, tinted.y, tinted.z, 1.0f});
 }
@@ -146,7 +146,7 @@ World::~World() {
   UnloadModel(ground);
 }
 
-constexpr float TAU = 2.f * PI;
+constexpr float TAU          = 2.f * PI;
 constexpr float SUN_MODIFIER = .2f;
 
 Vector3 World::getSunDirection() const {
@@ -154,7 +154,7 @@ Vector3 World::getSunDirection() const {
   float angle = (0.5 - phase) * TAU;
 
   Vector3 vector = {std::sinf(angle), std::cosf(angle), SUN_MODIFIER};
-  vector = Vector3Normalize(vector);
+  vector         = Vector3Normalize(vector);
 
   return vector;
 }

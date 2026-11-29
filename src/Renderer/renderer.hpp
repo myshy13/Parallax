@@ -7,7 +7,7 @@
 
 struct DrawCommand {
   const Mesh *mesh;
-  const Material *material; // shader + uniforms/textures
+  const Material *material;  // shader + uniforms/textures
   Matrix transform;
 };
 
@@ -19,17 +19,17 @@ struct Batch {
 
 class Renderer {
 public:
-  Renderer(); // initialises the shader
+  Renderer();  // initialises the shader
   ~Renderer();
 
   // no copy operations
-  Renderer(const Renderer &) = delete;
+  Renderer(const Renderer &)            = delete;
   Renderer &operator=(const Renderer &) = delete;
 
   void submit(const DrawCommand &command) { queue.push_back(command); }
   void flush(
       Camera3D &camera, std::function<void()> drawOverlays = []() {
-      }); // draws everything in the queue
+      });  // draws everything in the queue
 
   // ==== getters ==== //
   const Shader &getShader() const { return shader; }
@@ -49,8 +49,8 @@ private:
   std::vector<DrawCommand> queue{};
 
   int sunLight;
-  Shader shader;       // lit shader for the ship
-  Shader groundShader; // makes gridlines
+  Shader shader;        // lit shader for the ship
+  Shader groundShader;  // makes gridlines
 
   Shader loadInstancedShader(const char *name);
 

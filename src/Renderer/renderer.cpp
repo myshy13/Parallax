@@ -24,14 +24,14 @@ static_assert(GLSL_VERSION == 330 || GLSL_VERSION == 100,
               "Invalid glsl version");
 Renderer::Renderer()
     : shader(loadInstancedShader("shader")),
-      groundShader(loadInstancedShader("ground")), sky() {
-
+      groundShader(loadInstancedShader("ground")),
+      sky() {
   setRenderTexture();
 
   lighting.addShader(shader);
   lighting.addShader(groundShader);
 
-  sunLight = lighting.createLight({3, 5, -4}, BLACK); // the sun, set by world
+  sunLight = lighting.createLight({3, 5, -4}, BLACK);  // the sun, set by world
 }
 
 Renderer::~Renderer() {
@@ -50,8 +50,7 @@ void Renderer::flush(Camera3D &camera, std::function<void()> drawOverlays) {
 
   // ==== build batches ==== //
   for (const DrawCommand &command : queue) {
-    if (!command.mesh || !command.material)
-      continue;
+    if (!command.mesh || !command.material) continue;
 
     // check it doesn't already exist yet
     auto it =
@@ -85,8 +84,8 @@ void Renderer::flush(Camera3D &camera, std::function<void()> drawOverlays) {
 }
 
 void Renderer::setRenderTexture() {
-  int width = GetScreenWidth() * RENDER_SCALE;
+  int width  = GetScreenWidth() * RENDER_SCALE;
   int height = GetScreenHeight() * RENDER_SCALE;
-  target = LoadRenderTexture(width, height);
+  target     = LoadRenderTexture(width, height);
   SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
 }

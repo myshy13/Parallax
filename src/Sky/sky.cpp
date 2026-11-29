@@ -7,17 +7,17 @@ Sky::Sky() {
   skyShader =
       LoadShader(TextFormat("assets/shaders/glsl%i/sky/sky.vs", GLSL_VERSION),
                  TextFormat("assets/shaders/glsl%i/sky/sky.fs", GLSL_VERSION));
-  Mesh sphereMesh = GenMeshSphere(1.0f, 16, 16);
-  dome = LoadModelFromMesh(sphereMesh);
+  Mesh sphereMesh          = GenMeshSphere(1.0f, 16, 16);
+  dome                     = LoadModelFromMesh(sphereMesh);
   dome.materials[0].shader = skyShader;
 
-  skyColourLoc = GetShaderLocation(skyShader, "skyColour");
+  skyColourLoc     = GetShaderLocation(skyShader, "skyColour");
   horizonColourLoc = GetShaderLocation(skyShader, "horizonColour");
-  sunDirLoc = GetShaderLocation(skyShader, "sunDir");
-  sunColourLoc = GetShaderLocation(skyShader, "sunColour");
-  sunRadiusLoc = GetShaderLocation(skyShader, "sunRadius");
-  viewPosLoc = GetShaderLocation(skyShader, "viewPos");
-  cloudOffsetLoc = GetShaderLocation(skyShader, "cloudOffset");
+  sunDirLoc        = GetShaderLocation(skyShader, "sunDir");
+  sunColourLoc     = GetShaderLocation(skyShader, "sunColour");
+  sunRadiusLoc     = GetShaderLocation(skyShader, "sunRadius");
+  viewPosLoc       = GetShaderLocation(skyShader, "viewPos");
+  cloudOffsetLoc   = GetShaderLocation(skyShader, "cloudOffset");
 
   const float sunRadiusValue = SUN_RADIUS;
   SetShaderValue(skyShader, sunRadiusLoc, &sunRadiusValue,
@@ -33,9 +33,9 @@ void Sky::update(float dt, Color skyColour, Color horizonColour,
                  Vector3 sunDirection, Color sunColour) {
   cloudOffset = Vector2Add(cloudOffset, Vector2Scale(CLOUD_WIND, dt));
 
-  Vector3 vecSkyColour = colourToVector(skyColour);
+  Vector3 vecSkyColour     = colourToVector(skyColour);
   Vector3 vecHorizonColour = colourToVector(horizonColour);
-  Vector3 vecSunColour = colourToVector(sunColour);
+  Vector3 vecSunColour     = colourToVector(sunColour);
 
   SetShaderValue(skyShader, skyColourLoc, &vecSkyColour, SHADER_UNIFORM_VEC3);
   SetShaderValue(skyShader, horizonColourLoc, &vecHorizonColour,

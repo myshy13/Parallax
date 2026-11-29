@@ -14,8 +14,7 @@ constexpr float MAX_STEP_SECONDS = 0.05f;
 Window::Window(const EngineConfig &conf) {
   SetConfigFlags(conf.flags);
   InitWindow(conf.width, conf.height, conf.title);
-  if (conf.targetFps > 0)
-    SetTargetFPS(conf.targetFps);
+  if (conf.targetFps > 0) SetTargetFPS(conf.targetFps);
 
 #ifndef __EMSCRIPTEN__
   ChangeDirectory(GetApplicationDirectory());
@@ -23,8 +22,8 @@ Window::Window(const EngineConfig &conf) {
 
   // window sizing
   int monitor = GetCurrentMonitor();
-  int width = GetMonitorWidth(monitor);
-  int height = GetMonitorHeight(monitor);
+  int width   = GetMonitorWidth(monitor);
+  int height  = GetMonitorHeight(monitor);
   SetWindowSize(width, height);
 
   SetWindowPosition(0, 0);
@@ -33,8 +32,12 @@ Window::Window(const EngineConfig &conf) {
 }
 
 Engine::Engine(const EngineConfig &conf)
-    : window(conf), renderer(), world(renderer), debug(player, input, world),
-      player(renderer, assets, input, world), input(makeInputSource()) {
+    : window(conf),
+      renderer(),
+      world(renderer),
+      debug(player, input, world),
+      player(renderer, assets, input, world),
+      input(makeInputSource()) {
   camera = {
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
 }
@@ -43,8 +46,7 @@ void Engine::run() {
   DisableCursor();
 
   while (!WindowShouldClose()) {
-    if (input.pressed(Action::Click) && !IsCursorHidden())
-      DisableCursor();
+    if (input.pressed(Action::Click) && !IsCursorHidden()) DisableCursor();
     float frameTime = GetFrameTime();
     float dt        = std::min(frameTime, MAX_STEP_SECONDS);
     // ==== update ==== //
@@ -59,9 +61,7 @@ void Engine::run() {
     world.draw();
 
     // ==== draw ==== //
-    renderer.flush(camera, [this]() {
-        debug.drawBoxes();
-    });
+    renderer.flush(camera, [this]() { debug.drawBoxes(); });
 
     BeginDrawing();
     ClearBackground(BLACK);

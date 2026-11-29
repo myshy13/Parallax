@@ -8,20 +8,20 @@
 #include <vector>
 
 constexpr float DAY_RAMP_START =
-    0.0f; // sun height where light starts; keep >= 0
-constexpr float DAY_RAMP_END = 0.25f; // sun height of full daylight
+    0.0f;  // sun height where light starts; keep >= 0
+constexpr float DAY_RAMP_END = 0.25f;  // sun height of full daylight
 
 constexpr float SKY_FACTOR_START = -.31f;
-constexpr float SKY_FACTOR_END = .1f;
+constexpr float SKY_FACTOR_END   = .1f;
 
 constexpr float SUN_TINT_STRENGTH =
-    0.06f;                              // how fast the sun reddens; 0.05-0.08
-constexpr float AIRMASS_OFFSET = 0.03f; // stops air mass blowing up at 0
+    0.06f;                               // how fast the sun reddens; 0.05-0.08
+constexpr float AIRMASS_OFFSET = 0.03f;  // stops air mass blowing up at 0
 
 constexpr float HORIZON_HAZE =
-    0.45f; // how far the horizon is paled toward white
+    0.45f;  // how far the horizon is paled toward white
 
-constexpr float AMBIENT_DAY_CEIL = 0.3f;
+constexpr float AMBIENT_DAY_CEIL    = 0.3f;
 constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
 
 // the sun's colour above the atmosphere; getSunColour() tints it by height
@@ -43,7 +43,7 @@ public:
   const std::vector<OBB> &getColliders() const { return colliders; }
 
   void update(float dt);
-  void draw(); // upload to renderer
+  void draw();  // upload to renderer
 
   Vector3 getSunDirection() const;
   float getDayFactor() const;

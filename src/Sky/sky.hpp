@@ -3,7 +3,7 @@
 #include <raylib.h>
 #include <raymath.h>
 
-constexpr float SUN_RADIUS = .05f;
+constexpr float SUN_RADIUS  = .05f;
 constexpr float DOME_RADIUS = 500.f;
 
 constexpr Vector2 CLOUD_WIND{.03f, .01f};
@@ -14,7 +14,7 @@ public:
   ~Sky();
 
   // no copy operations
-  Sky(const Sky &) = delete;
+  Sky(const Sky &)            = delete;
   Sky &operator=(const Sky &) = delete;
 
   void update(float dt, Color skyColour, Color horizonColour,

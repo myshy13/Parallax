@@ -14,7 +14,7 @@ Input::Input(std::unique_ptr<InputSource> inputSource)
 
 void Input::update() {
   previous = std::move(current);
-  current = {};
+  current  = {};
 
   source->poll(current);
 }

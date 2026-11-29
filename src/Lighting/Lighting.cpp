@@ -28,15 +28,13 @@ void Lighting::setAmbient(Color newAmbient) {
 // ==== lights ==== //
 Light *Lighting::findLight(int id) {
   for (auto &l : lights)
-    if (l.id == id)
-      return &l;
+    if (l.id == id) return &l;
   return nullptr;
 }
 
 // alpha is ignored
 int Lighting::createLight(Vector3 toLight, Color colour) {
-  if (lights.size() >= MAX_LIGHTS)
-    return -1;
+  if (lights.size() >= MAX_LIGHTS) return -1;
   if (Vector3Length(toLight) < MIN_DIR_LENGTH) {
     TraceLog(LOG_WARNING, "Lighting: light direction has zero length");
     return -1;
@@ -52,23 +50,21 @@ int Lighting::createLight(Vector3 toLight, Color colour) {
 std::optional<Light> Lighting::getLight(int id) const {
   auto it = std::find_if(lights.begin(), lights.end(),
                          [&](const Light &l) { return l.id == id; });
-  if (it == lights.end())
-    return std::nullopt;
+  if (it == lights.end()) return std::nullopt;
   return *it;
 }
 
 // newLight.id is ignored; the light keeps the id it was found by
 void Lighting::setLight(int id, const Light &newLight) {
   Light *light = findLight(id);
-  if (light == nullptr)
-    return;
+  if (light == nullptr) return;
   if (Vector3Length(newLight.dir) < MIN_DIR_LENGTH) {
     TraceLog(LOG_WARNING, "Lighting: light direction has zero length");
     return;
   }
   *light     = newLight;
-  light->id  = id;                           // ensure the id isn't broken
-  light->dir = Vector3Normalize(light->dir); // shader expects a unit vector
+  light->id  = id;                            // ensure the id isn't broken
+  light->dir = Vector3Normalize(light->dir);  // shader expects a unit vector
 }
 
 void Lighting::removeLight(int id) {

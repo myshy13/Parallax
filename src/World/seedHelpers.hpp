@@ -5,9 +5,9 @@
 
 // ==== seed hashing ==== //
 constexpr uint32_t HASH_MULTIPLIER = 0x45d9f3bu;
-constexpr uint32_t SECOND_STREAM = 0x9e3779b9u; // odd const; keeps y != x
-constexpr uint32_t OFFSET_STEPS = 1000; // offsets land in 0..100 in 0.1 steps
-constexpr float OFFSET_DIVISOR = 10.0f;
+constexpr uint32_t SECOND_STREAM   = 0x9e3779b9u;  // odd const; keeps y != x
+constexpr uint32_t OFFSET_STEPS = 1000;  // offsets land in 0..100 in 0.1 steps
+constexpr float OFFSET_DIVISOR  = 10.0f;
 
 // Scrambles the bits so nearby seeds give unrelated results.
 inline uint32_t mixBits(uint32_t x) {
@@ -29,12 +29,12 @@ inline Vector2 hashSeed(uint32_t seed) {
 
 // ==== day length ==== //
 constexpr uint32_t DAY_STREAM_A =
-    0x85ebca6bu; // each stream must differ, or the average stops being a bell
-constexpr uint32_t DAY_STREAM_B = 0xc2b2ae35u;
-constexpr uint32_t DAY_STREAM_C = 0x27d4eb2fu;
-constexpr float UNIT_FLOAT_SCALE = 1.0f / 16777216.0f; // 1 / 2^24
-constexpr float MIN_DAY_MINUTES = 10.0f;
-constexpr float DAY_RANGE_MINUTES = 20.0f; // min + range = 30, mean = 20
+    0x85ebca6bu;  // each stream must differ, or the average stops being a bell
+constexpr uint32_t DAY_STREAM_B    = 0xc2b2ae35u;
+constexpr uint32_t DAY_STREAM_C    = 0x27d4eb2fu;
+constexpr float UNIT_FLOAT_SCALE   = 1.0f / 16777216.0f;  // 1 / 2^24
+constexpr float MIN_DAY_MINUTES    = 10.0f;
+constexpr float DAY_RANGE_MINUTES  = 20.0f;  // min + range = 30, mean = 20
 constexpr float SECONDS_PER_MINUTE = 60.0f;
 
 // Maps a hash to [0, 1); the top 24 bits fit a float exactly, so 1.0 can't
@@ -46,9 +46,9 @@ inline float hashToUnit(uint32_t hash) {
 // Bell-shaped day length in seconds (10 to 30 minutes, mean 20) from the
 // average of three hashes.
 inline float hashDayLength(uint32_t seed) {
-  float a = hashToUnit(mixBits(seed ^ DAY_STREAM_A));
-  float b = hashToUnit(mixBits(seed ^ DAY_STREAM_B));
-  float c = hashToUnit(mixBits(seed ^ DAY_STREAM_C));
+  float a       = hashToUnit(mixBits(seed ^ DAY_STREAM_A));
+  float b       = hashToUnit(mixBits(seed ^ DAY_STREAM_B));
+  float c       = hashToUnit(mixBits(seed ^ DAY_STREAM_C));
   float average = (a + b + c) / 3.0f;
 
   return (MIN_DAY_MINUTES + DAY_RANGE_MINUTES * average) * SECONDS_PER_MINUTE;
@@ -59,13 +59,13 @@ inline float hashDayLength(uint32_t seed) {
 constexpr uint32_t SKY_STREAM_HUE        = 0x165667b1u;
 constexpr uint32_t SKY_STREAM_SATURATION = 0x61c88647u;
 constexpr uint32_t SKY_STREAM_VALUE      = 0x7feb352du;
-constexpr float MIN_SKY_HUE              = 200.0f; // cyan is 180, so skip it
+constexpr float MIN_SKY_HUE              = 200.0f;  // cyan is 180, so skip it
 constexpr float MAX_SKY_HUE              = 249.0f;
 constexpr float SKY_HUE_RANGE            = MAX_SKY_HUE - MIN_SKY_HUE;
 constexpr float MIN_SKY_SATURATION       = 0.25f;
-constexpr float SKY_SATURATION_RANGE     = 0.5f; // 0.25 to 0.75, never neon
+constexpr float SKY_SATURATION_RANGE     = 0.5f;  // 0.25 to 0.75, never neon
 constexpr float MIN_SKY_VALUE            = 0.6f;
-constexpr float SKY_VALUE_RANGE          = 0.35f; // 0.6 to 0.95, never murky
+constexpr float SKY_VALUE_RANGE          = 0.35f;  // 0.6 to 0.95, never murky
 
 // Mid-day sky colour: azure to blue, saturation and brightness kept moderate.
 inline Color hashSkyColour(uint32_t seed) {
@@ -73,9 +73,10 @@ inline Color hashSkyColour(uint32_t seed) {
   float saturationUnit = hashToUnit(mixBits(seed ^ SKY_STREAM_SATURATION));
   float valueUnit      = hashToUnit(mixBits(seed ^ SKY_STREAM_VALUE));
 
-  return ColorFromHSV(MIN_SKY_HUE + SKY_HUE_RANGE * hueUnit,
-                      MIN_SKY_SATURATION + SKY_SATURATION_RANGE * saturationUnit,
-                      MIN_SKY_VALUE + SKY_VALUE_RANGE * valueUnit);
+  return ColorFromHSV(
+      MIN_SKY_HUE + SKY_HUE_RANGE * hueUnit,
+      MIN_SKY_SATURATION + SKY_SATURATION_RANGE * saturationUnit,
+      MIN_SKY_VALUE + SKY_VALUE_RANGE * valueUnit);
 }
 
 // ==== cloud origin ==== //

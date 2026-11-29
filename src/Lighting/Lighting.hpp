@@ -5,7 +5,7 @@
 #include <raylib.h>
 #include <vector>
 
-constexpr int MAX_LIGHTS = 4; // must stay in sync with shaders
+constexpr int MAX_LIGHTS         = 4;  // must stay in sync with shaders
 constexpr Vector3 defaultAmbient = {0.3, 0.3, 0.3};
 
 // a copy of the shader (only its id is used) and where its uniforms live

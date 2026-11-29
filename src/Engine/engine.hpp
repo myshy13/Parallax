@@ -14,7 +14,7 @@ struct EngineConfig {
 
   const char *title{"Parallax"};
 
-  int targetFps = 0; // 0 means automatic (raylib handles it)
+  int targetFps  = 0;  // 0 means automatic (raylib handles it)
   double fixedDt = 1.0 / 60.0;
 
   unsigned flags = FLAG_VSYNC_HINT;
@@ -25,7 +25,7 @@ struct Window {
   ~Window() { CloseWindow(); }
 
   // copy protection
-  Window(const Window &) = delete;
+  Window(const Window &)            = delete;
   Window &operator=(const Window &) = delete;
 };
 
@@ -34,13 +34,13 @@ public:
   explicit Engine(const EngineConfig &conf);
 
   // copy protection
-  Engine(const Engine &) = delete;
+  Engine(const Engine &)            = delete;
   Engine &operator=(const Engine &) = delete;
 
   void run();
 
 private:
-  Window window; // must stay first
+  Window window;  // must stay first
   Assets assets;
   Renderer renderer;
 

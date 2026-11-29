@@ -10,8 +10,8 @@
 class InputGamepad : public InputSource {
 private:
   // Per second, so the feel doesn't change with the frame rate.
-  static constexpr float CURSOR_SPEED  = 600.0f;  // pixels
-  static constexpr float LOOK_SPEED    = 1200.0f; // mouse-delta units
+  static constexpr float CURSOR_SPEED  = 600.0f;   // pixels
+  static constexpr float LOOK_SPEED    = 1200.0f;  // mouse-delta units
   static constexpr float DRIFT_MAXIMUM = 0.1f;
 
   // SDL_GameControllerDB (zlib), copied next to the other assets
@@ -24,9 +24,9 @@ private:
 
   // Xbox names; an action can sit on several buttons, and a button on several actions
   static constexpr Bind BINDS[] = {
-      {Action::Jump, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},     // A
-      {Action::Click, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},    // A: menus only
-      {Action::OpenDebug, GAMEPAD_BUTTON_LEFT_FACE_DOWN}, // Left DPad down
+      {Action::Jump, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},      // A
+      {Action::Click, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},     // A: menus only
+      {Action::OpenDebug, GAMEPAD_BUTTON_LEFT_FACE_DOWN},  // Left DPad down
   };
 
   Vector2 cursor{0, 0};
@@ -46,11 +46,9 @@ public:
   }
 
   void poll(InputState &state) override {
-    if (!IsGamepadAvailable(0))
-      return;
+    if (!IsGamepadAvailable(0)) return;
 
-    if (IsWindowResized())
-      windowResized = true;
+    if (IsWindowResized()) windowResized = true;
     if (windowResized) {
       cursor = {(float)GetScreenWidth() / 2, (float)GetScreenHeight() / 2};
       windowResized = false;
@@ -59,15 +57,14 @@ public:
 
     for (const Bind &b : BINDS) {
       // Click is menu-only: A also jumps, and must not click while playing
-      if (b.action == Action::Click && !cursorVisible)
-        continue;
+      if (b.action == Action::Click && !cursorVisible) continue;
       if (IsGamepadButtonDown(0, b.button)) {
         state.actions.set(static_cast<size_t>(b.action));
       }
     }
 
-    Vector2 leftMovement = {GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_X),
-                            GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y)};
+    Vector2 leftMovement  = {GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_X),
+                             GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y)};
     Vector2 rightMovement = {GetGamepadAxisMovement(0, GAMEPAD_AXIS_RIGHT_X),
                              GetGamepadAxisMovement(0, GAMEPAD_AXIS_RIGHT_Y)};
 
@@ -89,8 +86,8 @@ public:
     }
 
     state.pointer = cursor;
-    state.look = rightMovement * (LOOK_SPEED * dt);
-    state.move = {leftMovement.x, -leftMovement.y};
+    state.look    = rightMovement * (LOOK_SPEED * dt);
+    state.move    = {leftMovement.x, -leftMovement.y};
   };
 
   void setCursorStyle(MouseCursor style) override { pendingCursor = style; }
@@ -104,7 +101,7 @@ public:
 
   void setMouseLook(bool mouseLook) override {
     cursorVisible = !mouseLook;
-    cursor = {(float)GetScreenWidth() / 2, (float)GetScreenHeight() / 2};
+    cursor        = {(float)GetScreenWidth() / 2, (float)GetScreenHeight() / 2};
   }
 };
 
