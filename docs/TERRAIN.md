@@ -20,10 +20,12 @@ A height point id is a global lattice coordinate, not an index into storage. Hei
 - Height: `noise.fbm(x * FREQ, z * FREQ, OCTAVES) * HEIGHT_SCALE_M`. Signed, never clamped, so it goes below 0 on its own. Optional `SEA_LEVEL_OFFSET_M` later.
 - Chunks are a grid on X and Z (Y is height). Chunk `(cx, cz)` starts at `ix0 = cx * (POINTS_PER_SIDE - 1)`, and `iz0` likewise for `cz`.
 
+> Rather than using the common FastNoise library, I preffered a simpler approach and used 1 class to do 1 thing, rather than the many things that FastNoise does.
+
 ### Constants (starting values)
 
 | Name | Value | Meaning |
-|------|-------|---------|
+| ------ | ------- | --------- |
 | `CHUNK_SIZE_M` | 32 | chunk edge length in metres |
 | `POINT_SPACE_M` | 2 | gap between height points |
 | `POINTS_PER_SIDE` | `CHUNK_SIZE_M / POINT_SPACE_M + 1` = 17 | points along one chunk edge |
@@ -31,17 +33,21 @@ A height point id is a global lattice coordinate, not an index into storage. Hei
 
 ### Classes
 
-```
-struct Chunk
+```cpp
+struct Chunk {
   cx, cz                         // grid coordinate
   vector<int64_t> heightPoints  // row-major, POINTS_PER_SIDE²
+}
 
-class Terrain
+class Terrain {
   Terrain(int64_t seed)          // builds Noise; no World reference
   float   getHeight(int64_t) const        // metres, can be < 0
   Vector3 getPosition(int64_t) const      // x, z from the id, y from getHeight
   vector<const Chunk*> getChunks(Vector3 centre, float radius)
-  private: Noise noise; unordered_map<int64_t, Chunk> cache   // key = packId(cx, cz)
+private:
+  Noise noise; // perlin noise, specifically
+  unordered_map<int64_t, Chunk> cache   // key = packId(cx, cz)
+}
 ```
 
 `getPosition` is the one addition to the requirements: a mesh builder needs it, because ids alone don't say where a point is.

@@ -11,15 +11,15 @@
 #include <vector>
 
 static int fails = 0, checks = 0;
-#define CHECK(cond, ...)                                              \
-  do {                                                                \
-    ++checks;                                                         \
-    if (!(cond)) {                                                    \
-      ++fails;                                                        \
-      std::printf("FAIL %s:%d: %s | ", __FILE__, __LINE__, #cond);    \
-      std::printf(__VA_ARGS__);                                       \
-      std::printf("\n");                                              \
-    }                                                                 \
+#define CHECK(cond, ...)                                           \
+  do {                                                             \
+    ++checks;                                                      \
+    if (!(cond)) {                                                 \
+      ++fails;                                                     \
+      std::printf("FAIL %s:%d: %s | ", __FILE__, __LINE__, #cond); \
+      std::printf(__VA_ARGS__);                                    \
+      std::printf("\n");                                           \
+    }                                                              \
   } while (0)
 
 using Set = std::set<std::pair<int, int>>;
@@ -27,8 +27,10 @@ using Set = std::set<std::pair<int, int>>;
 // Independent reference: chunk kept iff its [cx*32,(cx+1)*32] x [cz*32,(cz+1)*32] rect is within radius (closed).
 static Set reference(double x, double z, double r) {
   Set s;
-  int lo = (int)std::floor((x - r) / CHUNK_SIZE_M) - 3, hi = (int)std::floor((x + r) / CHUNK_SIZE_M) + 3;
-  int loz = (int)std::floor((z - r) / CHUNK_SIZE_M) - 3, hiz = (int)std::floor((z + r) / CHUNK_SIZE_M) + 3;
+  int lo  = (int)std::floor((x - r) / CHUNK_SIZE_M) - 3,
+      hi  = (int)std::floor((x + r) / CHUNK_SIZE_M) + 3;
+  int loz = (int)std::floor((z - r) / CHUNK_SIZE_M) - 3,
+      hiz = (int)std::floor((z + r) / CHUNK_SIZE_M) + 3;
   for (int cx = lo; cx <= hi; cx++)
     for (int cz = loz; cz <= hiz; cz++) {
       double x0 = cx * (double)CHUNK_SIZE_M, x1 = x0 + CHUNK_SIZE_M;
@@ -53,7 +55,9 @@ static void printSet(const char *name, const Set &s) {
 }
 
 static void testPack() {
-  const int vals[] = {0, 1, -1, 2, -2, 16, -16, 12345, -12345, 1 << 20, -(1 << 20), INT_MAX, INT_MIN, INT_MAX - 1, INT_MIN + 1};
+  const int vals[] = {0,          1,       -1,      2,           -2,
+                      16,         -16,     12345,   -12345,      1 << 20,
+                      -(1 << 20), INT_MAX, INT_MIN, INT_MAX - 1, INT_MIN + 1};
   for (int a : vals)
     for (int b : vals) {
       GridCoord g = unpackId(packId(a, b));
@@ -65,7 +69,8 @@ static void testPack() {
     for (int b = -20; b <= 20; b++) ids.insert(packId(a, b));
   CHECK(ids.size() == 41u * 41u, "collisions: %zu ids", ids.size());
   CHECK(packId(1, 0) == (int64_t(1) << 32), "layout");
-  CHECK(packId(0, -1) == int64_t(0xFFFFFFFFu), "iz=-1 must not sign-extend into ix");
+  CHECK(packId(0, -1) == int64_t(0xFFFFFFFFu),
+        "iz=-1 must not sign-extend into ix");
   CHECK(packId(-1, 0) == int64_t(-1) * (int64_t(1) << 32), "ix=-1");
 }
 
@@ -85,30 +90,41 @@ static void testSeeds() {
   // Seed is int64_t per spec: seeds differing only in the high 32 bits should give different terrain.
   Terrain hi1(1), hi2((int64_t(1) << 32) | 1);
   int hiDiff = 0;
-  for (int ix = 1; ix < 200; ix += 3) hiDiff += hi1.getHeight(packId(ix, ix * 3 + 1)) != hi2.getHeight(packId(ix, ix * 3 + 1));
-  CHECK(hiDiff > 0, "seeds 1 and 2^32+1 give identical terrain (%d differ of 67)", hiDiff);
+  for (int ix = 1; ix < 200; ix += 3)
+    hiDiff += hi1.getHeight(packId(ix, ix * 3 + 1)) !=
+              hi2.getHeight(packId(ix, ix * 3 + 1));
+  CHECK(hiDiff > 0,
+        "seeds 1 and 2^32+1 give identical terrain (%d differ of 67)", hiDiff);
 }
 
 static void testChunkContents(Terrain &t, int cx, int cz) {
   const Chunk *c = nullptr;
-  float x = cx * CHUNK_SIZE_M + CHUNK_SIZE_M / 2.0f, z = cz * CHUNK_SIZE_M + CHUNK_SIZE_M / 2.0f;
+  float x        = cx * CHUNK_SIZE_M + CHUNK_SIZE_M / 2.0f,
+        z        = cz * CHUNK_SIZE_M + CHUNK_SIZE_M / 2.0f;
   for (const Chunk *p : t.getChunks({x, 0, z}, 0.5f))
     if (p->cx == cx && p->cz == cz) c = p;
   CHECK(c != nullptr, "chunk (%d,%d) not returned", cx, cz);
   if (!c) return;
-  CHECK(c->heightPoints.size() == size_t(POINTS_PER_SIDE * POINTS_PER_SIDE), "size %zu", c->heightPoints.size());
+  CHECK(c->heightPoints.size() == size_t(POINTS_PER_SIDE * POINTS_PER_SIDE),
+        "size %zu", c->heightPoints.size());
   bool ok = true;
   for (int j = 0; j < POINTS_PER_SIDE && ok; j++)
     for (int i = 0; i < POINTS_PER_SIDE && ok; i++) {
       GridCoord g = unpackId(c->heightPoints[j * POINTS_PER_SIDE + i]);
-      ok = g.ix == cx * (POINTS_PER_SIDE - 1) + i && g.iz == cz * (POINTS_PER_SIDE - 1) + j;
-      if (!ok) std::printf("    chunk(%d,%d) [%d,%d] -> (%d,%d)\n", cx, cz, i, j, g.ix, g.iz);
+      ok          = g.ix == cx * (POINTS_PER_SIDE - 1) + i &&
+           g.iz == cz * (POINTS_PER_SIDE - 1) + j;
+      if (!ok)
+        std::printf("    chunk(%d,%d) [%d,%d] -> (%d,%d)\n", cx, cz, i, j, g.ix,
+                    g.iz);
     }
   CHECK(ok, "row-major ids for chunk (%d,%d)", cx, cz);
   // First and last point sit on the chunk's world corners.
-  Vector3 p0 = t.getPosition(c->heightPoints.front()), p1 = t.getPosition(c->heightPoints.back());
-  CHECK(p0.x == cx * CHUNK_SIZE_M && p0.z == cz * CHUNK_SIZE_M, "corner0 (%g,%g)", p0.x, p0.z);
-  CHECK(p1.x == (cx + 1) * CHUNK_SIZE_M && p1.z == (cz + 1) * CHUNK_SIZE_M, "corner1 (%g,%g)", p1.x, p1.z);
+  Vector3 p0 = t.getPosition(c->heightPoints.front()),
+          p1 = t.getPosition(c->heightPoints.back());
+  CHECK(p0.x == cx * CHUNK_SIZE_M && p0.z == cz * CHUNK_SIZE_M,
+        "corner0 (%g,%g)", p0.x, p0.z);
+  CHECK(p1.x == (cx + 1) * CHUNK_SIZE_M && p1.z == (cz + 1) * CHUNK_SIZE_M,
+        "corner1 (%g,%g)", p1.x, p1.z);
 }
 
 static const Chunk *chunkAt(Terrain &t, int cx, int cz) {
@@ -119,17 +135,21 @@ static const Chunk *chunkAt(Terrain &t, int cx, int cz) {
 
 // Shared border between (cx,cz) and its +X neighbour, and its +Z neighbour.
 static void testBorders(Terrain &t, int cx, int cz) {
-  const Chunk *a = chunkAt(t, cx, cz), *r = chunkAt(t, cx + 1, cz), *u = chunkAt(t, cx, cz + 1);
+  const Chunk *a = chunkAt(t, cx, cz), *r = chunkAt(t, cx + 1, cz),
+              *u = chunkAt(t, cx, cz + 1);
   CHECK(a && r && u, "missing chunks near (%d,%d)", cx, cz);
   if (!(a && r && u)) return;
   constexpr int N = POINTS_PER_SIDE;
-  bool ok = true;
+  bool ok         = true;
   for (int k = 0; k < N; k++) {
-    int64_t ea = a->heightPoints[k * N + (N - 1)], er = r->heightPoints[k * N + 0];
-    int64_t na = a->heightPoints[(N - 1) * N + k], nu = u->heightPoints[0 * N + k];
-    Vector3 pa = t.getPosition(ea), pr = t.getPosition(er), qa = t.getPosition(na), qu = t.getPosition(nu);
-    if (ea != er || na != nu || pa.x != pr.x || pa.y != pr.y || pa.z != pr.z || qa.x != qu.x || qa.y != qu.y ||
-        qa.z != qu.z) {
+    int64_t ea = a->heightPoints[k * N + (N - 1)],
+            er = r->heightPoints[k * N + 0];
+    int64_t na = a->heightPoints[(N - 1) * N + k],
+            nu = u->heightPoints[0 * N + k];
+    Vector3 pa = t.getPosition(ea), pr = t.getPosition(er),
+            qa = t.getPosition(na), qu = t.getPosition(nu);
+    if (ea != er || na != nu || pa.x != pr.x || pa.y != pr.y || pa.z != pr.z ||
+        qa.x != qu.x || qa.y != qu.y || qa.z != qu.z) {
       ok = false;
       std::printf("    border mismatch at (%d,%d) k=%d\n", cx, cz, k);
     }
@@ -139,38 +159,65 @@ static void testBorders(Terrain &t, int cx, int cz) {
 
 static void testGetChunks() {
   Terrain t(7);
-  struct C { float x, y, z, r; };
+  struct C {
+    float x, y, z, r;
+  };
   const C cases[] = {
-      {16, 0, 16, 1},      {-16, 0, 16, 1},     {16, 0, -16, 1},     {-16, 0, -16, 1},   // quadrants
-      {100, 0, -70, 10},   {-100, 0, 70, 10},   {-500.5f, 0, -333.25f, 40},              // negative coords
-      {16, 0, 16, 0},      {-16, 0, -16, 0},    {5, 0, 5, 5},        {5, 0, 5, 200},     // radius 0, small, large
-      {0, 0, 0, 1},        {32, 0, 32, 1},      {-32, 0, -32, 1},    {64, 0, -32, 50},  // corners, r > 0
-      {16, 999, 16, 20},   {16, -999, 16, 20},                                            // y ignored
-      {0, 0, 0, 0},        {32, 0, 16, 0},      {-32, 0, 16, 0},     {16, 0, 0, 0},      // on edge/corner, r = 0
-      {40, 0, 16, 8},      {-24, 0, 16, 8},     {16, 0, 0, 16},                           // circle reaches edge exactly
-      {16, 0, 16, 16},     {16, 0, 16, 32.0f * std::sqrt(2.0f) / 2},                       // tangent to edges
+      {16, 0, 16, 1},
+      {-16, 0, 16, 1},
+      {16, 0, -16, 1},
+      {-16, 0, -16, 1},  // quadrants
+      {100, 0, -70, 10},
+      {-100, 0, 70, 10},
+      {-500.5f, 0, -333.25f, 40},  // negative coords
+      {16, 0, 16, 0},
+      {-16, 0, -16, 0},
+      {5, 0, 5, 5},
+      {5, 0, 5, 200},  // radius 0, small, large
+      {0, 0, 0, 1},
+      {32, 0, 32, 1},
+      {-32, 0, -32, 1},
+      {64, 0, -32, 50},  // corners, r > 0
+      {16, 999, 16, 20},
+      {16, -999, 16, 20},  // y ignored
+      {0, 0, 0, 0},
+      {32, 0, 16, 0},
+      {-32, 0, 16, 0},
+      {16, 0, 0, 0},  // on edge/corner, r = 0
+      {40, 0, 16, 8},
+      {-24, 0, 16, 8},
+      {16, 0, 0, 16},  // circle reaches edge exactly
+      {16, 0, 16, 16},
+      {16, 0, 16, 32.0f * std::sqrt(2.0f) / 2},  // tangent to edges
   };
   for (const C &c : cases) {
     Set g = got(t, c.x, c.y, c.z, c.r), ref = reference(c.x, c.z, c.r);
-    CHECK(g == ref, "getChunks(centre=(%g,%g,%g), r=%g): got %zu chunks, reference %zu", c.x, c.y, c.z, c.r, g.size(),
-          ref.size());
+    CHECK(g == ref,
+          "getChunks(centre=(%g,%g,%g), r=%g): got %zu chunks, reference %zu",
+          c.x, c.y, c.z, c.r, g.size(), ref.size());
     if (g != ref) {
       printSet("got", g);
       printSet("ref", ref);
     }
     auto v = t.getChunks({c.x, c.y, c.z}, c.r);
-    CHECK(v.size() == g.size(), "duplicates in result (%zu vs %zu)", v.size(), g.size());
+    CHECK(v.size() == g.size(), "duplicates in result (%zu vs %zu)", v.size(),
+          g.size());
   }
   // y must not matter at all.
-  CHECK(got(t, 10, 0, 10, 50) == got(t, 10, 1e6f, 10, 50), "centre.y changes result");
+  CHECK(got(t, 10, 0, 10, 50) == got(t, 10, 1e6f, 10, 50),
+        "centre.y changes result");
   // Pseudo-random fuzz against the reference (non-edge values).
   uint32_t s = 12345;
-  auto rnd = [&] { s = s * 1664525u + 1013904223u; return (s >> 8) / float(1 << 24); };
+  auto rnd   = [&] {
+    s = s * 1664525u + 1013904223u;
+    return (s >> 8) / float(1 << 24);
+  };
   int fuzzFails = 0;
   for (int i = 0; i < 2000; i++) {
     float x = (rnd() - 0.5f) * 2000, z = (rnd() - 0.5f) * 2000, r = rnd() * 120;
     if (got(t, x, 0, z, r) != reference(x, z, r)) {
-      if (fuzzFails++ < 3) std::printf("    fuzz mismatch x=%.9g z=%.9g r=%.9g\n", x, z, r);
+      if (fuzzFails++ < 3)
+        std::printf("    fuzz mismatch x=%.9g z=%.9g r=%.9g\n", x, z, r);
     }
   }
   CHECK(fuzzFails == 0, "fuzz: %d/2000 mismatches", fuzzFails);
@@ -178,18 +225,22 @@ static void testGetChunks() {
 
 static void testCache() {
   Terrain t(3);
-  auto v1 = t.getChunks({0, 0, 0}, 40);
+  auto v1                           = t.getChunks({0, 0, 0}, 40);
   std::vector<const Chunk *> v1copy = v1;
   // Grow the map a lot (forces rehashes), then ask again.
   for (int k = 0; k < 40; k++) t.getChunks({k * 300.f, 0, -k * 300.f}, 100);
   auto v2 = t.getChunks({0, 0, 0}, 40);
-  CHECK(v1copy == v2, "addresses changed after growth (%zu vs %zu)", v1copy.size(), v2.size());
+  CHECK(v1copy == v2, "addresses changed after growth (%zu vs %zu)",
+        v1copy.size(), v2.size());
   bool valid = true;
-  for (const Chunk *c : v1copy) valid &= c->heightPoints.size() == size_t(POINTS_PER_SIDE * POINTS_PER_SIDE);
+  for (const Chunk *c : v1copy)
+    valid &=
+        c->heightPoints.size() == size_t(POINTS_PER_SIDE * POINTS_PER_SIDE);
   CHECK(valid, "old pointers no longer valid");
   // Overlapping queries share the same Chunk object.
   auto a = t.getChunks({16, 0, 16}, 0), b = t.getChunks({10, 0, 10}, 0);
-  CHECK(a.size() == 1 && b.size() == 1 && a[0] == b[0], "same chunk, different address");
+  CHECK(a.size() == 1 && b.size() == 1 && a[0] == b[0],
+        "same chunk, different address");
 }
 
 static void testHeights() {
@@ -200,9 +251,11 @@ static void testHeights() {
   for (int ix = -2000; ix <= 2000; ix += 13)
     for (int iz = -2000; iz <= 2000; iz += 17) {
       int64_t id = packId(ix, iz);
-      float h = t.getHeight(id);
-      Vector3 p = t.getPosition(id);
-      if (!(p.x == float(ix * POINT_SPACE_M) && p.z == float(iz * POINT_SPACE_M) && p.y == h)) posOk = false;
+      float h    = t.getHeight(id);
+      Vector3 p  = t.getPosition(id);
+      if (!(p.x == float(ix * POINT_SPACE_M) &&
+            p.z == float(iz * POINT_SPACE_M) && p.y == h))
+        posOk = false;
       CHECK(std::isfinite(h), "non-finite height at (%d,%d)", ix, iz);
       below += h < 0;
       above += h > 0;
@@ -211,26 +264,35 @@ static void testHeights() {
       n++;
     }
   CHECK(posOk, "getPosition mismatch with lattice / getHeight");
-  CHECK(below > n / 5 && above > n / 5, "below=%d above=%d of %d", below, above, n);
-  CHECK(mn >= -HEIGHT_SCALE_M && mx <= HEIGHT_SCALE_M, "range [%g,%g] vs HEIGHT_SCALE_M=%d", mn, mx, HEIGHT_SCALE_M);
+  CHECK(below > n / 5 && above > n / 5, "below=%d above=%d of %d", below, above,
+        n);
+  CHECK(mn >= -HEIGHT_SCALE_M && mx <= HEIGHT_SCALE_M,
+        "range [%g,%g] vs HEIGHT_SCALE_M=%d", mn, mx, HEIGHT_SCALE_M);
   CHECK(mx - mn > 0.3f * HEIGHT_SCALE_M, "range too flat [%g,%g]", mn, mx);
-  std::printf("  info: %d samples, height range [%g, %g], %d below 0\n", n, mn, mx, below);
+  std::printf("  info: %d samples, height range [%g, %g], %d below 0\n", n, mn,
+              mx, below);
   // Neighbouring points vary smoothly (2 m apart): no huge jumps.
   float maxStep = 0;
-  for (int ix = -500; ix < 500; ix++) maxStep = std::max(maxStep, std::fabs(t.getHeight(packId(ix + 1, 7)) - t.getHeight(packId(ix, 7))));
+  for (int ix = -500; ix < 500; ix++)
+    maxStep = std::max(maxStep, std::fabs(t.getHeight(packId(ix + 1, 7)) -
+                                          t.getHeight(packId(ix, 7))));
   CHECK(maxStep < 2.0f, "max step between neighbours %g m", maxStep);
   std::printf("  info: max step between neighbours %g m\n", maxStep);
   // Spec says heights come from (x, z): the noise lattice repeats every 256 cells, i.e. 256/FREQ metres.
   int period = int(256 / FREQ / POINT_SPACE_M);
-  int rep = 0;
-  for (int ix = 0; ix < 100; ix++) rep += t.getHeight(packId(ix, 3)) == t.getHeight(packId(ix + period, 3));
-  std::printf("  info: %d/100 heights repeat after %d points (%d m)\n", rep, period, period * POINT_SPACE_M);
+  int rep    = 0;
+  for (int ix = 0; ix < 100; ix++)
+    rep += t.getHeight(packId(ix, 3)) == t.getHeight(packId(ix + period, 3));
+  std::printf("  info: %d/100 heights repeat after %d points (%d m)\n", rep,
+              period, period * POINT_SPACE_M);
   // Origin is a noise lattice corner -> exactly 0 for every seed.
-  std::printf("  info: height at origin seed 99 = %g, seed 5 = %g\n", t.getHeight(packId(0, 0)), Terrain(5).getHeight(packId(0, 0)));
+  std::printf("  info: height at origin seed 99 = %g, seed 5 = %g\n",
+              t.getHeight(packId(0, 0)), Terrain(5).getHeight(packId(0, 0)));
   // Far from origin: x/z lose precision as floats.
-  int big = 10'000'001;
+  int big    = 10'000'001;
   Vector3 pb = t.getPosition(packId(big, 0));
-  std::printf("  info: getPosition(ix=%d).x = %.1f (exact %lld)\n", big, pb.x, (long long)big * POINT_SPACE_M);
+  std::printf("  info: getPosition(ix=%d).x = %.1f (exact %lld)\n", big, pb.x,
+              (long long)big * POINT_SPACE_M);
 }
 
 int main() {
