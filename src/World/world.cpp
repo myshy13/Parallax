@@ -1,8 +1,9 @@
 #include "world.hpp"
 #include "Lighting/light.hpp"
 #include "Renderer/renderer.hpp"
-#include "World/seedHelpers.hpp"
+#include "Terrain/terrain.hpp"
 #include "rlgl.h"
+#include "seedHelpers.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <raylib.h>
@@ -18,8 +19,10 @@ constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
 
 World::World(Renderer &renderer)
-    : renderer(renderer), lighting(renderer.getLighting()) {
-  seed = rand();
+    : seed(rand()),
+      renderer(renderer),
+      lighting(renderer.getLighting()),
+      terrain(seed) {
   Mesh groundPlaneMesh =
       GenMeshPlane(GROUND_PLANE_SIZE, GROUND_PLANE_SIZE, 1, 1);
   ground = LoadModelFromMesh(groundPlaneMesh);

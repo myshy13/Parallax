@@ -27,7 +27,7 @@ The crash site is its own scene. There is no way to leave it yet.
 
 ### What's in the scene
 
-- Ground, coloured by noise
+- Ground: chunked noise heightfield (rolling hills on a flat world), coloured by noise
 - One crashed ship
 - A sun that lights the scene
 - A sky: seeded day length (10-30 min, mean 20), seeded mid-day colour, black at night, with a moving sun
@@ -59,7 +59,7 @@ Something walkable exists at every point. The order is a guide: a small piece ca
 3. Lighting from the sun (1-week cap for steps 1-3; this is also my 3D warm-up: matrices, depth testing, lighting)
 4. Noise on the ground colour
 5. The sky
-6. Hiding the ground's edge
+6. Hiding the ground's edge (chunked terrain plus fog; plan in docs/TERRAIN.md)
 7. Not walking through the ship
 8. Jumping and gravity
 9. Polish
@@ -87,14 +87,14 @@ Something walkable exists at every point. The order is a guide: a small piece ca
 
 ## Out of scope for Stage 1
 
-Flying, leaving the planet, the seeded star system, curved or chunked terrain, repairing the ship, building, survival, crafting, combat, resources, creatures, saving, multiple systems, multiplayer. All parked in VISION.md.
+Flying, leaving the planet, the seeded star system, curved (planet-scale) terrain, repairing the ship, building, survival, crafting, combat, resources, creatures, saving, multiple systems, multiplayer. All parked in VISION.md.
 
 ## Later stages (not committed)
 
 - Stage 2: fly through a generated system (6-8 weeks; plan in VISION.md). Its own scene, not yet connected to the crash site.
 - Stage 3: richer planets, better atmospheres, cloud layers
 - Stage 4: leaving the ship in space (exterior model, spacewalk with no gravity)
-- Stage 5: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: chunking, LOD, large-world precision.
+- Stage 5: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
 - Stage 6+: the sandbox layer, one activity at a time, each as its own finishable stage
 
 ## Definition of done for the whole project

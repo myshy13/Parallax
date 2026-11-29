@@ -4,10 +4,10 @@
 #include <cstdint>
 
 // ==== noise tuning ==== //
-constexpr int PERM_SIZE            = 256;
-constexpr int PERM_MASK            = PERM_SIZE - 1;
-constexpr float FBM_LACUNARITY     = 2.0f; // frequency multiplier per octave
-constexpr float FBM_PERSISTENCE    = 0.5f; // amplitude multiplier per octave
+constexpr int PERM_SIZE         = 256;
+constexpr int PERM_MASK         = PERM_SIZE - 1;
+constexpr float FBM_LACUNARITY  = 2.0f;  // frequency multiplier per octave
+constexpr float FBM_PERSISTENCE = 0.5f;  // amplitude multiplier per octave
 
 class Noise {
 public:
@@ -20,5 +20,5 @@ public:
   float fbm(float x, float y, int octaves) const;
 
 private:
-  std::array<uint8_t, PERM_SIZE * 2> perm{}; // shuffled 0..255, stored twice
+  std::array<uint8_t, PERM_SIZE * 2> perm{};  // shuffled 0..255, stored twice
 };

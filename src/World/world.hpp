@@ -2,6 +2,7 @@
 
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
+#include "Terrain/terrain.hpp"
 #include <cstdint>
 #include <raylib.h>
 #include <raymath.h>
@@ -50,7 +51,9 @@ public:
   float getSkyFactor() const;
   Color getSunColour() const;
 
-  int64_t getSeed() const { return seed; };
+  int64_t getSeed() const { return seed; }
+
+  Terrain &getTerrain() { return terrain; }
 
 private:
   float dayFactor{};
@@ -64,13 +67,14 @@ private:
   float elapsed{0.f};
   float dayLengthSecs{-1.f};
   Color skyColour{BLACK};
+  std::vector<OBB> colliders;
 
   Renderer &renderer;
   Lighting &lighting;
-  Model ground;
+  Terrain terrain;
   Model ship;
+  Model ground;
   Matrix shipTransform{MatrixIdentity()};
-  std::vector<OBB> colliders;
 
   float gravity = 9.8f;
 };
