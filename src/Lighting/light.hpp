@@ -12,6 +12,6 @@ inline Vector3 colourToVector(Color colour) {
 
 struct Light {
   int id;
-  Vector3 dir; // unit vector pointing TO the light (surface -> sun)
+  Vector3 dir;  // unit vector pointing TO the light (surface -> sun)
   Color colour;
 };

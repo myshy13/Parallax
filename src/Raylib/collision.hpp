@@ -7,14 +7,14 @@
 
 struct OBB {
   Vector3 centre;
-  Vector3 axes[3];     // Local X, Y, Z axes (normalised)
-  Vector3 halfExtents; // Scaled half-size along each local axis
+  Vector3 axes[3];      // Local X, Y, Z axes (normalised)
+  Vector3 halfExtents;  // Scaled half-size along each local axis
 };
 
 static const int OBB_EDGES[12][2] = {
-    {0, 1}, {1, 3}, {3, 2}, {2, 0}, // Z- face
-    {4, 5}, {5, 7}, {7, 6}, {6, 4}, // Z+ face
-    {0, 4}, {1, 5}, {2, 6}, {3, 7}  // Connecting struts
+    {0, 1}, {1, 3}, {3, 2}, {2, 0},  // Z- face
+    {4, 5}, {5, 7}, {7, 6}, {6, 4},  // Z+ face
+    {0, 4}, {1, 5}, {2, 6}, {3, 7}   // Connecting struts
 };
 
 // Few sides is enough for a debug edge; a square beam still reads as a line.
@@ -49,10 +49,10 @@ inline void DrawOBB(const OBB &obb, Color colour, Vector3 viewPos,
   }
 
   for (int e = 0; e < 12; e++) {
-    Vector3 start = corners[OBB_EDGES[e][0]];
-    Vector3 end = corners[OBB_EDGES[e][1]];
+    Vector3 start   = corners[OBB_EDGES[e][0]];
+    Vector3 end     = corners[OBB_EDGES[e][1]];
     Vector3 nearest = ClosestPointOnSegment(start, end, viewPos);
-    float radius = Vector3Distance(nearest, viewPos) * radiusPerMetre;
+    float radius    = Vector3Distance(nearest, viewPos) * radiusPerMetre;
     DrawCylinderEx(start, end, radius, radius, OBB_EDGE_SIDES, colour);
   }
 }
@@ -77,9 +77,9 @@ inline OBB GetOBBFromTransform(Transform t, Vector3 baseSize) {
 
 // Box for a model's local bounds drawn with m; exact unless m shears.
 inline OBB GetOBBFromMatrix(const Matrix &m, const BoundingBox &bounds) {
-  Vector3 size = Vector3Subtract(bounds.max, bounds.min);
+  Vector3 size        = Vector3Subtract(bounds.max, bounds.min);
   Vector3 localCentre = Vector3Scale(Vector3Add(bounds.min, bounds.max), 0.5f);
-  Vector3 origin = Vector3Transform(Vector3Zero(), m);
+  Vector3 origin      = Vector3Transform(Vector3Zero(), m);
 
   // Where each local axis ends up; its length is that axis' scale.
   Vector3 image[3] = {Vector3Subtract(Vector3Transform({1, 0, 0}, m), origin),
@@ -87,10 +87,10 @@ inline OBB GetOBBFromMatrix(const Matrix &m, const BoundingBox &bounds) {
                       Vector3Subtract(Vector3Transform({0, 0, 1}, m), origin)};
 
   OBB obb;
-  obb.centre = Vector3Transform(localCentre, m);
-  obb.axes[0] = Vector3Normalize(image[0]);
-  obb.axes[1] = Vector3Normalize(image[1]);
-  obb.axes[2] = Vector3Normalize(image[2]);
+  obb.centre      = Vector3Transform(localCentre, m);
+  obb.axes[0]     = Vector3Normalize(image[0]);
+  obb.axes[1]     = Vector3Normalize(image[1]);
+  obb.axes[2]     = Vector3Normalize(image[2]);
   obb.halfExtents = Vector3{size.x * 0.5f * Vector3Length(image[0]),
                             size.y * 0.5f * Vector3Length(image[1]),
                             size.z * 0.5f * Vector3Length(image[2])};
@@ -100,15 +100,15 @@ inline OBB GetOBBFromMatrix(const Matrix &m, const BoundingBox &bounds) {
 // ==== contact ==== //
 struct Contact {
   bool hit{false};
-  Vector3 normal{0, 0, 0}; // unit; the way to push a so it leaves b
-  float depth{0.0f};       // how far to push a along normal
+  Vector3 normal{0, 0, 0};  // unit; the way to push a so it leaves b
+  float depth{0.0f};        // how far to push a along normal
 };
 
 // Separating Axis Theorem over 15 axes; on a hit, keeps the axis of least
 // overlap, which is the shortest way to push a out of b.
 inline Contact GetContactOBB(const OBB &a, const OBB &b) {
-  constexpr float MIN_AXIS_LENGTH = 1e-4f; // parallel edges cross to ~zero
-  constexpr float EDGE_AXIS_BIAS = 1e-4f;  // on a near tie, prefer a face axis
+  constexpr float MIN_AXIS_LENGTH = 1e-4f;  // parallel edges cross to ~zero
+  constexpr float EDGE_AXIS_BIAS  = 1e-4f;  // on a near tie, prefer a face axis
 
   const float ha[3] = {a.halfExtents.x, a.halfExtents.y, a.halfExtents.z};
   const float hb[3] = {b.halfExtents.x, b.halfExtents.y, b.halfExtents.z};
@@ -121,7 +121,7 @@ inline Contact GetContactOBB(const OBB &a, const OBB &b) {
   auto overlapsOn = [&](Vector3 axis, float bias) {
     float length = Vector3Length(axis);
     if (length < MIN_AXIS_LENGTH)
-      return true; // degenerate axis; the face axes already cover it
+      return true;  // degenerate axis; the face axes already cover it
     axis = Vector3Scale(axis, 1.0f / length);
 
     // How far each box reaches along this axis from its centre.
@@ -132,13 +132,12 @@ inline Contact GetContactOBB(const OBB &a, const OBB &b) {
       reachB += hb[i] * std::fabs(Vector3DotProduct(b.axes[i], axis));
     }
 
-    float distance = Vector3DotProduct(gap, axis); // b's centre to a's
-    float overlap = reachA + reachB - std::fabs(distance);
-    if (overlap <= 0.0f)
-      return false;
+    float distance = Vector3DotProduct(gap, axis);  // b's centre to a's
+    float overlap  = reachA + reachB - std::fabs(distance);
+    if (overlap <= 0.0f) return false;
 
     if (overlap + bias < best.depth) {
-      best.depth = overlap;
+      best.depth  = overlap;
       best.normal = distance < 0.0f ? Vector3Negate(axis) : axis;
     }
     return true;
@@ -146,19 +145,16 @@ inline Contact GetContactOBB(const OBB &a, const OBB &b) {
 
   // Face axes of a, then of b.
   for (int i = 0; i < 3; i++) {
-    if (!overlapsOn(a.axes[i], 0.0f))
-      return Contact{};
+    if (!overlapsOn(a.axes[i], 0.0f)) return Contact{};
   }
   for (int i = 0; i < 3; i++) {
-    if (!overlapsOn(b.axes[i], 0.0f))
-      return Contact{};
+    if (!overlapsOn(b.axes[i], 0.0f)) return Contact{};
   }
   // Edge axes: every edge of a against every edge of b.
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       Vector3 edgeAxis = Vector3CrossProduct(a.axes[i], b.axes[j]);
-      if (!overlapsOn(edgeAxis, EDGE_AXIS_BIAS))
-        return Contact{};
+      if (!overlapsOn(edgeAxis, EDGE_AXIS_BIAS)) return Contact{};
     }
   }
 

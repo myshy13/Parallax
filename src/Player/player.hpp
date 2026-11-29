@@ -15,11 +15,11 @@ private:
   // radians per look unit
   static constexpr float LOOK_SENSITIVITY = .002f;
   // 90 would break LookAt
-  static constexpr float MAX_PITCH = 89.f * DEG2RAD;
-  static constexpr float TOP_SPEED = 4.5f;
+  static constexpr float MAX_PITCH         = 89.f * DEG2RAD;
+  static constexpr float TOP_SPEED         = 4.5f;
   static constexpr float TERMINAL_VELOCITY = 50.f;
-  static constexpr float EYE_DROP = .3f;
-  static constexpr float COLLISION_SKIN = .0005f; // metres
+  static constexpr float EYE_DROP          = .3f;
+  static constexpr float COLLISION_SKIN    = .0005f;  // metres
 
   static constexpr float JUMP_SPEED = 4.f;
 
@@ -28,21 +28,21 @@ private:
   // How far down to look for ground after a move, to stay on it going downhill.
   static constexpr float GROUND_SNAP = .1f;
   // Extra push past a surface so float noise doesn't re-trigger the contact.
-  static constexpr float CONTACT_SLOP = .0001f;
+  static constexpr float CONTACT_SLOP     = .0001f;
   static constexpr int MAX_RESOLVE_PASSES = 4;
 
   Transform transform{{0, 0, 0}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.8f, 1.5f, 0.8f}};
   Vector3 vel{0.0f, 0.0f, 0.0f};
 
-  float yaw = 0.0f;
+  float yaw   = 0.0f;
   float pitch = 0.0f;
 
-  bool grounded{false}; // calculate first frame
+  bool grounded{false};  // calculate first frame
 
-  AssetHandle playerTextureHandle; // from assets
+  AssetHandle playerTextureHandle;  // from assets
   Model playerModel;
 
-  Renderer &renderer; // reference to engine
+  Renderer &renderer;  // reference to engine
   Input &input;
 
   const World &world;

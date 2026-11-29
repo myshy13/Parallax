@@ -11,8 +11,8 @@ struct Viewpoint {
 
   void applyTo(Camera3D &camera) const {
     camera.position = position;
-    camera.up = {0, 1, 0};
-    camera.target = Vector3Add(
-        position, Vector3RotateByQuaternion(FORWARD, rotation));
+    camera.up       = {0, 1, 0};
+    camera.target =
+        Vector3Add(position, Vector3RotateByQuaternion(FORWARD, rotation));
   }
 };

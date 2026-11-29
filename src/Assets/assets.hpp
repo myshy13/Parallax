@@ -18,7 +18,9 @@ public:
     return {static_cast<uint32_t>(textures.size() - 1)};
   }
 
-  const Texture2D& getTexture(AssetHandle handle) { return textures[handle.id]; }
+  const Texture2D &getTexture(AssetHandle handle) {
+    return textures[handle.id];
+  }
 
 private:
   std::vector<Texture2D> textures;

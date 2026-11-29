@@ -12,16 +12,16 @@ class InputKbm : public InputSource {
 
   // ==== binds ==== //
   struct Bind {
-    bool mouse; // true: a mouse button, false: a key
+    bool mouse;  // true: a mouse button, false: a key
     int code;
   };
 
   // One row per Action, in enum order (the static_assert catches a missing
   // row, not a swapped one).
   static constexpr Bind BINDS[] = {
-      {false, KEY_SPACE},        // Jump
-      {true, MOUSE_BUTTON_LEFT}, // Click
-      {false, KEY_K},            // OpenDebug
+      {false, KEY_SPACE},         // Jump
+      {true, MOUSE_BUTTON_LEFT},  // Click
+      {false, KEY_K},             // OpenDebug
   };
 
   static_assert(std::size(BINDS) == static_cast<size_t>(Action::Count),
@@ -31,7 +31,7 @@ class InputKbm : public InputSource {
   bool styleChanged;
 
   void setCursorStyle(MouseCursor style) override {
-    styleChanged = true;
+    styleChanged  = true;
     pendingCursor = style;
   };
 
@@ -51,9 +51,9 @@ class InputKbm : public InputSource {
       inputState.actions.set(i, down);
     }
 
-    inputState.look = GetMouseDelta();
+    inputState.look    = GetMouseDelta();
     inputState.pointer = GetMousePosition();
-    inputState.scroll = GetMouseWheelMove() * SCROLL_SENSITIVITY;
+    inputState.scroll  = GetMouseWheelMove() * SCROLL_SENSITIVITY;
 
     int key = GetKeyPressed();
     // 1-9 range

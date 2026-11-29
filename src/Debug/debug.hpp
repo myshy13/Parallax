@@ -7,7 +7,7 @@
 #include <raylib.h>
 
 constexpr int AVERAGE_FRAMETIME_COUNT = 30;
-constexpr float SECS_PER_DAY = 86400.0f;
+constexpr float SECS_PER_DAY          = 86400.0f;
 
 class Debug {
 private:
@@ -16,7 +16,7 @@ private:
 
   bool enabled{false};
 
-  std::deque<float> lastFrametimes = {}; // last dts
+  std::deque<float> lastFrametimes = {};  // last dts
 
   const Input &input;
   const World &world;

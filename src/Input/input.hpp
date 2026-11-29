@@ -16,7 +16,7 @@ private:
   InputState current;
   InputState previous;
 
-  bool keyboardOpenLast{false}; // was the keyboard open last frame
+  bool keyboardOpenLast{false};  // was the keyboard open last frame
 
 public:
   Input(std::unique_ptr<InputSource> source);
