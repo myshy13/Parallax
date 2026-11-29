@@ -102,7 +102,9 @@ Today the ground is one big `OBB` at y = 0 in `World::colliders`, and `Player::r
 - In `Player`, after the `OBB` pass: take the player's feet position, get `groundY` from `getHeightAt`. If `feet.y < groundY`, move up to `groundY`, zero `vel.y` and set `grounded`. This replaces the ground box, which you delete.
 - Max slope: `grounded` only counts if `normal.y >= cos(MAX_SLOPE)`. On a steeper slope the player slides: remove the velocity into the slope and let gravity pull along it. Pick `MAX_SLOPE` in play (start near 45 degrees).
 - The existing downhill snap (`GROUND_SNAP`) keeps working as long as terrain contact counts as grounded.
-- Tricky: a single point query can't tunnel through terrain, but the player is a box. Test the foot centre first, and only move to the four bottom corners if you see the body clip into a hillside. Don't test every corner by default.
+- Tricky: a single point query can't tunnel through terrain, but the player is a box. Test the foot centre first. If the body clips into a hillside, test a fixed ring of points (4 to 8 at the half-width radius) and stand on the highest `groundY`.
+- Tricky: build those sample points from world X and Z offsets from the feet, never from `transform.rotation` or `yaw`. `getBodyOBB()` is axis-aligned on purpose, so looking around must not change the ground height under the player.
+- Delete the `translation.y < -0.1f` snap-to-0 at the top of `Player::resolveCollisions`; it is a stand-in for the ground box and would fight the terrain.
 - Tricky: when terrain is loaded in chunks, `getHeightAt` must work for any `(x, z)`, loaded or not. It does, because the height is a pure function and doesn't need a chunk to exist.
 - The ship must sit on the terrain. Set its Y from the terrain at its position, then flatten the terrain near the crash site with a mask (a `smoothstep` of distance from the ship that blends the height toward the ship's level), so it doesn't poke through a hill or hang in the air. Apply the mask inside `Terrain`, in one place, so mesh, collision and shading all agree.
 
