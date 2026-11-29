@@ -33,7 +33,10 @@ Do not do any code unless you have concrete evidence that they already would kno
 - By default the creator writes the code. Claude explains the design first, then reviews what they wrote
   (correctness, edge cases, the formatting rules below). Claude writes a piece only when asked for that piece.
 - Explain how to implement something as pseudocode-level steps: name the functions, data structures and order
-  of operations, but leave the real C++ and GLSL to the creator. No finished code and no long prose walkthroughs.
+  of operations, but leave the real C++ and GLSL to the creator. No whole finished functions and no long prose walkthroughs.
+- Be explicit enough that the creator can write the code, but not so much that Claude is writing it for them. Give
+  short snippets (a key line, a call, a signature). Over time, adjust this file to fine-tune how much to tell; the
+  creator gives feedback on the level.
 - Point at the tricky part (an ordering, an edge case, an invariant) and say plainly why it is tricky, without writing the fix.
   Ask a question only when there is a real design choice for the creator to make, never as a quiz.
 - The creator trusts Claude's design judgement: give one recommendation with the reasoning, not a menu of options.
@@ -71,7 +74,8 @@ Do not do any code unless you have concrete evidence that they already would kno
 - Preferably OOP.
 - Section banners: `// ==== name ==== //`.
 - Align runs of consecutive `=` assignments (clang-format `AlignConsecutiveAssignments`).
-- Include project headers from `src/`: `#include "Engine/engine.hpp"`.
+- Include project headers from `src/`: `#include "Engine/engine.hpp"`. A header in the same directory as the file is
+  included by bare name: `#include "heightPoints.hpp"`.
 - 1 raylib unit = 1 metre.
 - Keep `#ifdef` out of rendering and game code. raylib already hides the platform; see `docs/RENDERING.md`.
 - Every shader exists in both `assets/shaders/glsl330/` and `assets/shaders/glsl100/`, loaded through `GLSL_VERSION`.
