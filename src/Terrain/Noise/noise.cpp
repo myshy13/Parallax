@@ -6,12 +6,14 @@
 
 namespace {
 
-constexpr int GRADIENT_COUNT = 8;
+constexpr int GRADIENT_COUNT                 = 8;
 constexpr float GRADIENTS[GRADIENT_COUNT][2] = {
     {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
 // Smoothstep with zero slope at both ends: 6t^5 - 15t^4 + 10t^3.
-inline float fade(float t) { return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f); }
+inline float fade(float t) {
+  return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
+}
 
 inline float mix(float a, float b, float t) { return a + (b - a) * t; }
 
@@ -21,13 +23,16 @@ inline float gradDot(int hash, float dx, float dy) {
   return g[0] * dx + g[1] * dy;
 }
 
-} // namespace
+}  // namespace
 
 // ==== construction ==== //
 Noise::Noise(int64_t seed) {
   std::iota(perm.begin(), perm.begin() + PERM_SIZE, 0);
 
-  std::mt19937 rng(static_cast<uint32_t>(seed));
+  // seed_seq takes both 32-bit halves of the seed (and is the same on every platform)
+  std::seed_seq seq{static_cast<uint32_t>(seed),
+                    static_cast<uint32_t>(static_cast<uint64_t>(seed) >> 32)};
+  std::mt19937 rng(seq);
   std::shuffle(perm.begin(), perm.begin() + PERM_SIZE, rng);
 
   std::copy(perm.begin(), perm.begin() + PERM_SIZE, perm.begin() + PERM_SIZE);
@@ -35,7 +40,7 @@ Noise::Noise(int64_t seed) {
 
 // ==== sampling ==== //
 float Noise::sample(float x, float y) const {
-  float floorX = std::floor(x); // floor, not an int cast, so negatives work
+  float floorX = std::floor(x);  // floor, not an int cast, so negatives work
   float floorY = std::floor(y);
   float fracX  = x - floorX;
   float fracY  = y - floorY;
@@ -59,7 +64,7 @@ float Noise::fbm(float x, float y, int octaves) const {
   float sum       = 0.0f;
   float amplitude = 1.0f;
   float frequency = 1.0f;
-  float total     = 0.0f; // sum of amplitudes, to normalise by
+  float total     = 0.0f;  // sum of amplitudes, to normalise by
 
   for (int i = 0; i < octaves; ++i) {
     sum += amplitude * sample(x * frequency, y * frequency);

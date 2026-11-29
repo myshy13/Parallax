@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Terrain/Noise/noise.hpp"
-#include "World/world.hpp"
 #include <cstdint>
 #include <raylib.h>
 #include <unordered_map>
@@ -12,27 +11,29 @@ struct Chunk {
   std::vector<int64_t> heightPoints;
 };
 
-constexpr int CHUNK_SIZE = 16;
-constexpr float VERTEX_SPACING = 0.5f; // raylib units/ metres
-constexpr int CHUNK_VIEW_RADIUS = 8;   // generating and viewing chunks
+constexpr int CHUNK_SIZE_M    = 32;
+constexpr int POINT_SPACE_M   = 2;
+constexpr int POINTS_PER_SIDE = CHUNK_SIZE_M / POINT_SPACE_M + 1;  // 17
+constexpr int HEIGHT_SCALE_M  = 10;
+constexpr float FREQ          = 0.01f;
+constexpr int OCTAVES         = 4;
 
 class Terrain {
 private:
   int64_t seed;
-  const World &world;
   Noise noise;
 
-  std::unordered_map<int64_t, Chunk> cache; // index to a heightpoint
+  std::unordered_map<int64_t, Chunk> cache;
 
 public:
-  Terrain(World &world);
+  Terrain(int64_t seed);
 
   // copy protection
-  Terrain(const Terrain &) = delete;
+  Terrain(const Terrain &)            = delete;
   Terrain &operator=(const Terrain &) = delete;
 
-  float getHeight(int64_t) const;
-  Vector3 getPosition(int64_t) const;
-  std::vector<const Chunk*> getChunks(Vector3 centre, float radius);
+  float getHeight(int64_t id) const;
+  Vector3 getPosition(int64_t id) const;
+  std::vector<const Chunk *> getChunks(Vector3 centre, float radius);
   void update(Vector3 viewpointPos);
 };
