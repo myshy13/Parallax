@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <raylib.h>
+#include <raymath.h>
 #include <utility>
 #include <vector>
 
@@ -65,6 +66,36 @@ float Terrain::getHeight(int64_t id) const {
 
   float n = noise.fbm(x * FREQ, z * FREQ, OCTAVES);
   return n * HEIGHT_SCALE_M;
+}
+
+float Terrain::getHeightAt(float x, float z) const {
+  Triangle t = getTriangleAt(x, z);
+  Vector3 n  = Vector3CrossProduct(t.p1 - t.p0, t.p2 - t.p0);
+
+  // Plane through p0 with normal n: n . (p - p0) = 0, solved for y. n needn't
+  // be unit length, and n.y > 0 because the triangles face up.
+  return t.p0.y - (n.x * (x - t.p0.x) + n.z * (z - t.p0.z)) / n.y;
+}
+
+Vector3 Terrain::getNormalAt(float x, float z) const {
+  Triangle t = getTriangleAt(x, z);
+  return Vector3Normalize(Vector3CrossProduct(t.p1 - t.p0, t.p2 - t.p0));
+}
+
+Triangle Terrain::getTriangleAt(float x, float z) const {
+  float gx = x / POINT_SPACE_M;  // grid units: one cell is one step
+  float gz = z / POINT_SPACE_M;
+  int ix   = std::floor(gx);
+  int iz   = std::floor(gz);
+  float fx = gx - ix;  // 0 to 1 across the cell
+  float fz = gz - iz;
+
+  Vector3 b = getPosition(packId(ix, iz + 1));
+  Vector3 c = getPosition(packId(ix + 1, iz));
+
+  // Same split as the mesh: diagonal b-c, triangles (a, b, c) and (c, b, d).
+  if (fx + fz <= 1.0f) return {getPosition(packId(ix, iz)), b, c};
+  return {c, b, getPosition(packId(ix + 1, iz + 1))};
 }
 
 Vector3 Terrain::getPosition(int64_t id) const {
