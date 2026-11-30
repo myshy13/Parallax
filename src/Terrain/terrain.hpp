@@ -14,11 +14,13 @@ struct Chunk {
 constexpr int CHUNK_SIZE_M    = 32;
 constexpr int POINT_SPACE_M   = 2;
 constexpr int POINTS_PER_SIDE = CHUNK_SIZE_M / POINT_SPACE_M + 1;  // 17
-static_assert(CHUNK_SIZE_M % POINT_SPACE_M == 0,
-              "chunks must tile into whole cells");
 constexpr int HEIGHT_SCALE_M = 10;
 constexpr float FREQ         = 0.01f;
 constexpr int OCTAVES        = 4;
+constexpr int CELLS_PER_SIDE  = POINTS_PER_SIDE - 1;  // 16
+
+static_assert(CHUNK_SIZE_M % POINT_SPACE_M == 0,
+              "chunks must tile into whole cells");
 
 class Terrain {
 private:
