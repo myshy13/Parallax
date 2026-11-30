@@ -52,7 +52,7 @@ void Engine::run() {
     // ==== update ==== //
     input.update();
     player.update(dt, world.getGravity());
-    world.update(dt);
+    world.update(dt, player.getPosition());
     player.getViewpoint().applyTo(camera);
     debug.update();
 

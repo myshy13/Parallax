@@ -1,13 +1,17 @@
 #include "world.hpp"
 #include "Lighting/light.hpp"
 #include "Renderer/renderer.hpp"
+#include "Terrain/heightPoints.hpp"
 #include "Terrain/terrain.hpp"
 #include "rlgl.h"
 #include "seedHelpers.hpp"
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <raylib.h>
 #include <raymath.h>
+#include <unordered_set>
+#include <vector>
 
 // ==== ship collider bounds, in the model's own space ==== //
 constexpr BoundingBox SHIP_HULL_BOUNDS{{-6.02f, 0.0f, -2.78f},
@@ -66,7 +70,7 @@ World::World(Renderer &renderer)
   renderer.getSky().setCloudOrigin(hashCloudOrigin(seed));
 }
 
-void World::update(float dt) {
+void World::update(float dt, Vector3 viewerPos) {
   elapsed += dt;
   elapsed         = std::fmod(elapsed, dayLengthSecs);
   dayFactor       = getDayFactor();
@@ -90,6 +94,31 @@ void World::update(float dt) {
   Color horizonColour   = ColorLerp(dimmedSkyColour, haze, HORIZON_HAZE);
   renderer.getSky().update(dt, dimmedSkyColour, horizonColour, sunDirection,
                            dimmedSunColour);
+
+  std::unordered_set<int64_t> visible;
+  std::vector<const Chunk *> chunks =
+      terrain.getChunks(viewerPos, VIEW_RADIUS_M);
+
+  int builtMeshes = 0;  // max amount of meshes built per frame
+  for (auto c : chunks) {
+    int64_t key = packId(c->cx, c->cz);
+    visible.insert(key);
+    if (chunkMeshes.contains(key)) continue;
+    if (builtMeshes >= MESH_BUILD_MAX) continue;
+    chunkMeshes[key] = buildChunkMesh(*c);
+    builtMeshes++;
+  }
+
+  // cleanup unused meshes
+  for (auto it = chunkMeshes.begin(); it != chunkMeshes.end();
+       /* no increment */) {
+    if (visible.contains(it->first)) {
+      ++it;
+    } else {
+      UnloadMesh(it->second);
+      it = chunkMeshes.erase(it);
+    }
+  }
 }
 
 Color World::getSunColour() const {
@@ -112,8 +141,8 @@ Color World::getSunColour() const {
 }
 
 void World::draw() {
-  renderer.submit(
-      DrawCommand{&ground.meshes[0], &ground.materials[0], MatrixIdentity()});
+  for (auto &[key, mesh] : chunkMeshes)
+    renderer.submit(DrawCommand{&mesh, &ground.materials[0], MatrixIdentity()});
   for (int i = 0; i < ship.meshCount; i++) {
     renderer.submit(DrawCommand{
         &ship.meshes[i], &ship.materials[ship.meshMaterial[i]], shipTransform});
@@ -145,6 +174,9 @@ World::~World() {
     UnloadTexture(ship.materials[i].maps[MATERIAL_MAP_ALBEDO].texture);
   }
 
+  // unload chunk meshes
+  for (auto c : chunkMeshes) UnloadMesh(c.second);
+
   UnloadModel(ship);
   UnloadModel(ground);
 }
@@ -160,4 +192,64 @@ Vector3 World::getSunDirection() const {
   vector         = Vector3Normalize(vector);
 
   return vector;
+}
+
+Mesh World::buildChunkMesh(const Chunk &chunk) {
+  Mesh mesh          = {};
+  mesh.vertexCount   = POINTS_PER_SIDE * POINTS_PER_SIDE;    // 289
+  mesh.triangleCount = CELLS_PER_SIDE * CELLS_PER_SIDE * 2;  // 512
+  mesh.vertices      = (float *)RL_MALLOC(mesh.vertexCount * 3 * sizeof(float));
+  mesh.indices       = (unsigned short *)RL_MALLOC(mesh.triangleCount * 3 *
+                                                   sizeof(unsigned short));
+
+  // ==== vertices ==== //
+
+  for (int v = 0; v < mesh.vertexCount; v++) {
+    Vector3 p                = terrain.getPosition(chunk.heightPoints[v]);
+    mesh.vertices[v * 3]     = p.x;  // x
+    mesh.vertices[v * 3 + 1] = p.y;  // y
+    mesh.vertices[v * 3 + 2] = p.z;  // z
+  }
+
+  // ==== indicies ==== //
+  int t = 0;
+  for (int j = 0; j < CELLS_PER_SIDE; j++) {
+    for (int i = 0; i < CELLS_PER_SIDE; i++) {
+      int a = j * POINTS_PER_SIDE + i;
+      int b = a + POINTS_PER_SIDE;
+      int c = a + 1;
+      int d = b + 1;
+
+      mesh.indices[t++] = a;  // triangle 1
+      mesh.indices[t++] = b;
+      mesh.indices[t++] = c;
+
+      mesh.indices[t++] = c;  // triangle 2
+      mesh.indices[t++] = b;
+      mesh.indices[t++] = d;
+    }
+  }
+
+  // ==== normals ==== //
+  mesh.normals = (float *)RL_MALLOC(mesh.vertexCount * 3 * sizeof(float));
+  for (int v = 0; v < mesh.vertexCount; v++) {
+    GridCoord g   = unpackId(chunk.heightPoints[v]);
+    int64_t left  = packId(g.ix - 1, g.iz);  // -X, left
+    int64_t right = packId(g.ix + 1, g.iz);  // +X, right
+    int64_t down  = packId(g.ix, g.iz - 1);  // -Z, down
+    int64_t up    = packId(g.ix, g.iz + 1);  // +Z, up
+
+    float hL = terrain.getHeight(left);
+    float hR = terrain.getHeight(right);
+    float hD = terrain.getHeight(down);
+    float hU = terrain.getHeight(up);
+
+    Vector3 n = Vector3Normalize({hL - hR, 2.0f * POINT_SPACE_M, hD - hU});
+    mesh.normals[v * 3]     = n.x;
+    mesh.normals[v * 3 + 1] = n.y;
+    mesh.normals[v * 3 + 2] = n.z;
+  }
+
+  UploadMesh(&mesh, false);
+  return mesh;
 }
