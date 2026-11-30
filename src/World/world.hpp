@@ -29,9 +29,11 @@ constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
 // the sun's colour above the atmosphere; getSunColour() tints it by height
 constexpr Color SUN_COLOUR = Color{252, 219, 182, 255};
 
-constexpr float VIEW_RADIUS_M = 192.0f;
+constexpr float VIEW_RADIUS_M = 192.0f;  // chunks touching this get meshes
+// Meshes unload this far beyond the view radius, so the edge doesn't thrash.
+constexpr float UNLOAD_MARGIN_M = 32.0f;
 
-constexpr int MESH_BUILD_MAX = 2;
+constexpr int MESH_BUILD_MAX = 2;  // chunk meshes built per frame
 
 class World {
 public:

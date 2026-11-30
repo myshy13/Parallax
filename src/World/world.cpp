@@ -5,6 +5,7 @@
 #include "Terrain/terrain.hpp"
 #include "rlgl.h"
 #include "seedHelpers.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -95,24 +96,39 @@ void World::update(float dt, Vector3 viewerPos) {
   renderer.getSky().update(dt, dimmedSkyColour, horizonColour, sunDirection,
                            dimmedSunColour);
 
-  std::unordered_set<int64_t> visible;
-  std::vector<const Chunk *> chunks =
-      terrain.getChunks(viewerPos, VIEW_RADIUS_M);
+  // ==== build missing chunk meshes, nearest first ==== //
+  std::vector<const Chunk *> missing;
+  for (const Chunk *c : terrain.getChunks(viewerPos, VIEW_RADIUS_M)) {
+    if (!chunkMeshes.contains(packId(c->cx, c->cz))) missing.push_back(c);
+  }
 
-  int builtMeshes = 0;  // max amount of meshes built per frame
-  for (auto c : chunks) {
-    int64_t key = packId(c->cx, c->cz);
-    visible.insert(key);
-    if (chunkMeshes.contains(key)) continue;
-    if (builtMeshes >= MESH_BUILD_MAX) continue;
-    chunkMeshes[key] = buildChunkMesh(*c);
+  // squared distance from the viewer to the chunk's centre (X and Z only)
+  auto distSq = [&](const Chunk *c) {
+    float dx = (c->cx + 0.5f) * CHUNK_SIZE_M - viewerPos.x;
+    float dz = (c->cz + 0.5f) * CHUNK_SIZE_M - viewerPos.z;
+    return dx * dx + dz * dz;
+  };
+  std::sort(
+      missing.begin(), missing.end(),
+      [&](const Chunk *a, const Chunk *b) { return distSq(a) < distSq(b); });
+
+  int builtMeshes = 0;
+  for (const Chunk *c : missing) {
+    if (builtMeshes >= MESH_BUILD_MAX) break;
+    chunkMeshes[packId(c->cx, c->cz)] = buildChunkMesh(*c);
     builtMeshes++;
   }
 
-  // cleanup unused meshes
+  // ==== unload meshes well outside the view ==== //
+  std::unordered_set<int64_t> keep;
+  for (const Chunk *c :
+       terrain.getChunks(viewerPos, VIEW_RADIUS_M + UNLOAD_MARGIN_M)) {
+    keep.insert(packId(c->cx, c->cz));
+  }
+
   for (auto it = chunkMeshes.begin(); it != chunkMeshes.end();
        /* no increment */) {
-    if (visible.contains(it->first)) {
+    if (keep.contains(it->first)) {
       ++it;
     } else {
       UnloadMesh(it->second);
@@ -203,7 +219,6 @@ Mesh World::buildChunkMesh(const Chunk &chunk) {
                                                    sizeof(unsigned short));
 
   // ==== vertices ==== //
-
   for (int v = 0; v < mesh.vertexCount; v++) {
     Vector3 p                = terrain.getPosition(chunk.heightPoints[v]);
     mesh.vertices[v * 3]     = p.x;  // x
@@ -211,7 +226,7 @@ Mesh World::buildChunkMesh(const Chunk &chunk) {
     mesh.vertices[v * 3 + 2] = p.z;  // z
   }
 
-  // ==== indicies ==== //
+  // ==== indices ==== //
   int t = 0;
   for (int j = 0; j < CELLS_PER_SIDE; j++) {
     for (int i = 0; i < CELLS_PER_SIDE; i++) {
