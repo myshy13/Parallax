@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <raylib.h>
 #include <raymath.h>
+#include <unordered_map>
 #include <vector>
 
 constexpr float DAY_RAMP_START =
@@ -28,6 +29,12 @@ constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
 // the sun's colour above the atmosphere; getSunColour() tints it by height
 constexpr Color SUN_COLOUR = Color{252, 219, 182, 255};
 
+constexpr float VIEW_RADIUS_M = 192.0f;  // chunks touching this get meshes
+// Meshes unload this far beyond the view radius, so the edge doesn't thrash.
+constexpr float UNLOAD_MARGIN_M = 32.0f;
+
+constexpr int MESH_BUILD_MAX = 2;  // chunk meshes built per frame
+
 class World {
 public:
   World(Renderer &renderer);
@@ -43,7 +50,7 @@ public:
   // Everything the player can't walk through; built once, nothing here moves.
   const std::vector<OBB> &getColliders() const { return colliders; }
 
-  void update(float dt);
+  void update(float dt, Vector3 viewerPos);
   void draw();  // upload to renderer
 
   Vector3 getSunDirection() const;
@@ -63,6 +70,8 @@ private:
   // Thick so a fast fall can't skip through it in one step.
   static constexpr float GROUND_THICKNESS = 2.f;
 
+  std::unordered_map<int64_t, Mesh> chunkMeshes;
+
   uint32_t seed{};
   float elapsed{0.f};
   float dayLengthSecs{-1.f};
@@ -77,4 +86,6 @@ private:
   Matrix shipTransform{MatrixIdentity()};
 
   float gravity = 9.8f;
+
+  Mesh buildChunkMesh(const Chunk &);
 };

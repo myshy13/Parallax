@@ -62,4 +62,5 @@ public:
   void draw();
 
   const Vector3 &getVel() const { return vel; };
+  const Vector3 &getPosition() const { return transform.translation; }
 };
