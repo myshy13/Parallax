@@ -46,6 +46,7 @@ private:
   Input &input;
 
   const World &world;
+  const Terrain &terrain;
 
   // transform.translation is the feet; the box and the cube centre sit above.
   Vector3 getBodyCentre() const;
@@ -53,6 +54,7 @@ private:
   OBB getBodyOBB() const;
   // Pushes the body out of everything it overlaps; true if it ended on a floor.
   bool resolveCollisions();
+  bool applyContact(Vector3 normal, float depth);
 
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
