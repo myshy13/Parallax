@@ -112,7 +112,7 @@ static void testChunkContents(Terrain &t, int cx, int cz) {
     for (int i = 0; i < POINTS_PER_SIDE && ok; i++) {
       GridCoord g = unpackId(c->heightPoints[j * POINTS_PER_SIDE + i]);
       ok          = g.ix == cx * (POINTS_PER_SIDE - 1) + i &&
-           g.iz == cz * (POINTS_PER_SIDE - 1) + j;
+                    g.iz == cz * (POINTS_PER_SIDE - 1) + j;
       if (!ok)
         std::printf("    chunk(%d,%d) [%d,%d] -> (%d,%d)\n", cx, cz, i, j, g.ix,
                     g.iz);
@@ -295,7 +295,116 @@ static void testHeights() {
               (long long)big * POINT_SPACE_M);
 }
 
+// ==== getHeightAt / getNormalAt ==== //
+static void testHeightAt() {
+  Terrain t(21);
+  constexpr float EPS = 1e-3f;
+  float step          = float(POINT_SPACE_M);
+
+  // Lattice points (negative and positive): getHeightAt equals getHeight.
+  bool lattice = true;
+  for (int ix = -40; ix <= 40; ix += 3)
+    for (int iz = -40; iz <= 40; iz += 5) {
+      float h = t.getHeight(packId(ix, iz));
+      float a = t.getHeightAt(ix * step, iz * step);
+      if (std::fabs(a - h) > EPS) {
+        lattice = false;
+        std::printf("    lattice (%d,%d): %g vs %g\n", ix, iz, a, h);
+      }
+    }
+  CHECK(lattice, "getHeightAt != getHeight at lattice points");
+
+  // Diagonal midpoint of each cell is (hB + hC) / 2, B = (ix, iz+1), C = (ix+1, iz).
+  bool diag = true;
+  for (int ix = -30; ix <= 30; ix += 7)
+    for (int iz = -30; iz <= 30; iz += 5) {
+      float hB  = t.getHeight(packId(ix, iz + 1));
+      float hC  = t.getHeight(packId(ix + 1, iz));
+      float mid = t.getHeightAt((ix + 0.5f) * step, (iz + 0.5f) * step);
+      if (std::fabs(mid - (hB + hC) / 2) > EPS) {
+        diag = false;
+        std::printf("    diag (%d,%d): %g vs %g\n", ix, iz, mid, (hB + hC) / 2);
+      }
+    }
+  CHECK(diag, "diagonal midpoint != (hB + hC) / 2");
+
+  // Both triangles of a cell: centroid height is the mean of its 3 corners.
+  float hA = t.getHeight(packId(3, 4)), hB = t.getHeight(packId(3, 5)),
+        hC = t.getHeight(packId(4, 4)), hD = t.getHeight(packId(4, 5));
+  CHECK(std::fabs(t.getHeightAt(3 * step + step / 3, 4 * step + step / 3) -
+                  (hA + hB + hC) / 3) < EPS,
+        "lower triangle centroid");
+  CHECK(std::fabs(
+            t.getHeightAt(3 * step + 2 * step / 3, 4 * step + 2 * step / 3) -
+            (hB + hC + hD) / 3) < EPS,
+        "upper triangle centroid");
+}
+
+static void testNormalAt() {
+  Terrain t(21);
+  bool ok = true;
+  for (float x = -70.3f; x < 70; x += 1.7f)
+    for (float z = -70.9f; z < 70; z += 2.3f) {
+      Vector3 n = t.getNormalAt(x, z);
+      float len = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+      if (!(n.y > 0 && std::fabs(len - 1) < 1e-4f)) {
+        ok = false;
+        std::printf("    normal at (%g,%g) = (%g,%g,%g)\n", x, z, n.x, n.y,
+                    n.z);
+      }
+    }
+  CHECK(ok, "getNormalAt must point up and be unit length");
+
+  // Normal is perpendicular to the surface: slope from getHeightAt agrees.
+  // For plane y = h(x,z), n is proportional to (-dh/dx, 1, -dh/dz).
+  float x = 11.3f, z = -17.2f, d = 0.01f;  // stays inside one triangle
+  Vector3 n  = t.getNormalAt(x, z);
+  float dhdx = (t.getHeightAt(x + d, z) - t.getHeightAt(x - d, z)) / (2 * d);
+  float dhdz = (t.getHeightAt(x, z + d) - t.getHeightAt(x, z - d)) / (2 * d);
+  CHECK(std::fabs(n.x / n.y + dhdx) < 1e-2f &&
+            std::fabs(n.z / n.y + dhdz) < 1e-2f,
+        "normal (%g,%g,%g) vs slope (%g,%g)", n.x, n.y, n.z, dhdx, dhdz);
+}
+
+// Height must not jump across cell edges, chunk borders (multiples of 32) or the origin.
+static void testHeightAtContinuity() {
+  Terrain t(21);
+  constexpr float E = 1e-3f;
+  int bad           = 0;
+  auto edge         = [&](float x0, float z0, float dx, float dz) {
+    float lo = t.getHeightAt(x0 - dx * E, z0 - dz * E);
+    float hi = t.getHeightAt(x0 + dx * E, z0 + dz * E);
+    if (std::fabs(lo - hi) > 0.01f) {
+      if (bad++ < 5)
+        std::printf("    jump at (%g,%g): %g vs %g\n", x0, z0, lo, hi);
+    }
+  };
+  // Crossing vertical (x) and horizontal (z) cell/chunk edges at odd offsets.
+  for (float x = -130; x <= 130; x += 2)
+    for (float z : {-71.3f, -0.4f, 0.4f, 33.7f}) edge(x, z, 1, 0);
+  for (float z = -130; z <= 130; z += 2)
+    for (float x : {-71.3f, -0.4f, 0.4f, 33.7f}) edge(x, z, 0, 1);
+  // Crossing the cell diagonal (a + b = 1) at every cell along a line.
+  for (int i = -40; i < 40; i++) {
+    float x = i * 2 + 0.3f, z = 5 * 2 + 1.7f;  // fx + fz = 1.0 here
+    edge(x, z, 1, -1);
+  }
+  CHECK(bad == 0, "%d discontinuities in getHeightAt", bad);
+
+  // Walking in small steps: max step bounded by max slope * step.
+  float maxJump = 0, prev = t.getHeightAt(-100.07f, -3.3f);
+  for (float x = -100.0f; x < 100; x += 0.05f) {
+    float h = t.getHeightAt(x, -3.3f);
+    maxJump = std::max(maxJump, std::fabs(h - prev));
+    prev    = h;
+  }
+  CHECK(maxJump < 0.2f, "max 5 cm step changed height by %g m", maxJump);
+}
+
 int main() {
+  testHeightAt();
+  testNormalAt();
+  testHeightAtContinuity();
   testPack();
   testSeeds();
   for (int cx : {-3, -1, 0, 2})
