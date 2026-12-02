@@ -61,6 +61,7 @@ public:
   int64_t getSeed() const { return seed; }
 
   Terrain &getTerrain() { return terrain; }
+  const Terrain &getTerrain() const { return terrain; }
 
 private:
   float dayFactor{};
