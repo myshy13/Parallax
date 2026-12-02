@@ -28,11 +28,9 @@ World::World(Renderer &renderer)
       renderer(renderer),
       lighting(renderer.getLighting()),
       terrain(seed) {
-  Mesh groundPlaneMesh =
-      GenMeshPlane(GROUND_PLANE_SIZE, GROUND_PLANE_SIZE, 1, 1);
-  ground = LoadModelFromMesh(groundPlaneMesh);
-  ground.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
-  ground.materials[0].shader = renderer.getGroundShader();
+  groundMaterial                                  = LoadMaterialDefault();
+  groundMaterial.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
+  groundMaterial.shader                           = renderer.getGroundShader();
 
   ship = LoadModel("assets/models/ship.glb");
   for (int i = 0; i < ship.materialCount; i++) {
@@ -46,11 +44,6 @@ World::World(Renderer &renderer)
       MatrixTranslate(12.f, -0.5f, 0.f);
 
   // ==== colliders ==== //
-  // The ground's top face is y = 0, so the box hangs below it.
-  Transform groundBox{{0.f, -GROUND_THICKNESS / 2, 0.f},
-                      QuaternionIdentity(),
-                      {GROUND_PLANE_SIZE, GROUND_THICKNESS, GROUND_PLANE_SIZE}};
-  colliders.push_back(GetOBBFromTransform(groundBox, Vector3One()));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_HULL_BOUNDS));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_NEG_Z_BOUNDS));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_POS_Z_BOUNDS));
@@ -158,7 +151,7 @@ Color World::getSunColour() const {
 
 void World::draw() {
   for (auto &[key, mesh] : chunkMeshes)
-    renderer.submit(DrawCommand{&mesh, &ground.materials[0], MatrixIdentity()});
+    renderer.submit(DrawCommand{&mesh, &groundMaterial, MatrixIdentity()});
   for (int i = 0; i < ship.meshCount; i++) {
     renderer.submit(DrawCommand{
         &ship.meshes[i], &ship.materials[ship.meshMaterial[i]], shipTransform});
@@ -194,7 +187,7 @@ World::~World() {
   for (auto c : chunkMeshes) UnloadMesh(c.second);
 
   UnloadModel(ship);
-  UnloadModel(ground);
+  RL_FREE(groundMaterial.maps);  // maps only; the shader is Renderer's
 }
 
 constexpr float TAU          = 2.f * PI;

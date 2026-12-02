@@ -41,7 +41,6 @@ public:
   ~World();
 
   // getters
-  const Model &getGroundModel() const { return ground; }
   const Model &getShipModel() const { return ship; }
   float getGravity() const { return gravity; }
   float getDayPhase() const { return elapsed / dayLengthSecs; }
@@ -83,7 +82,7 @@ private:
   Lighting &lighting;
   Terrain terrain;
   Model ship;
-  Model ground;
+  Material groundMaterial;  // chunk meshes; shader belongs to Renderer
   Matrix shipTransform{MatrixIdentity()};
 
   float gravity = 9.8f;
