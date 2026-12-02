@@ -38,10 +38,11 @@ World::World(Renderer &renderer)
   }
 
   // Scale, then rotate, then move, so the scale never skews or shifts the ship.
+  float shipY = terrain.getHeightAt(12.f, 3.2f) - 0.5f;
   shipTransform =
       MatrixScale(0.8f, 1.f, 0.8f) *
       MatrixRotateXYZ({5.f * DEG2RAD, 10.f * DEG2RAD, -10.f * DEG2RAD}) *
-      MatrixTranslate(12.f, -0.5f, 0.f);
+      MatrixTranslate(12.f, shipY, 3.2f);
 
   // ==== colliders ==== //
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_HULL_BOUNDS));
