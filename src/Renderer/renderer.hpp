@@ -46,12 +46,14 @@ public:
 
 private:
   void setRenderTexture();
+  Shader loadShader(const char *name);
+  Shader loadInstancedShader(const char *name);
   static constexpr float RENDER_SCALE = GLSL_VERSION == 100 ? 2.0f : 1.5f;
   RenderTexture2D target{};
   std::vector<DrawCommand> queue{};
 
+  // Filled by loadInstancedShader, so it must stay above the shaders.
   std::vector<unsigned int> instancedShaderIds{};
-  Shader loadInstancedShader(const char *name);
 
   int sunLight;
   Shader shader;        // lit shader for the ship

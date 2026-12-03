@@ -6,12 +6,18 @@
 #include <raymath.h>
 #include <vector>
 
-Shader Renderer::loadInstancedShader(const char *name) {
+// Loads assets/shaders/glsl<version>/<name>/<name>.vs and .fs.
+Shader Renderer::loadShader(const char *name) {
   const char *vsPath =
       TextFormat("assets/shaders/glsl%i/%s/%s.vs", GLSL_VERSION, name, name);
   const char *fsPath =
       TextFormat("assets/shaders/glsl%i/%s/%s.fs", GLSL_VERSION, name, name);
-  Shader s = ::LoadShader(vsPath, fsPath);
+  return LoadShader(vsPath, fsPath);
+}
+
+// For shaders that read the transform from the instanceTransform attribute.
+Shader Renderer::loadInstancedShader(const char *name) {
+  Shader s = loadShader(name);
 
   s.locs[SHADER_LOC_MATRIX_MODEL] =
       GetShaderLocationAttrib(s, "instanceTransform");
@@ -26,10 +32,7 @@ static_assert(GLSL_VERSION == 330 || GLSL_VERSION == 100,
               "Invalid glsl version");
 Renderer::Renderer()
     : shader(loadInstancedShader("shader")),
-      groundShader(LoadShader(TextFormat("assets/shaders/glsl%i/%s/%s.vs",
-                                         GLSL_VERSION, "ground", "ground"),
-                              TextFormat("assets/shaders/glsl%i/%s/%s.fs",
-                                         GLSL_VERSION, "ground", "ground"))),
+      groundShader(loadShader("ground")),
       sky() {
   setRenderTexture();
 
