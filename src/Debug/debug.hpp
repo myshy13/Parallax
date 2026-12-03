@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Debug/frameTimings.hpp"
+#include "frameTimings.hpp"
 #include "Input/input.hpp"
 #include "Player/player.hpp"
 #include "World/world.hpp"
@@ -20,6 +20,7 @@ private:
 
   std::deque<float> lastFrametimes = {};  // last dts
   FrameTimings averageTimings{};          // running averages, in ms
+  float averageOther{};  // frame time not covered by the timed sections, in ms
 
   const Input &input;
   const World &world;

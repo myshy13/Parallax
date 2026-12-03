@@ -1,5 +1,5 @@
 #include "debug.hpp"
-#include "Debug/frameTimings.hpp"
+#include "frameTimings.hpp"
 #include "Input/inputState.hpp"
 #include "Raylib/collision.hpp"
 #include <algorithm>
@@ -39,6 +39,9 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings) {
   smooth(avg.meshes, timings.meshes);
   smooth(avg.present, timings.present);
   avg.drawCalls = timings.drawCalls;
+  float timed = timings.update + timings.submit + timings.batching +
+                timings.sky + timings.meshes + timings.present;
+  smooth(averageOther, dt * 1000 - timed);
 
   while (lastFrametimes.size() > AVERAGE_FRAMETIME_COUNT)
     lastFrametimes.pop_back();
@@ -80,8 +83,9 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings) {
   drawText(TextFormat("Batching (MS): %.2f", avg.batching));
   drawText(TextFormat("Sky draw (MS): %.2f", avg.sky));
   drawText(TextFormat("Mesh draw (MS): %.2f", avg.meshes));
-  drawText(TextFormat("Present, incl. GPU wait (MS): %.2f", avg.present));
-  drawText(TextFormat("Draw calls: %i", avg.drawCalls));
+  drawText(TextFormat("EndDrawing (MS): %.2f", avg.present));
+  drawText(TextFormat("Other (MS): %.2f", averageOther));
+  drawText(TextFormat("Mesh batches: %i", avg.drawCalls));
   drawText(TextFormat("World Day Phase: %.3f", world.getDayPhase()));
   drawText(TextFormat("World Day length: %.1f", world.getDayLength()));
   drawText(TextFormat("Current Time (24hrs): %s", worldTime.str().c_str()));
