@@ -1,12 +1,13 @@
 # Git
 
 - Branch names are `type/what-it-is` in kebab-case: `feature/landscape`, `bug/double-close`.
-- Every change gets its own new branch, however small: docs, a typo, a one-line fix, tuning a constant. Fixing a
-  GitHub issue is its own branch too (`bug/what-it-is`), and its PR closes the issue with `Fixes #N`. Nothing is
-  committed straight to the default branch. Branch from the default branch, not from whatever branch is checked out.
+- A small change that fits in one commit (docs, a typo, a small fix, tuning a constant) may be committed straight on
+  the default branch. Anything that takes more than one commit gets its own branch, made from the default branch, not
+  from whatever branch is checked out. Fixing a GitHub issue follows the same rule; the commit or PR that fixes it
+  closes it with `Fixes #N`.
 - Merging a branch: always a merge commit (`git merge --no-ff`), never a fast-forward or a squash. The repo has a
   remote, so a branch ready to merge defaults to a GitHub PR (use the `/pr` skill); don't ask whether to use one.
-  Every branch goes through a PR. Merge with `gh pr merge --merge`, and only when the creator says so.
+  Every branch goes through a PR; only single commits on the default branch skip it. Merge with `gh pr merge --merge`, and only when the creator says so.
 - The creator sets up the remote. Don't create one.
 - When committing, omit the "Co-Authored-By: Claude" trailer unless the
   amount that you contributed is over ~50% of the code in that 1 commit.
