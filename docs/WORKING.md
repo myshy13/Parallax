@@ -10,6 +10,9 @@
 - Point at the tricky part (an ordering, an edge case, an invariant) and say plainly why it is tricky, without writing the fix.
   Ask a question only when there is a real design choice for the creator to make, never as a quiz.
 - The creator trusts Claude's design judgement: give one recommendation with the reasoning, not a menu of options.
+- Don't recommend or build something just because it works now; it should be easy to add new things onto (a second
+  shader, another kind of object). Don't hard-code today's only case. If a shortcut is still the right call, say what it
+  hard-codes and what adding the next case would take.
 - When an explanation uses a name that isn't defined in the code (a made-up variable like `toSun` or `D`), say what it
   means and where it comes from. Never assume the creator knows.
 - The creator may be editing files while Claude works. Re-read a file right before changing or reviewing it.
