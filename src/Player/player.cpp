@@ -89,8 +89,7 @@ bool Player::resolveCollisions() {
       if (applyContact(contact.normal, contact.depth)) onFloor = true;
     }
 
-    // Highest ground under the body: its centre and four corners, fixed in
-    // world X/Z because the body never yaws its box.
+    // Highest ground under the centre and corners, in world X/Z: the box never yaws.
     Vector3 feet            = getPosition();
     const float hx          = transform.scale.x / 2;
     const float hz          = transform.scale.z / 2;

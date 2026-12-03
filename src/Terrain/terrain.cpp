@@ -72,8 +72,7 @@ float Terrain::getHeightAt(float x, float z) const {
   Triangle t = getTriangleAt(x, z);
   Vector3 n  = Vector3CrossProduct(t.p1 - t.p0, t.p2 - t.p0);
 
-  // Plane through p0 with normal n: n . (p - p0) = 0, solved for y. n needn't
-  // be unit length, and n.y > 0 because the triangles face up.
+  // n . (p - p0) = 0 solved for y; n needn't be unit, n.y > 0 (faces up).
   return t.p0.y - (n.x * (x - t.p0.x) + n.z * (z - t.p0.z)) / n.y;
 }
 
