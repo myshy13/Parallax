@@ -31,17 +31,19 @@ Matrix World::placeShipOnTerrain() const {
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
   Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
   Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
-  Matrix footprint =
-      scale * yaw * MatrixTranslate(SHIP_POSITION_X, 0, SHIP_POSITION_Z);
+  Matrix footprint = scale * crashTilt * yaw *
+                     MatrixTranslate(SHIP_POSITION_X, 0, SHIP_POSITION_Z);
 
   // Hull bottom corners in order round the box, so 0-2 and 1-3 are diagonals.
   Vector3 lo         = SHIP_HULL_BOUNDS.min;
   Vector3 hi         = SHIP_HULL_BOUNDS.max;
   Vector3 corners[4] = {
       {lo.x, 0, lo.z}, {hi.x, 0, lo.z}, {hi.x, 0, hi.z}, {lo.x, 0, hi.z}};
-  for (auto &c : corners) {
-    c   = Vector3Transform(c, footprint);
-    c.y = getTerrain().getHeightAt(c.x, c.z);
+  float tiltY[4];  // each corner's height from the crash tilt alone
+  for (int i = 0; i < 4; i++) {
+    corners[i]   = Vector3Transform(corners[i], footprint);
+    tiltY[i]     = corners[i].y;
+    corners[i].y = getTerrain().getHeightAt(corners[i].x, corners[i].z);
   }
 
   Vector3 normal = Vector3Normalize(
@@ -59,8 +61,9 @@ Matrix World::placeShipOnTerrain() const {
   };
 
   float maxGap = -INFINITY;
-  for (const auto &c : corners) {
-    maxGap = std::max(maxGap, planeYAt(c.x, c.z) - c.y);
+  for (int i = 0; i < 4; i++) {
+    const Vector3 &c = corners[i];
+    maxGap           = std::max(maxGap, planeYAt(c.x, c.z) + tiltY[i] - c.y);
   }
 
   float shipY =
