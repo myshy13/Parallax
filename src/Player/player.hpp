@@ -5,6 +5,7 @@
 #include "Input/input.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
+#include "Terrain/terrain.hpp"
 #include "World/world.hpp"
 #include <raylib.h>
 #include <raymath.h>
