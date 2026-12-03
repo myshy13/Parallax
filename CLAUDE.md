@@ -43,8 +43,8 @@ Do not do any code unless you have concrete evidence that they already would kno
 - When an explanation uses a name that isn't defined in the code (a made-up variable like `toSun` or `D`), say what it
   means and where it comes from. Never assume the creator knows.
 - The creator may be editing files while Claude works. Re-read a file right before changing or reviewing it.
-- Known bugs live in `bugs.md` (numbered, repo root; create it when the first one comes up); "bug #N" means that list.
-  Remove an entry once fixed. Update the numbering if you update the list.
+- Known bugs are GitHub issues with the `bug` label (`gh issue create --label bug`); "bug #N" means issue #N.
+  Close an issue from the commit or PR that fixes it (`Fixes #N`).
 
 ## Git
 
