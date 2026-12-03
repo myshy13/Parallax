@@ -23,6 +23,56 @@ constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
 constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
 
+constexpr float SHIP_POSITION_X = 12.f;
+constexpr float SHIP_POSITION_Z = 3.2f;
+constexpr float SHIP_SINK_DEPTH = 0.3f;
+
+Matrix World::placeShipOnTerrain() const {
+  Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
+  Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
+  Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
+  Matrix footprint =
+      scale * yaw * MatrixTranslate(SHIP_POSITION_X, 0, SHIP_POSITION_Z);
+
+  // Hull bottom corners in order round the box, so 0-2 and 1-3 are diagonals.
+  Vector3 lo         = SHIP_HULL_BOUNDS.min;
+  Vector3 hi         = SHIP_HULL_BOUNDS.max;
+  Vector3 corners[4] = {
+      {lo.x, 0, lo.z}, {hi.x, 0, lo.z}, {hi.x, 0, hi.z}, {lo.x, 0, hi.z}};
+  for (auto &c : corners) {
+    c   = Vector3Transform(c, footprint);
+    c.y = getTerrain().getHeightAt(c.x, c.z);
+  }
+
+  Vector3 normal = Vector3Normalize(
+      Vector3CrossProduct(corners[2] - corners[0], corners[3] - corners[1]));
+  if (normal.y < 0) normal = Vector3Negate(normal);
+
+  Vector3 centre = Vector3Zero();
+  for (const auto &c : corners) centre += c;
+  centre /= 4.0f;
+
+  // Height of the plane through centre at (x, z), from dot(normal, Q - centre) = 0.
+  auto planeYAt = [&](float x, float z) {
+    return centre.y -
+           (normal.x * (x - centre.x) + normal.z * (z - centre.z)) / normal.y;
+  };
+
+  float maxGap = -INFINITY;
+  for (const auto &c : corners) {
+    maxGap = std::max(maxGap, planeYAt(c.x, c.z) - c.y);
+  }
+
+  float shipY =
+      planeYAt(SHIP_POSITION_X, SHIP_POSITION_Z) - maxGap - SHIP_SINK_DEPTH;
+  Matrix groundTilt =
+      QuaternionToMatrix(QuaternionFromVector3ToVector3({0, 1, 0}, normal));
+
+  // Scale, then rotate, then move, so the scale never skews or shifts the ship.
+  return scale * crashTilt * yaw * groundTilt *
+         MatrixTranslate(SHIP_POSITION_X, shipY, SHIP_POSITION_Z);
+}
+
 World::World(Renderer &renderer)
     : seed(rand()),
       renderer(renderer),
@@ -37,12 +87,7 @@ World::World(Renderer &renderer)
     ship.materials[i].shader = renderer.getShader();
   }
 
-  // Scale, then rotate, then move, so the scale never skews or shifts the ship.
-  float shipY = terrain.getHeightAt(12.f, 3.2f) - 0.5f;
-  shipTransform =
-      MatrixScale(0.8f, 1.f, 0.8f) *
-      MatrixRotateXYZ({5.f * DEG2RAD, 10.f * DEG2RAD, -10.f * DEG2RAD}) *
-      MatrixTranslate(12.f, shipY, 3.2f);
+  shipTransform = placeShipOnTerrain();
 
   // ==== colliders ==== //
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_HULL_BOUNDS));

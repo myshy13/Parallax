@@ -88,4 +88,5 @@ private:
   float gravity = 9.8f;
 
   Mesh buildChunkMesh(const Chunk &);
+  Matrix placeShipOnTerrain() const;
 };
