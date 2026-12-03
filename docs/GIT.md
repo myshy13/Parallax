@@ -1,0 +1,20 @@
+# Git
+
+- Branch names are `type/what-it-is` in kebab-case: `feature/landscape`, `bug/double-close`.
+- Every change gets its own new branch, however small: docs, a typo, a one-line fix, tuning a constant. Fixing a
+  GitHub issue is its own branch too (`bug/what-it-is`), and its PR closes the issue with `Fixes #N`. Nothing is
+  committed straight to the default branch. Branch from the default branch, not from whatever branch is checked out.
+- Merging a branch: always a merge commit (`git merge --no-ff`), never a fast-forward or a squash. The repo has a
+  remote, so a branch ready to merge defaults to a GitHub PR (use the `/pr` skill); don't ask whether to use one.
+  Every branch goes through a PR. Merge with `gh pr merge --merge`, and only when the creator says so.
+- The creator sets up the remote. Don't create one.
+- When committing, omit the "Co-Authored-By: Claude" trailer unless the
+  amount that you contributed is over ~50% of the code in that 1 commit.
+- After making 3 or more commits in a session that haven't been pushed
+  yet, ask the creator whether to push the current branch to its remote.
+- Never use git worktrees (no EnterWorktree, no `isolation: "worktree"`). Edit in the main checkout, on the current
+  branch, after checking `git status`. If a tool forces a worktree, stop and tell the creator instead.
+- If told to commit while the commit contains a bug already known (found in review or by a failing test), question it
+  before committing: name the bug and ask whether to fix it first or commit anyway. Don't commit it silently.
+- Remind the creator of things before it is too late, for example, if they are in a branch and they made changes that shouldn't be in that branch. Or they made too many changes and forgot to commit.
+  Unrelated work belongs on its own branch: remind them to move it there (cherry-pick it onto a new branch).
