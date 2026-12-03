@@ -66,9 +66,6 @@ private:
   float dayFactor{};
   float skyFactor{};
   Vector3 sunDirection{};
-  static constexpr float GROUND_PLANE_SIZE = 120.f;
-  // Thick so a fast fall can't skip through it in one step.
-  static constexpr float GROUND_THICKNESS = 2.f;
 
   std::unordered_map<int64_t, Mesh> chunkMeshes;
 
