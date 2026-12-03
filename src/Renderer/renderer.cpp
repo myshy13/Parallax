@@ -6,18 +6,25 @@
 #include <raymath.h>
 #include <vector>
 
-Shader Renderer::loadInstancedShader(const char *name) {
+// Loads assets/shaders/glsl<version>/<name>/<name>.vs and .fs.
+Shader Renderer::loadShader(const char *name) {
   const char *vsPath =
       TextFormat("assets/shaders/glsl%i/%s/%s.vs", GLSL_VERSION, name, name);
   const char *fsPath =
       TextFormat("assets/shaders/glsl%i/%s/%s.fs", GLSL_VERSION, name, name);
-  Shader s = LoadShader(vsPath, fsPath);
+  return LoadShader(vsPath, fsPath);
+}
+
+// For shaders that read the transform from the instanceTransform attribute.
+Shader Renderer::loadInstancedShader(const char *name) {
+  Shader s = loadShader(name);
 
   s.locs[SHADER_LOC_MATRIX_MODEL] =
       GetShaderLocationAttrib(s, "instanceTransform");
   if (s.locs[SHADER_LOC_MATRIX_MODEL] == -1) {
     TraceLog(LOG_ERROR, "Shader %s location = -1", name);
   }
+  instancedShaderIds.push_back(s.id);
   return s;
 }
 
@@ -25,7 +32,7 @@ static_assert(GLSL_VERSION == 330 || GLSL_VERSION == 100,
               "Invalid glsl version");
 Renderer::Renderer()
     : shader(loadInstancedShader("shader")),
-      groundShader(loadInstancedShader("ground")),
+      groundShader(loadShader("ground")),
       sky() {
   setRenderTexture();
 
@@ -82,8 +89,17 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   // ==== render batches ==== //
   start = GetTime();
   for (const Batch &batch : batches) {
-    DrawMeshInstanced(*batch.mesh, *batch.material, batch.transforms.data(),
-                      static_cast<int>(batch.transforms.size()));
+    bool instanced =
+        std::find(instancedShaderIds.begin(), instancedShaderIds.end(),
+                  batch.material->shader.id) != instancedShaderIds.end();
+    if (instanced) {
+      DrawMeshInstanced(*batch.mesh, *batch.material, batch.transforms.data(),
+                        static_cast<int>(batch.transforms.size()));
+    } else {
+      for (const Matrix &transform : batch.transforms) {
+        DrawMesh(*batch.mesh, *batch.material, transform);
+      }
+    }
   }
   timings.meshes = msSince(start);
 

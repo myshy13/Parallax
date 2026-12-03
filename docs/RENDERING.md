@@ -49,7 +49,11 @@ What raylib does:
 - `DrawMesh` and `DrawModel` are one draw call each.
 - `DrawMeshInstanced` draws one mesh many times in a single call.
 
-`Renderer::flush()` draws every batch with `DrawMeshInstanced`, even a single mesh, so every material it draws needs a shader that reads the per-instance transform as a vertex attribute (`instanceTransform`, set on `locs[SHADER_LOC_MATRIX_MODEL]`). The web build relies on `GL_ANGLE_instanced_arrays` for it. Not yet tested on the web: check it on the low-end device.
+`Renderer::flush()` draws a batch with `DrawMeshInstanced` only if its shader was loaded with `loadInstancedShader()`; every other batch is drawn with `DrawMesh`, once per transform. raylib's `DrawMeshInstanced` creates, uploads and deletes a buffer on every call, so it only pays off for one mesh drawn many times, not for many unique meshes (the terrain chunks).
+
+- An instanced shader reads the per-instance transform as a vertex attribute (`instanceTransform`, set on `locs[SHADER_LOC_MATRIX_MODEL]`). The web build relies on `GL_ANGLE_instanced_arrays` for it. Not yet tested on the web: check it on the low-end device.
+- Any other shader (loaded with `loadShader()`) reads `uniform mat4 matModel` for world-space values and uses `mvp * vec4(vertexPosition, 1.0)` for the position, since raylib already folds the model matrix into `mvp`.
+- Using the wrong loader for a shader fails silently with wrong geometry.
 
 ## Lighting
 

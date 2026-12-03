@@ -4,7 +4,7 @@
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 
-in mat4 instanceTransform;
+uniform mat4 matModel;
 
 uniform mat4 mvp;
 
@@ -12,8 +12,8 @@ out vec2 fragTexCoord;
 out vec2 fragWorldXZ;
 
 void main() {
-  vec4 worldPos = instanceTransform * vec4(vertexPosition, 1.0);
+  vec4 worldPos = matModel * vec4(vertexPosition, 1.0);
   fragTexCoord  = vertexTexCoord;
-  gl_Position   = mvp * worldPos;
+  gl_Position   = mvp * vec4(vertexPosition, 1.0);  // mvp already holds matModel
   fragWorldXZ   = worldPos.xz;
 }
