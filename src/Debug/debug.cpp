@@ -1,4 +1,5 @@
 #include "debug.hpp"
+#include "Debug/frameTimings.hpp"
 #include "Input/inputState.hpp"
 #include "Raylib/collision.hpp"
 #include <algorithm>
@@ -24,8 +25,20 @@ float getAverage(const std::deque<float> &ar) {
   return sum / ar.size();
 }
 
-void Debug::drawOverlays(float dt) {
+void Debug::drawOverlays(float dt, const FrameTimings &timings) {
   lastFrametimes.push_front(dt);
+
+  auto smooth = [](float &average, float value) {
+    average += (value - average) * TIMING_SMOOTHING;
+  };
+  FrameTimings &avg = averageTimings;
+  smooth(avg.update, timings.update);
+  smooth(avg.submit, timings.submit);
+  smooth(avg.batching, timings.batching);
+  smooth(avg.sky, timings.sky);
+  smooth(avg.meshes, timings.meshes);
+  smooth(avg.present, timings.present);
+  avg.drawCalls = timings.drawCalls;
 
   while (lastFrametimes.size() > AVERAGE_FRAMETIME_COUNT)
     lastFrametimes.pop_back();
@@ -62,6 +75,13 @@ void Debug::drawOverlays(float dt) {
   drawText(TextFormat("Frame time (MS): %.2f", dt * 1000));
   drawText(TextFormat("Average frame time (MS): %.2f",
                       getAverage(lastFrametimes) * 1000));
+  drawText(TextFormat("Update (MS): %.2f", avg.update));
+  drawText(TextFormat("Submit (MS): %.2f", avg.submit));
+  drawText(TextFormat("Batching (MS): %.2f", avg.batching));
+  drawText(TextFormat("Sky draw (MS): %.2f", avg.sky));
+  drawText(TextFormat("Mesh draw (MS): %.2f", avg.meshes));
+  drawText(TextFormat("Present, incl. GPU wait (MS): %.2f", avg.present));
+  drawText(TextFormat("Draw calls: %i", avg.drawCalls));
   drawText(TextFormat("World Day Phase: %.3f", world.getDayPhase()));
   drawText(TextFormat("World Day length: %.1f", world.getDayLength()));
   drawText(TextFormat("Current Time (24hrs): %s", worldTime.str().c_str()));

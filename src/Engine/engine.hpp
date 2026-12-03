@@ -2,6 +2,7 @@
 
 #include "Assets/assets.hpp"
 #include "Debug/debug.hpp"
+#include "Debug/frameTimings.hpp"
 #include "Input/input.hpp"
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
@@ -51,4 +52,5 @@ private:
 
   Input input;
   Camera3D camera;
+  FrameTimings timings;
 };

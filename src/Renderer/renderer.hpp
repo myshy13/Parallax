@@ -1,4 +1,5 @@
 #pragma once
+#include "Debug/frameTimings.hpp"
 #include "Lighting/Lighting.hpp"
 #include "Sky/sky.hpp"
 #include <functional>
@@ -27,9 +28,10 @@ public:
   Renderer &operator=(const Renderer &) = delete;
 
   void submit(const DrawCommand &command) { queue.push_back(command); }
+  // Draws everything in the queue; fills batching, sky, meshes and drawCalls.
   void flush(
-      Camera3D &camera, std::function<void()> drawOverlays = []() {
-      });  // draws everything in the queue
+      Camera3D &camera, FrameTimings &timings,
+      std::function<void()> drawOverlays = []() {});
 
   // ==== getters ==== //
   const Shader &getShader() const { return shader; }

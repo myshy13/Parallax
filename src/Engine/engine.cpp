@@ -1,5 +1,6 @@
 #include "engine.hpp"
 #include "Debug/debug.hpp"
+#include "Debug/frameTimings.hpp"
 #include "Input/inputSource.hpp"
 #include "Input/inputState.hpp"
 #include "Player/player.hpp"
@@ -50,18 +51,22 @@ void Engine::run() {
     float frameTime = GetFrameTime();
     float dt        = std::min(frameTime, MAX_STEP_SECONDS);
     // ==== update ==== //
+    double start = GetTime();
     input.update();
     player.update(dt, world.getGravity());
     world.update(dt, player.getPosition());
     player.getViewpoint().applyTo(camera);
     debug.update();
+    timings.update = msSince(start);
 
     // ==== upload ==== //
+    start = GetTime();
     player.draw();
     world.draw();
+    timings.submit = msSince(start);
 
     // ==== draw ==== //
-    renderer.flush(camera, [this]() { debug.drawBoxes(); });
+    renderer.flush(camera, timings, [this]() { debug.drawBoxes(); });
 
     BeginDrawing();
     ClearBackground(BLACK);
@@ -75,7 +80,9 @@ void Engine::run() {
                    {0, 0}, 0.0f, WHITE);
 
     // ==== overlays ==== //
-    debug.drawOverlays(frameTime);
+    debug.drawOverlays(frameTime, timings);
+    start = GetTime();
     EndDrawing();
+    timings.present = msSince(start);
   }
 }
