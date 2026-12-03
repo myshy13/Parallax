@@ -1,4 +1,5 @@
 #include "renderer.hpp"
+#include "Debug/frameTimings.hpp"
 #include "Sky/sky.hpp"
 #include <algorithm>
 #include <raylib.h>
@@ -40,12 +41,14 @@ Renderer::~Renderer() {
   UnloadRenderTexture(target);
 }
 
-void Renderer::flush(Camera3D &camera, std::function<void()> drawOverlays) {
+void Renderer::flush(Camera3D &camera, FrameTimings &timings,
+                     std::function<void()> drawOverlays) {
   if (IsWindowResized() && GetScreenHeight() > 0 && GetScreenWidth() > 0) {
     UnloadRenderTexture(target);
     setRenderTexture();
   }
   // ==== draw ==== //
+  double start = GetTime();
   std::vector<Batch> batches;
 
   // ==== build batches ==== //
@@ -66,16 +69,23 @@ void Renderer::flush(Camera3D &camera, std::function<void()> drawOverlays) {
     }
   }
 
+  timings.batching  = msSince(start);
+  timings.drawCalls = static_cast<int>(batches.size());
+
   BeginTextureMode(target);
   ClearBackground(BLACK);
   BeginMode3D(camera);
+  start = GetTime();
   sky.draw(camera.position);
+  timings.sky = msSince(start);
   lighting.upload(camera.position);
   // ==== render batches ==== //
+  start = GetTime();
   for (const Batch &batch : batches) {
     DrawMeshInstanced(*batch.mesh, *batch.material, batch.transforms.data(),
                       static_cast<int>(batch.transforms.size()));
   }
+  timings.meshes = msSince(start);
 
   drawOverlays();
   queue.clear();
