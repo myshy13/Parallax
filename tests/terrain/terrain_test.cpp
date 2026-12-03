@@ -387,7 +387,7 @@ static void testHeightAtContinuity() {
   // Crossing the cell diagonal (a + b = 1) at every cell along a line.
   for (int i = -40; i < 40; i++) {
     float x = i * 2 + 0.3f, z = 5 * 2 + 1.7f;  // fx + fz = 1.0 here
-    edge(x, z, 1, -1);
+    edge(x, z, 1, 1);  // (1, 1) changes fx + fz, so it crosses the diagonal
   }
   CHECK(bad == 0, "%d discontinuities in getHeightAt", bad);
 

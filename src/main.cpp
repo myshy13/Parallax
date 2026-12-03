@@ -5,8 +5,17 @@
 
 int main() {
   srand(time(NULL));
-  Engine engine({1280, 720, "Parallax", 0, 1.0f / 60,
-                 FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT});
+  unsigned int flags = FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT;
+#ifdef __APPLE__
+  flags |= FLAG_WINDOW_HIGHDPI;
+#endif
+  Engine engine({
+      1280,
+      720,
+      "Parallax",
+      0,
+      1.0f / 60,
+  });
 
   engine.run();
 }
