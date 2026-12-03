@@ -41,7 +41,6 @@ public:
   ~World();
 
   // getters
-  const Model &getGroundModel() const { return ground; }
   const Model &getShipModel() const { return ship; }
   float getGravity() const { return gravity; }
   float getDayPhase() const { return elapsed / dayLengthSecs; }
@@ -61,14 +60,12 @@ public:
   int64_t getSeed() const { return seed; }
 
   Terrain &getTerrain() { return terrain; }
+  const Terrain &getTerrain() const { return terrain; }
 
 private:
   float dayFactor{};
   float skyFactor{};
   Vector3 sunDirection{};
-  static constexpr float GROUND_PLANE_SIZE = 120.f;
-  // Thick so a fast fall can't skip through it in one step.
-  static constexpr float GROUND_THICKNESS = 2.f;
 
   std::unordered_map<int64_t, Mesh> chunkMeshes;
 
@@ -82,10 +79,11 @@ private:
   Lighting &lighting;
   Terrain terrain;
   Model ship;
-  Model ground;
+  Material groundMaterial;  // chunk meshes; shader belongs to Renderer
   Matrix shipTransform{MatrixIdentity()};
 
   float gravity = 9.8f;
 
   Mesh buildChunkMesh(const Chunk &);
+  Matrix placeShipOnTerrain() const;
 };

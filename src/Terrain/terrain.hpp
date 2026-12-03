@@ -22,12 +22,19 @@ constexpr int CELLS_PER_SIDE  = POINTS_PER_SIDE - 1;  // 16
 static_assert(CHUNK_SIZE_M % POINT_SPACE_M == 0,
               "chunks must tile into whole cells");
 
+// Three corners of one mesh triangle, counter-clockwise seen from above.
+struct Triangle {
+  Vector3 p0, p1, p2;
+};
+
 class Terrain {
 private:
   int64_t seed;
   Noise noise;
 
   std::unordered_map<int64_t, Chunk> cache;
+
+  Triangle getTriangleAt(float x, float z) const;
 
 public:
   Terrain(int64_t seed);
@@ -37,6 +44,8 @@ public:
   Terrain &operator=(const Terrain &) = delete;
 
   float getHeight(int64_t id) const;
+  float getHeightAt(float x, float z) const;
+  Vector3 getNormalAt(float x, float z) const;
   Vector3 getPosition(int64_t id) const;
   std::vector<const Chunk *> getChunks(Vector3 centre, float radius);
   void update(Vector3 viewpointPos);

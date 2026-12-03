@@ -23,34 +23,76 @@ constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
 constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
 
+constexpr float SHIP_POSITION_X = 12.f;
+constexpr float SHIP_POSITION_Z = 3.2f;
+constexpr float SHIP_SINK_DEPTH = 0.3f;
+
+Matrix World::placeShipOnTerrain() const {
+  Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
+  Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
+  Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
+  Matrix footprint = scale * crashTilt * yaw *
+                     MatrixTranslate(SHIP_POSITION_X, 0, SHIP_POSITION_Z);
+
+  // Hull bottom corners in order round the box, so 0-2 and 1-3 are diagonals.
+  Vector3 lo         = SHIP_HULL_BOUNDS.min;
+  Vector3 hi         = SHIP_HULL_BOUNDS.max;
+  Vector3 corners[4] = {
+      {lo.x, 0, lo.z}, {hi.x, 0, lo.z}, {hi.x, 0, hi.z}, {lo.x, 0, hi.z}};
+  float tiltY[4];  // each corner's height from the crash tilt alone
+  for (int i = 0; i < 4; i++) {
+    corners[i]   = Vector3Transform(corners[i], footprint);
+    tiltY[i]     = corners[i].y;
+    corners[i].y = getTerrain().getHeightAt(corners[i].x, corners[i].z);
+  }
+
+  Vector3 normal = Vector3Normalize(
+      Vector3CrossProduct(corners[2] - corners[0], corners[3] - corners[1]));
+  if (normal.y < 0) normal = Vector3Negate(normal);
+
+  Vector3 centre = Vector3Zero();
+  for (const auto &c : corners) centre += c;
+  centre /= 4.0f;
+
+  // Height of the plane through centre at (x, z), from dot(normal, Q - centre) = 0.
+  auto planeYAt = [&](float x, float z) {
+    return centre.y -
+           (normal.x * (x - centre.x) + normal.z * (z - centre.z)) / normal.y;
+  };
+
+  float maxGap = -INFINITY;
+  for (int i = 0; i < 4; i++) {
+    const Vector3 &c = corners[i];
+    maxGap           = std::max(maxGap, planeYAt(c.x, c.z) + tiltY[i] - c.y);
+  }
+
+  float shipY =
+      planeYAt(SHIP_POSITION_X, SHIP_POSITION_Z) - maxGap - SHIP_SINK_DEPTH;
+  Matrix groundTilt =
+      QuaternionToMatrix(QuaternionFromVector3ToVector3({0, 1, 0}, normal));
+
+  // Scale, then rotate, then move, so the scale never skews or shifts the ship.
+  return scale * crashTilt * yaw * groundTilt *
+         MatrixTranslate(SHIP_POSITION_X, shipY, SHIP_POSITION_Z);
+}
+
 World::World(Renderer &renderer)
     : seed(rand()),
       renderer(renderer),
       lighting(renderer.getLighting()),
       terrain(seed) {
-  Mesh groundPlaneMesh =
-      GenMeshPlane(GROUND_PLANE_SIZE, GROUND_PLANE_SIZE, 1, 1);
-  ground = LoadModelFromMesh(groundPlaneMesh);
-  ground.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
-  ground.materials[0].shader = renderer.getGroundShader();
+  groundMaterial                                  = LoadMaterialDefault();
+  groundMaterial.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
+  groundMaterial.shader                           = renderer.getGroundShader();
 
   ship = LoadModel("assets/models/ship.glb");
   for (int i = 0; i < ship.materialCount; i++) {
     ship.materials[i].shader = renderer.getShader();
   }
 
-  // Scale, then rotate, then move, so the scale never skews or shifts the ship.
-  shipTransform =
-      MatrixScale(0.8f, 1.f, 0.8f) *
-      MatrixRotateXYZ({5.f * DEG2RAD, 10.f * DEG2RAD, -10.f * DEG2RAD}) *
-      MatrixTranslate(12.f, -0.5f, 0.f);
+  shipTransform = placeShipOnTerrain();
 
   // ==== colliders ==== //
-  // The ground's top face is y = 0, so the box hangs below it.
-  Transform groundBox{{0.f, -GROUND_THICKNESS / 2, 0.f},
-                      QuaternionIdentity(),
-                      {GROUND_PLANE_SIZE, GROUND_THICKNESS, GROUND_PLANE_SIZE}};
-  colliders.push_back(GetOBBFromTransform(groundBox, Vector3One()));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_HULL_BOUNDS));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_NEG_Z_BOUNDS));
   colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_POS_Z_BOUNDS));
@@ -158,7 +200,7 @@ Color World::getSunColour() const {
 
 void World::draw() {
   for (auto &[key, mesh] : chunkMeshes)
-    renderer.submit(DrawCommand{&mesh, &ground.materials[0], MatrixIdentity()});
+    renderer.submit(DrawCommand{&mesh, &groundMaterial, MatrixIdentity()});
   for (int i = 0; i < ship.meshCount; i++) {
     renderer.submit(DrawCommand{
         &ship.meshes[i], &ship.materials[ship.meshMaterial[i]], shipTransform});
@@ -194,7 +236,7 @@ World::~World() {
   for (auto c : chunkMeshes) UnloadMesh(c.second);
 
   UnloadModel(ship);
-  UnloadModel(ground);
+  RL_FREE(groundMaterial.maps);  // maps only; the shader is Renderer's
 }
 
 constexpr float TAU          = 2.f * PI;

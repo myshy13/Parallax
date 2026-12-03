@@ -108,7 +108,7 @@ Today the ground is one big `OBB` at y = 0 in `World::colliders`, and `Player::r
 - Tricky: build those sample points from world X and Z offsets from the feet, never from `transform.rotation` or `yaw`. `getBodyOBB()` is axis-aligned on purpose, so looking around must not change the ground height under the player.
 - Delete the `translation.y < -0.1f` snap-to-0 at the top of `Player::resolveCollisions`; it is a stand-in for the ground box and would fight the terrain.
 - Tricky: when terrain is loaded in chunks, `getHeightAt` must work for any `(x, z)`, loaded or not. It does, because the height is a pure function and doesn't need a chunk to exist.
-- The ship must sit on the terrain. In the `World` constructor, in this order: read the terrain height at the ship's X and Z (mask not set yet), set the ship's Y from it, then tell `Terrain` the flat area (centre, level, radius) and only then build the ship's `OBB` colliders. The mask is a `smoothstep` of distance from the ship that blends the height toward that level, so the ship doesn't poke through a hill or hang in the air. Apply it inside `Terrain`, in one place, so mesh, collision and shading all agree. Set it once, before any chunk mesh is built, or the meshes go stale.
+- The ship must sit on the terrain. Done in `World::placeShipOnTerrain`: it samples the terrain under the hull's four bottom corners, tilts the ship to the plane through them, and sinks it so the highest corner is `SHIP_SINK_DEPTH` under the ground. If the uphill end looks too buried, add a flat-area mask in `Terrain` (a `smoothstep` of distance from the ship blending the height toward one level), set once before any chunk mesh is built.
 
 ### 3. Shading (`feature/terrain-shading`)
 

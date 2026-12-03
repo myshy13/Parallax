@@ -4,6 +4,7 @@
 #include "Input/inputState.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
+#include "Terrain/terrain.hpp"
 #include "World/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -16,7 +17,8 @@ Player::Player(Renderer &renderer, Assets &assets, Input &input,
     : playerTextureHandle(assets.loadAsset("assets/textures/player.png")),
       renderer(renderer),
       input(input),
-      world(world) {
+      world(world),
+      terrain(world.getTerrain()) {
   Mesh playerMesh = GenMeshCube(
       1.0f, 1.0f, 1.0f);  // 1.0f because scale gets applied through transform
   playerModel = LoadModelFromMesh(playerMesh);
@@ -43,14 +45,38 @@ OBB Player::getBodyOBB() const {
   return obb;
 }
 
+bool Player::applyContact(Vector3 normal, float depth) {
+  const float minFloorNormalY = std::cos(MAX_WALKABLE_SLOPE);
+  float push                  = depth + CONTACT_SLOP;
+  if (std::fabs(normal.y) >= minFloorNormalY) {
+    // Floor or ceiling: push straight up or down, so a slope can't be
+    // crept down.
+    transform.translation.y +=
+        std::copysign(push / std::fabs(normal.y), normal.y);
+    if (normal.y > 0.0f) {
+      vel.y = std::max(vel.y, 0.0f);
+      return true;
+    } else {
+      vel.y = std::min(vel.y, 0.0f);
+    }
+  } else {
+    // Wall: push sideways only, so a leaning wall can't be climbed. The
+    // velocity into the wall is dropped and the rest slides along it.
+    Vector3 sideways = {normal.x, 0.0f, normal.z};
+    float length     = Vector3Length(sideways);
+    Vector3 side     = Vector3Scale(sideways, 1.0f / length);
+
+    transform.translation =
+        Vector3Add(transform.translation, Vector3Scale(side, push / length));
+    float into = Vector3DotProduct(vel, side);
+    if (into < 0.0f) vel = Vector3Subtract(vel, Vector3Scale(side, into));
+  }
+  return false;
+}
+
 // ==== collision response ==== //
 bool Player::resolveCollisions() {
-  const float minFloorNormalY = std::cos(MAX_WALKABLE_SLOPE);
-  bool onFloor                = false;
-
-  if (transform.translation.y < -0.1f) {
-    transform.translation.y = 0.f;
-  }
+  bool onFloor = false;
 
   for (int pass = 0; pass < MAX_RESOLVE_PASSES; pass++) {
     bool anyHit = false;
@@ -60,32 +86,30 @@ bool Player::resolveCollisions() {
       if (!contact.hit) continue;
       anyHit = true;
 
-      Vector3 normal = contact.normal;  // points out of the collider
-      float push     = contact.depth + CONTACT_SLOP;
+      if (applyContact(contact.normal, contact.depth)) onFloor = true;
+    }
 
-      if (std::fabs(normal.y) >= minFloorNormalY) {
-        // Floor or ceiling: push straight up or down, so a slope can't be
-        // crept down.
-        transform.translation.y +=
-            std::copysign(push / std::fabs(normal.y), normal.y);
-        if (normal.y > 0.0f) {
-          onFloor = true;
-          vel.y   = std::max(vel.y, 0.0f);
-        } else {
-          vel.y = std::min(vel.y, 0.0f);
-        }
-      } else {
-        // Wall: push sideways only, so a leaning wall can't be climbed. The
-        // velocity into the wall is dropped and the rest slides along it.
-        Vector3 sideways = {normal.x, 0.0f, normal.z};
-        float length     = Vector3Length(sideways);
-        Vector3 side     = Vector3Scale(sideways, 1.0f / length);
-
-        transform.translation = Vector3Add(transform.translation,
-                                           Vector3Scale(side, push / length));
-        float into            = Vector3DotProduct(vel, side);
-        if (into < 0.0f) vel = Vector3Subtract(vel, Vector3Scale(side, into));
+    // Highest ground under the centre and corners, in world X/Z: the box never yaws.
+    Vector3 feet            = getPosition();
+    const float hx          = transform.scale.x / 2;
+    const float hz          = transform.scale.z / 2;
+    const Vector2 offsets[] = {
+        {0, 0}, {-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}};
+    float groundY    = -INFINITY;
+    Vector2 groundAt = {0, 0};
+    for (Vector2 o : offsets) {
+      float h = terrain.getHeightAt(feet.x + o.x, feet.z + o.y);
+      if (h > groundY) {
+        groundY  = h;
+        groundAt = o;
       }
+    }
+
+    if (feet.y < groundY) {
+      Vector3 n = terrain.getNormalAt(feet.x + groundAt.x, feet.z + groundAt.y);
+      float depth = (groundY - feet.y) * n.y;
+      anyHit      = true;
+      onFloor |= applyContact(n, depth);
     }
 
     if (!anyHit) break;
