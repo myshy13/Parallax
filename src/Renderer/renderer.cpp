@@ -11,13 +11,14 @@ Shader Renderer::loadInstancedShader(const char *name) {
       TextFormat("assets/shaders/glsl%i/%s/%s.vs", GLSL_VERSION, name, name);
   const char *fsPath =
       TextFormat("assets/shaders/glsl%i/%s/%s.fs", GLSL_VERSION, name, name);
-  Shader s = LoadShader(vsPath, fsPath);
+  Shader s = ::LoadShader(vsPath, fsPath);
 
   s.locs[SHADER_LOC_MATRIX_MODEL] =
       GetShaderLocationAttrib(s, "instanceTransform");
   if (s.locs[SHADER_LOC_MATRIX_MODEL] == -1) {
     TraceLog(LOG_ERROR, "Shader %s location = -1", name);
   }
+  instancedShaderIds.push_back(s.id);
   return s;
 }
 
@@ -25,7 +26,10 @@ static_assert(GLSL_VERSION == 330 || GLSL_VERSION == 100,
               "Invalid glsl version");
 Renderer::Renderer()
     : shader(loadInstancedShader("shader")),
-      groundShader(loadInstancedShader("ground")),
+      groundShader(LoadShader(TextFormat("assets/shaders/glsl%i/%s/%s.vs",
+                                         GLSL_VERSION, "ground", "ground"),
+                              TextFormat("assets/shaders/glsl%i/%s/%s.fs",
+                                         GLSL_VERSION, "ground", "ground"))),
       sky() {
   setRenderTexture();
 
@@ -82,8 +86,17 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   // ==== render batches ==== //
   start = GetTime();
   for (const Batch &batch : batches) {
-    DrawMeshInstanced(*batch.mesh, *batch.material, batch.transforms.data(),
-                      static_cast<int>(batch.transforms.size()));
+    bool instanced =
+        std::find(instancedShaderIds.begin(), instancedShaderIds.end(),
+                  batch.material->shader.id) != instancedShaderIds.end();
+    if (instanced) {
+      DrawMeshInstanced(*batch.mesh, *batch.material, batch.transforms.data(),
+                        static_cast<int>(batch.transforms.size()));
+    } else {
+      for (const Matrix &transform : batch.transforms) {
+        DrawMesh(*batch.mesh, *batch.material, transform);
+      }
+    }
   }
   timings.meshes = msSince(start);
 

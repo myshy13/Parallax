@@ -50,11 +50,12 @@ private:
   RenderTexture2D target{};
   std::vector<DrawCommand> queue{};
 
+  std::vector<unsigned int> instancedShaderIds{};
+  Shader loadInstancedShader(const char *name);
+
   int sunLight;
   Shader shader;        // lit shader for the ship
   Shader groundShader;  // makes gridlines
-
-  Shader loadInstancedShader(const char *name);
 
   Lighting lighting;
   Sky sky;
