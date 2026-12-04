@@ -49,16 +49,21 @@ bool Player::applyContact(Vector3 normal, float depth) {
   const float minFloorNormalY = std::cos(MAX_WALKABLE_SLOPE);
   float push                  = depth + CONTACT_SLOP;
   if (normal.y >= minFloorNormalY) {
-    // Floor: push straight up, so a slope can't be
-    // crept down.
+    // Floor: push straight up, so a slope can't be crept down.
     transform.translation.y += push / normal.y;
     vel.y = std::max(vel.y, 0.0f);
     return true;
-  } else if (normal.y < -minFloorNormalY) {
+  } else if (normal.y <= -minFloorNormalY) {
+    // Ceiling: push out along the normal, so it never pushes further down than
+    // the overlap. On the ground, walking into it stops like a wall; in the
+    // air, the player slides along it.
     transform.translation =
         Vector3Add(transform.translation, Vector3Scale(normal, push));
-    float into = Vector3DotProduct(vel, normal);
-    if (into < 0.0f) vel = Vector3Subtract(vel, Vector3Scale(normal, into));
+    // Zero for a flat ceiling, which leaves the velocity alone.
+    Vector3 stopAlong =
+        grounded ? Vector3Normalize({normal.x, 0.0f, normal.z}) : normal;
+    float into = Vector3DotProduct(vel, stopAlong);
+    if (into < 0.0f) vel = Vector3Subtract(vel, Vector3Scale(stopAlong, into));
   } else {
     // Wall: push sideways only, so a leaning wall can't be climbed. The
     // velocity into the wall is dropped and the rest slides along it.
