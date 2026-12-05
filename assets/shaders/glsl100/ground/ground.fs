@@ -126,5 +126,10 @@ void main() {
 
   vec3 colour  = mix(dustDark, dustLight, fbm(fragWorldXZ * noiseScale + seedOffset));
   colour       = mix(colour, rockColour, rockAmount);
-  gl_FragColor = vec4(colour * colDiffuse.rgb * light, colDiffuse.a);
+
+  // Lighting adds and multiplies light, which only works in linear values, so
+  // the sRGB colours go linear here and back to sRGB once at the end.
+  colour       = pow(colour, vec3(2.2));
+  vec3 result  = colour * pow(colDiffuse.rgb, vec3(2.2)) * light;
+  gl_FragColor = vec4(pow(result, vec3(1.0 / 2.2)), colDiffuse.a);
 }

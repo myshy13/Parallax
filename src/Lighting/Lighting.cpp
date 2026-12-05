@@ -26,7 +26,7 @@ void Lighting::addShader(const Shader &shader) {
 // ==== ambient ==== //
 // alpha is ignored
 void Lighting::setAmbient(Color newAmbient) {
-  ambient = colourToVector(newAmbient);
+  ambient = colourToLinear(newAmbient);
 }
 
 // ==== lights ==== //
@@ -83,7 +83,7 @@ void Lighting::upload(Vector3 viewPos) {
 
   // createLight caps the count at MAX_LIGHTS, so this stays inside the arrays
   for (int i = 0; i < lightCount; i++) {
-    colours[i]    = colourToVector(lights[i].colour);
+    colours[i]    = colourToLinear(lights[i].colour);
     directions[i] = lights[i].dir;
   }
 

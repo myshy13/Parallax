@@ -98,6 +98,10 @@ void main() {
 
   // the highlight is the light's colour, not tinted by the paint
   vec4 albedo  = texture2D(texture0, fragTexCoord);
-  vec3 colour  = albedo.rgb * colDiffuse.rgb * diffuse + specular * specStrength;
-  gl_FragColor = vec4(colour, albedo.a * colDiffuse.a);
+  // Lighting adds and multiplies light, which only works in linear values, so
+  // the sRGB colours go linear here and back to sRGB once at the end.
+  // Specular is made from lightColour, which is already linear.
+  vec3 albedoLinear = pow(albedo.rgb, vec3(2.2)) * pow(colDiffuse.rgb, vec3(2.2));
+  vec3 colour       = albedoLinear * diffuse + specular * specStrength;
+  gl_FragColor      = vec4(pow(colour, vec3(1.0 / 2.2)), albedo.a * colDiffuse.a);
 }

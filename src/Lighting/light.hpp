@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <raylib.h>
 
 constexpr float COLOUR_CHANNEL_MAX = 255.0f;
@@ -8,6 +9,16 @@ constexpr float COLOUR_CHANNEL_MAX = 255.0f;
 inline Vector3 colourToVector(Color colour) {
   return {colour.r / COLOUR_CHANNEL_MAX, colour.g / COLOUR_CHANNEL_MAX,
           colour.b / COLOUR_CHANNEL_MAX};
+}
+
+// Like colourToVector, but in linear light for the lighting maths. The sky
+// does no lighting, so it keeps colourToVector.
+inline Vector3 colourToLinear(Color colour) {
+  Vector3 out = colourToVector(colour);
+  out.x       = std::pow(out.x, 2.2f);
+  out.y       = std::pow(out.y, 2.2f);
+  out.z       = std::pow(out.z, 2.2f);
+  return out;
 }
 
 struct Light {
