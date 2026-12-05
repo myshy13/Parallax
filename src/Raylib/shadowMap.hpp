@@ -32,6 +32,10 @@ inline RenderTexture2D LoadShadowmapRenderTexture(int width, int height) {
     rlDisableFramebuffer();
     if (!complete) {
       TraceLog(LOG_WARNING, "SHADOW: no depth texture support, shadows off");
+      // The fallback renderbuffer never attached as a texture, so attach it as
+      // what it is; rlUnloadFramebuffer only frees what is attached.
+      rlFramebufferAttach(target.id, target.depth.id, RL_ATTACHMENT_DEPTH,
+                          RL_ATTACHMENT_RENDERBUFFER, 0);
       rlUnloadFramebuffer(target.id);
       return RenderTexture2D{};
     }
