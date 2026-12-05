@@ -16,10 +16,16 @@ struct LitShader {
   int countLoc{-1};
   int ambientLoc{-1};
   int viewLoc{-1};
+
+  int lightVPLoc{-1};
+  int shadowMapLoc{-1};
+  int shadowResLoc{-1};
 };
 
 class Lighting {
 private:
+  static constexpr int SHADOW_SLOT = 7;
+
   std::vector<Light> lights;
   Vector3 ambient{defaultAmbient};
   int nextId{0};
@@ -37,6 +43,12 @@ public:
   void removeLight(int id);
   void addShader(const Shader &shader);
 
+  // ==== shadows ==== //
+  // Binds the depth texture and sets lightVP; unbindShadow undoes the bind.
+  void setShadow(const Matrix &lightVP, const Texture2D &depth);
+  void unbindShadow();
+
+  // ==== setters ==== //
   void setAmbient(Color newAmbient);
 
   void upload(Vector3 viewPos);

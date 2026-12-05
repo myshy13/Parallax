@@ -80,7 +80,7 @@ void Engine::run() {
                    {0, 0}, 0.0f, WHITE);
 
     // ==== overlays ==== //
-    debug.drawOverlays(frameTime, timings);
+    debug.drawOverlays(frameTime, timings, renderer.getShadowDepth());
     start = GetTime();
     EndDrawing();
     timings.present = msSince(start);

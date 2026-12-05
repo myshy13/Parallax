@@ -1,9 +1,12 @@
 #include "renderer.hpp"
 #include "Debug/frameTimings.hpp"
+#include "Raylib/shadowMap.hpp"
 #include "Sky/sky.hpp"
 #include <algorithm>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
+#include <rlgl.h>
 #include <vector>
 
 // Loads assets/shaders/glsl<version>/<name>/<name>.vs and .fs.
@@ -40,12 +43,18 @@ Renderer::Renderer()
   lighting.addShader(groundShader);
 
   sunLight = lighting.createLight({3, 5, -4}, BLACK);  // the sun, set by world
+
+  shadowMapTarget =
+      LoadShadowmapRenderTexture(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+  depthShader = loadShader("depth");
 }
 
 Renderer::~Renderer() {
   UnloadShader(shader);
   UnloadShader(groundShader);
   UnloadRenderTexture(target);
+  UnloadShadowmapRenderTexture(shadowMapTarget);
+  UnloadShader(depthShader);
 }
 
 void Renderer::flush(Camera3D &camera, FrameTimings &timings,
@@ -79,6 +88,11 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   timings.batching  = msSince(start);
   timings.drawCalls = static_cast<int>(batches.size());
 
+  start = GetTime();
+  shadowMap(batches, camera.position);
+  lighting.setShadow(lightVP, shadowMapTarget.depth);
+  timings.shadows = msSince(start);
+
   BeginTextureMode(target);
   ClearBackground(BLACK);
   BeginMode3D(camera);
@@ -107,6 +121,7 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   queue.clear();
   EndMode3D();
   EndTextureMode();
+  lighting.unbindShadow();
 }
 
 void Renderer::setRenderTexture() {
@@ -114,4 +129,51 @@ void Renderer::setRenderTexture() {
   int height = GetScreenHeight() * RENDER_SCALE;
   target     = LoadRenderTexture(width, height);
   SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
+}
+
+// Renders depth from the sun into shadowMapTarget around `centre`, and keeps
+// lightVP for the lit shaders. Call it before the main pass: it binds its own
+// render target.
+void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
+  // Covers the ship from anywhere near it; nothing further out casts shadows.
+  constexpr float SHADOW_RADIUS_M = 20.0f;
+
+  // Below the horizon the sun adds no light, so last frame's map is never seen,
+  // and the sun camera would be looking up through the ground.
+  std::optional<Light> sun = lighting.getLight(sunLight);
+  if (!sun || sun->dir.y <= 0.0f) return;
+
+  // Far enough back that the whole radius is in front of the camera. +Z is
+  // never parallel to the sun, which always has an X or Y part.
+  const float distance = 2.0f * SHADOW_RADIUS_M;
+  Camera3D sunCamera   = {Vector3Add(centre, Vector3Scale(sun->dir, distance)),
+                          centre,
+                          {0.0f, 0.0f, 1.0f},
+                          2.0f * SHADOW_RADIUS_M,
+                          CAMERA_ORTHOGRAPHIC};
+
+  const double defaultNear = rlGetCullDistanceNear();
+  const double defaultFar  = rlGetCullDistanceFar();
+
+  BeginTextureMode(shadowMapTarget);
+  ClearBackground(WHITE);  // depth-only target, so this resets depth
+  // Planes just around the radius, so the depth bits (16 on some GLES) are
+  // spent where the shadows are. Set before BeginMode3D, which reads them.
+  rlSetClipPlanes(distance - SHADOW_RADIUS_M, distance + SHADOW_RADIUS_M);
+  BeginMode3D(sunCamera);
+  lightVP = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
+
+  // ponytail: draws every batch, even off the map; the GPU clips those, so they
+  // only cost vertex work. Cull by distance if the shadow timing is high.
+  for (const Batch &batch : batches) {
+    Material depthMaterial = *batch.material;
+    depthMaterial.shader   = depthShader;
+    for (const Matrix &transform : batch.transforms) {
+      DrawMesh(*batch.mesh, depthMaterial, transform);
+    }
+  }
+
+  EndMode3D();
+  EndTextureMode();
+  rlSetClipPlanes(defaultNear, defaultFar);
 }

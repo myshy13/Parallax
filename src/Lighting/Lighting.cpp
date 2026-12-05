@@ -3,20 +3,24 @@
 #include <algorithm>
 #include <raylib.h>
 #include <raymath.h>
+#include <rlgl.h>
 
 // a direction shorter than this can't be normalised
 constexpr float MIN_DIR_LENGTH = 1e-6f;
 
 // ==== shaders ==== //
 void Lighting::addShader(const Shader &shader) {
-  int dirLoc     = GetShaderLocation(shader, "lightDir[0]");
-  int colourLoc  = GetShaderLocation(shader, "lightColour[0]");
-  int countLoc   = GetShaderLocation(shader, "lightCount");
-  int ambientLoc = GetShaderLocation(shader, "ambientColour");
-  int viewLoc    = GetShaderLocation(shader, "viewPos");
+  int dirLoc       = GetShaderLocation(shader, "lightDir[0]");
+  int colourLoc    = GetShaderLocation(shader, "lightColour[0]");
+  int countLoc     = GetShaderLocation(shader, "lightCount");
+  int ambientLoc   = GetShaderLocation(shader, "ambientColour");
+  int viewLoc      = GetShaderLocation(shader, "viewPos");
+  int lightVPLoc   = GetShaderLocation(shader, "lightVP");
+  int shadowMapLoc = GetShaderLocation(shader, "shadowMap");
+  int shadowResLoc = GetShaderLocation(shader, "shadowMapResolution");
 
   litShaders.emplace_back(shader, dirLoc, colourLoc, countLoc, ambientLoc,
-                          viewLoc);
+                          viewLoc, lightVPLoc, shadowMapLoc, shadowResLoc);
 }
 
 // ==== ambient ==== //
@@ -95,4 +99,33 @@ void Lighting::upload(Vector3 viewPos) {
     SetShaderValue(litShader.shader, litShader.viewLoc, &viewPos,
                    SHADER_UNIFORM_VEC3);
   }
+}
+
+void Lighting::setShadow(const Matrix &lightVP, const Texture2D &depth) {
+  int res        = depth.width;
+  const int slot = SHADOW_SLOT;
+
+  // The sampler reads a texture slot, so bind the depth texture to ours first.
+  // Slots are shared by every shader, so once is enough. Back to slot 0 after,
+  // or raylib's next texture bind lands on ours.
+  rlActiveTextureSlot(slot);
+  rlEnableTexture(depth.id);
+  rlActiveTextureSlot(0);
+
+  for (const LitShader &litShader : litShaders) {
+    SetShaderValueMatrix(litShader.shader, litShader.lightVPLoc, lightVP);
+    SetShaderValue(litShader.shader, litShader.shadowResLoc, &res,
+                   SHADER_UNIFORM_INT);
+
+    SetShaderValue(litShader.shader, litShader.shadowMapLoc, &slot,
+                   SHADER_UNIFORM_INT);
+  }
+}
+
+// Call after the main pass, so the next shadow pass doesn't render into a
+// texture that is still bound for reading.
+void Lighting::unbindShadow() {
+  rlActiveTextureSlot(SHADOW_SLOT);
+  rlDisableTexture();
+  rlActiveTextureSlot(0);
 }
