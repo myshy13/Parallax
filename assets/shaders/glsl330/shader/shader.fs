@@ -37,7 +37,7 @@ vec4 bsplineWeights(float t) {
 }
 
 // How much of the sun reaches this pixel: 1.0 lit, 0.0 shadowed, soft at the
-// edges from a 3x3 texel average. ground.fs and shader.fs must match.
+// edges from a weighted 4x4 texel block. ground.fs and shader.fs must match.
 float shadowLit(vec3 n) {
   // No map yet (the first night, before the first shadow pass): lightVP is all
   // zeros, and dividing by w = 0 would make every value NaN.
@@ -50,10 +50,11 @@ float shadowLit(vec3 n) {
   // Beyond the map or the sun camera's far plane there's no data: treat as lit.
   if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
 
-  // Slope-scaled bias: the flatter the sun hits a surface, the more its depth
-  // changes across one texel (tan of the angle), so the bias grows with it.
-  // 0.0005 of the 80 m depth range is 4 cm, about one native texel; retune it
-  // if SHADOW_RADIUS_M changes.
+  // Slope-scaled bias in texels: the flatter the sun hits a surface, the more
+  // its depth changes across one texel (tan of the angle). The map's depth
+  // range equals its width, so one texel of depth is texelSize.x; 1.5 covers
+  // the neighbouring texels the filter reads, and the cap stops shadows
+  // detaching at grazing angles.
   float cosTheta = clamp(dot(n, lightDir[0]), 0.05, 1.0);
   float tanTheta = sqrt(1.0 - cosTheta * cosTheta) / cosTheta;
 

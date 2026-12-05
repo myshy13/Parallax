@@ -138,6 +138,7 @@ void Renderer::setRenderTexture() {
 void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   // Covers the ship from anywhere near it; nothing further out casts shadows.
   constexpr float SHADOW_RADIUS_M = 20.0f;
+  constexpr float MAP_WIDTH_M     = 2.0f * SHADOW_RADIUS_M;
 
   // Below the horizon the sun adds no light, so last frame's map is never seen,
   // and the sun camera would be looking up through the ground.
@@ -157,7 +158,7 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   const Vector3 anchor = {std::floor(centre.x / ANCHOR_GRID_M) * ANCHOR_GRID_M,
                           0.0f,
                           std::floor(centre.z / ANCHOR_GRID_M) * ANCHOR_GRID_M};
-  const float texel    = 2.0f * SHADOW_RADIUS_M / SHADOW_MAP_SIZE;
+  const float texel    = MAP_WIDTH_M / SHADOW_MAP_SIZE;
   const Vector3 right =
       Vector3Normalize(Vector3CrossProduct({0.0f, 0.0f, 1.0f}, sun->dir));
   const Vector3 up     = Vector3CrossProduct(sun->dir, right);
@@ -170,11 +171,11 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
 
   // Far enough back that the whole radius is in front of the camera. +Z is
   // never parallel to the sun, which always has an X or Y part.
-  const float distance = 2.0f * SHADOW_RADIUS_M;
+  const float distance = MAP_WIDTH_M;
   Camera3D sunCamera   = {Vector3Add(centre, Vector3Scale(sun->dir, distance)),
                           centre,
                           {0.0f, 0.0f, 1.0f},
-                          2.0f * SHADOW_RADIUS_M,
+                          MAP_WIDTH_M,
                           CAMERA_ORTHOGRAPHIC};
 
   const double defaultNear = rlGetCullDistanceNear();
