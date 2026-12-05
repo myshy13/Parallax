@@ -6,7 +6,7 @@ Everything here is deliberately NOT being built yet. Writing an idea here counts
 
 A realistic, procedurally generated space game where the player decides what to do. Explore, build or survive, the way Minecraft lets the player choose, but in a believable universe.
 
-## Stage 2 plan: Fly through a generated system
+## Stage 3 plan: Fly through a generated system
 
 Finish line:
 

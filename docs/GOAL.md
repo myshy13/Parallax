@@ -88,13 +88,61 @@ Something walkable exists at every point. The order is a guide: a small piece ca
 
 Flying, leaving the planet, the seeded star system, curved (planet-scale) terrain, repairing the ship, building, survival, crafting, combat, resources, creatures, saving, multiple systems, multiplayer. All parked in VISION.md.
 
+## Stage 2: The crash (cutscenes)
+
+Finish line:
+
+> When I start the game, I watch my ship come down and crash from outside it, and the camera hands over to me standing beside the wreck.
+
+This stage builds a small cutscene system and uses it for one cutscene: the crash. It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
+
+### What's in the stage
+
+- **Fog first:** Stage 1's last step (hiding the ground's edge). A camera in the air sees the edge of the loaded terrain, so the cutscene needs it.
+- **A game state:** the game is either playing or in a cutscene. In a cutscene, player input is ignored except a skip key, and the camera follows the cutscene instead of the player.
+- **Tracks on a timeline:** a cutscene is a length in seconds plus tracks, each a list of keyframes (a time and a value). Playing it means reading every track at the current time.
+  - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently.
+  - **Ship:** its transform along a path, ending exactly where `World` places the wreck.
+  - **Events:** things that happen at a moment or over a span: fade to and from black, letterbox bars, camera shake, a line of on-screen text.
+- **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
+- **The crash cutscene:** written in C++ as data (lists of keyframes), using the existing ship, terrain, sky and lighting.
+
+### Build order
+
+Something watchable exists at every point; the order is a guide.
+
+1. Fog (Stage 1 step 6, plan in docs/TERRAIN.md step 4)
+2. The game state and a skip key: a "cutscene" that is only a timer, then hands over
+3. A camera track with straight-line movement between keyframes
+4. Easing, and a smooth curve through the keyframes
+5. Camera rotation between keyframes
+6. A ship track
+7. Events: fade, letterbox, shake, text
+8. The crash cutscene itself, tuned in play
+9. Polish
+
+### Learning goals
+
+- Interpolation: lerp, easing curves, splines (Catmull-Rom) through keyframes
+- Rotations: quaternion slerp, and why blending Euler angles goes wrong
+- Game states: switching who owns the camera and the input
+- Data-driven code: a cutscene is data that one player runs, not code per scene
+
+### Assets
+
+None new. The ship, terrain, sky and lighting already exist; the text uses the existing font.
+
+### Out of scope for Stage 2
+
+Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, sound and music, character animation, particles (fire, smoke, dust), more than one cutscene. Parked in VISION.md.
+
 ## Later stages (not committed)
 
-- Stage 2: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
-- Stage 3: richer planets, better atmospheres, cloud layers
-- Stage 4: leaving the ship in space (exterior model, spacewalk with no gravity)
-- Stage 5: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
-- Stage 6+: the sandbox layer, one activity at a time, each as its own finishable stage
+- Stage 3: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
+- Stage 4: richer planets, better atmospheres, cloud layers
+- Stage 5: leaving the ship in space (exterior model, spacewalk with no gravity)
+- Stage 6: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
+- Stage 7+: the sandbox layer, one activity at a time, each as its own finishable stage
 
 ## Definition of done for the whole project
 
