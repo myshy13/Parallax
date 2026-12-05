@@ -39,6 +39,10 @@ vec4 bsplineWeights(float t) {
 // How much of the sun reaches this pixel: 1.0 lit, 0.0 shadowed, soft at the
 // edges from a 3x3 texel average. ground.fs and shader.fs must match.
 float shadowLit(vec3 n) {
+  // No map yet (the first night, before the first shadow pass): lightVP is all
+  // zeros, and dividing by w = 0 would make every value NaN.
+  if (fragLightPos.w <= 0.0) return 1.0;
+
   // Light clip space (-1 to 1) to shadow map coordinates and depth (0 to 1).
   vec3 p = fragLightPos.xyz / fragLightPos.w;
   p      = p * 0.5 + 0.5;
