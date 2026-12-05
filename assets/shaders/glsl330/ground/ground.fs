@@ -1,12 +1,14 @@
 #version 330 core
 
 in vec2 fragWorldXZ;
+in vec3 groundNormal;
 
-const int MAX_LIGHTS    = 4; // must match Lighting.hpp and shader.fs
-const vec3 groundNormal = vec3(0.0, 1.0, 0.0);
+const int MAX_LIGHTS = 4; // must match Lighting.hpp and shader.fs
 
 const vec3 dustDark  = vec3(0.4, 0.2, 0.094);
 const vec3 dustLight = vec3(0.749, 0.431, 0.286);
+
+const vec3 rockColour = vec3(0.26, 0.2, 0.17);
 
 uniform vec4 colDiffuse;
 uniform vec3 lightDir[MAX_LIGHTS];
@@ -54,13 +56,18 @@ float fbm(vec2 p) {
 
 void main() {
   vec3 light = ambientColour;
+  vec3 n = normalize(groundNormal);
 
   for (int i = 0; i < MAX_LIGHTS; i++) {
     if (i >= lightCount) break;
 
-    light += max(dot(groundNormal, lightDir[i]), 0.0) * lightColour[i];
+    light += max(dot(n, lightDir[i]), 0.0) * lightColour[i];
   }
 
+  float slope = 1.0 - n.y;
+  float rockAmount = smoothstep(0.15, 0.3, slope);
+
   vec3 colour = mix(dustDark, dustLight, fbm(fragWorldXZ * noiseScale + seedOffset));
+  colour = mix(colour, rockColour, rockAmount);
   finalColor  = vec4(colour * colDiffuse.rgb * light, colDiffuse.a);
 }

@@ -3,8 +3,11 @@
 // raylib fills these by name
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
+in vec3 vertexNormal;
 
 uniform mat4 matModel;
+
+out vec3 groundNormal;
 
 uniform mat4 mvp;
 
@@ -16,4 +19,5 @@ void main() {
   fragTexCoord  = vertexTexCoord;
   gl_Position   = mvp * vec4(vertexPosition, 1.0);  // mvp already holds matModel
   fragWorldXZ   = worldPos.xz;
+  groundNormal = vertexNormal;
 }
