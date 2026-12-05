@@ -37,28 +37,43 @@ public:
   const Shader &getShader() const { return shader; }
   const Shader &getGroundShader() const { return groundShader; }
 
-  const Texture &getRenderTexture() const { return target.texture; };
+  const Texture &getRenderTexture() const { return target.texture; }
 
-  Lighting &getLighting() { return lighting; };
+  Lighting &getLighting() { return lighting; }
   int getSunLight() const { return sunLight; }
 
   Sky &getSky() { return sky; }
 
+  const Texture2D &getShadowDepth() const { return shadowMapTarget.depth; }
+
 private:
+  // ==== constants ==== //
+  static constexpr int SHADOW_MAP_SIZE = GLSL_VERSION == 100 ? 2048 : 6144;
+  static constexpr float RENDER_SCALE  = GLSL_VERSION == 100 ? 2.0f : 1.5f;
+
+  // ==== methods ==== //
+  void shadowMap(const std::vector<Batch> &batches, Vector3 centre);
   void setRenderTexture();
   Shader loadShader(const char *name);
   Shader loadInstancedShader(const char *name);
-  static constexpr float RENDER_SCALE = GLSL_VERSION == 100 ? 2.0f : 1.5f;
+
+  // ==== rendering ==== //
   RenderTexture2D target{};
   std::vector<DrawCommand> queue{};
 
+  // ==== shadow map ==== //
+  RenderTexture2D shadowMapTarget{};
+  Shader depthShader{};
+  Matrix lightVP{};
+
+  // ==== shaders ==== //
   // Filled by loadInstancedShader, so it must stay above the shaders.
   std::vector<unsigned int> instancedShaderIds{};
-
   int sunLight;
   Shader shader;        // lit shader for the ship
   Shader groundShader;  // makes gridlines
 
+  // ==== classes ==== //
   Lighting lighting;
   Sky sky;
 };

@@ -1,7 +1,7 @@
 #include "debug.hpp"
-#include "frameTimings.hpp"
 #include "Input/inputState.hpp"
 #include "Raylib/collision.hpp"
+#include "frameTimings.hpp"
 #include <algorithm>
 #include <cmath>
 #include <deque>
@@ -25,7 +25,8 @@ float getAverage(const std::deque<float> &ar) {
   return sum / ar.size();
 }
 
-void Debug::drawOverlays(float dt, const FrameTimings &timings) {
+void Debug::drawOverlays(float dt, const FrameTimings &timings,
+                         const Texture2D &shadowMap) {
   lastFrametimes.push_front(dt);
 
   auto smooth = [](float &average, float value) {
@@ -38,9 +39,11 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings) {
   smooth(avg.sky, timings.sky);
   smooth(avg.meshes, timings.meshes);
   smooth(avg.present, timings.present);
+  smooth(avg.shadows, timings.shadows);
   avg.drawCalls = timings.drawCalls;
-  float timed = timings.update + timings.submit + timings.batching +
-                timings.sky + timings.meshes + timings.present;
+  float timed   = timings.update + timings.submit + timings.batching +
+                  timings.sky + timings.meshes + timings.present +
+                  timings.shadows;
   smooth(averageOther, dt * 1000 - timed);
 
   while (lastFrametimes.size() > AVERAGE_FRAMETIME_COUNT)
@@ -86,9 +89,20 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings) {
   drawText(TextFormat("EndDrawing (MS): %.2f", avg.present));
   drawText(TextFormat("Other (MS): %.2f", averageOther));
   drawText(TextFormat("Mesh batches: %i", avg.drawCalls));
+  drawText(TextFormat("Shadows (MS): %.2f", avg.shadows));
   drawText(TextFormat("World Day Phase: %.3f", world.getDayPhase()));
   drawText(TextFormat("World Day length: %.1f", world.getDayLength()));
   drawText(TextFormat("Current Time (24hrs): %s", worldTime.str().c_str()));
+
+  // shadow map
+  constexpr float SHADOW_MAP_DISPLAY_SIZE = 150;
+  constexpr float SHADOW_MAP_MARGIN       = 10;  // to the edge of the screen
+
+  DrawTexturePro(
+      shadowMap, {0, 0, (float)shadowMap.width, (float)-shadowMap.height},
+      {GetScreenWidth() - SHADOW_MAP_DISPLAY_SIZE - SHADOW_MAP_MARGIN,
+       SHADOW_MAP_MARGIN, SHADOW_MAP_DISPLAY_SIZE, SHADOW_MAP_DISPLAY_SIZE},
+      {0, 0}, 0.0f, WHITE);
 }
 
 void Debug::drawBoxes() {

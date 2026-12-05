@@ -10,6 +10,7 @@ struct FrameTimings {
   float sky{};
   float meshes{};
   float present{};
+  float shadows{};
   int drawCalls{};
 };
 

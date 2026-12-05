@@ -116,9 +116,11 @@ Check: the hills read as 3D under the moving sun, and the ship casts a shadow on
 
 All four parts go on one branch, in this order, one commit or more each. Check Release frame time on the low-end device after each part.
 
+Status: parts 1 to 3 are done (details in `RENDERING.md`, Lighting and Shadows). Part 4 is not built: it waits until hills are seen to look flat at a low sun. Colours have not been retuned since gamma correction.
+
 1. **Ground normals**: the bullets below this list.
 2. **Shadow map**: one map that follows the player and covers the ship, rendered from the sun. raylib's `examples/shaders/shaders_shadowmap.c` (in `build/_deps/raylib-src`) is the reference. The web build needs `WEBGL_depth_texture`, which raylib detects, so test it there early. The map size and the number of shadow samples (taps) can differ between the web and native builds (quality tiers).
-3. **Gamma and ambient**: do the lighting maths in linear space and convert to sRGB at the end, and replace the flat ambient colour with a sky-to-ground one (a hemisphere ambient). Both are listed in `RENDERING.md` as not done yet.
+3. **Gamma and ambient**: do the lighting maths in linear space and convert to sRGB at the end, and replace the flat ambient colour with a sky-to-ground one (a hemisphere ambient).
 4. **Hill shadows** (only if hills look flat at a low sun): the sun moves along a fixed arc, so each vertex can store, once at chunk build, how high the terrain rises toward sunrise and toward sunset. A point is in shadow when the sun is lower than that.
 
 Ground normals, detail:
