@@ -14,7 +14,8 @@ uniform vec4 colDiffuse;
 uniform vec3 lightDir[MAX_LIGHTS];
 uniform vec3 lightColour[MAX_LIGHTS];
 uniform int lightCount;
-uniform vec3 ambientColour;
+uniform vec3 skyAmbient;     // light from the sky above, linear
+uniform vec3 groundAmbient;  // sunlight bounced off the ground below, linear
 uniform vec2 seedOffset;
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
@@ -112,8 +113,9 @@ float shadowLit(vec3 n) {
 }
 
 void main() {
-  vec3 light = ambientColour;
   vec3 n = normalize(groundNormal);
+  // up-facing surfaces see the sky, down-facing ones the ground, walls half each
+  vec3 light = mix(groundAmbient, skyAmbient, n.y * 0.5 + 0.5);
 
   float lit = shadowLit(n);
   for (int i = 0; i < MAX_LIGHTS; i++) {

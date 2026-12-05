@@ -57,19 +57,20 @@ What raylib does:
 
 ## Lighting
 
-`Renderer` owns a `Lighting` (`src/Lighting/`). The scene is lit by directional lights, with the sun as light 0, plus one flat ambient colour.
+`Renderer` owns a `Lighting` (`src/Lighting/`). The scene is lit by directional lights, with the sun as light 0, plus a sky-to-ground ambient.
 
-- `Lighting` holds the lights (each has an id, a unit `dir` pointing TO the light, and a colour) and an ambient colour.
+- `Lighting` holds the lights (each has an id, a unit `dir` pointing TO the light, and a colour) and two ambient colours: `skyAmbient` (light from the sky above) and `groundAmbient` (sunlight bounced off the ground below).
 - Every shader that is lit is registered once with `Lighting::addShader()`, which looks up that shader's uniform locations. Locations belong to a shader program, so each shader has its own.
 - `Renderer::flush()` calls `Lighting::upload()` once per frame, inside `BeginMode3D`, which sets the uniforms on every registered shader.
-- The uniforms are `lightDir[]`, `lightColour[]`, `lightCount` and `ambientColour`, and the loop is the same in `shader.fs` and `ground.fs`: ambient plus `max(dot(N, lightDir[i]), 0.0) * lightColour[i]`.
+- The uniforms are `lightDir[]`, `lightColour[]`, `lightCount`, `skyAmbient` and `groundAmbient`, and the loop is the same in `shader.fs` and `ground.fs`: ambient plus `max(dot(N, lightDir[i]), 0.0) * lightColour[i]`.
+- Ambient is a hemisphere: `mix(groundAmbient, skyAmbient, N.y * 0.5 + 0.5)`, so up-facing surfaces see the sky and down-facing ones the ground. `World::update` sets the sky part from the seeded sky colour (dimmed from `AMBIENT_NIGHT_FLOOR` to `AMBIENT_DAY_CEIL`) and the ground part from `DUST_COLOUR` tinted by the sun, times `dayFactor * GROUND_BOUNCE`, so it fades out at night. `DUST_COLOUR` roughly matches the ground shader's dust; change them together.
 - The ground shader uses the chunk meshes' per-vertex normals (`vertexNormal`), passed through unchanged because chunk vertices are already in world space. It mixes toward a rock colour on slopes from about 32 to 46 degrees.
 - `MAX_LIGHTS` (4, so the GLSL 100 shaders stay within the 16 fragment uniform vectors WebGL 1 guarantees) lives in `Lighting.hpp` and in every lit shader (both versions). Change them together.
 - Normals are `mat3(instanceTransform) * vertexNormal`, which is only right for uniform scale. The player's box is scaled non-uniformly but still lights correctly, because its normals are axis-aligned and the scale is applied before the rotation. Any other mesh scaled non-uniformly needs the inverse transpose.
-- Lighting is done in sRGB space, with no gamma correction yet.
+- Lighting is done in linear light. `Lighting` converts light and ambient colours with `colourToLinear` (`pow 2.2`); the shaders convert their albedo and dust colours with `pow(c, 2.2)` and convert the result back with `pow(c, 1/2.2)` once, at the end. The sky does no lighting and stays in sRGB (`colourToVector`). Fog, when it comes, must blend in linear before that final conversion.
 - The lit ship shader also adds a Blinn-Phong specular highlight: `H = normalize(L + V)`, then `pow(max(dot(N, H), 0.0), shininess)`, only on the lit side, added after the albedo multiply so it takes the light's colour. `shininess` and `specStrength` are constants in `shader.fs`. The vertex shader computes `fragView = viewPos - worldPos.xyz` (the surface-to-camera vector), where `viewPos` is `camera.position`, set each frame by `Lighting::upload(viewPos)`. It is done there because vertex shaders are `highp` by default, so the GLSL 100 fragment shader needs no `highp`.
 - The ground has no specular yet; revisit it with the noise in build step 4. Its shader has no `viewPos`, so that location is -1 and `SetShaderValue` skips it (raylib 5.5 doesn't log missing uniforms).
-- Not done yet: a hemisphere ambient, gamma correction, point lights (a later idea).
+- Not done yet: point lights (a later idea).
 - The creator writes the `glsl330` shaders and Claude ports them to `glsl100`. The versions may differ in quality (fewer octaves or layers in `glsl100`), and default settings may differ between native and Chromebook, but the uniform names and the job each shader does stay the same.
 
 ## Shadows

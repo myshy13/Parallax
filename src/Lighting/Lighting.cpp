@@ -10,23 +10,25 @@ constexpr float MIN_DIR_LENGTH = 1e-6f;
 
 // ==== shaders ==== //
 void Lighting::addShader(const Shader &shader) {
-  int dirLoc       = GetShaderLocation(shader, "lightDir[0]");
-  int colourLoc    = GetShaderLocation(shader, "lightColour[0]");
-  int countLoc     = GetShaderLocation(shader, "lightCount");
-  int ambientLoc   = GetShaderLocation(shader, "ambientColour");
-  int viewLoc      = GetShaderLocation(shader, "viewPos");
-  int lightVPLoc   = GetShaderLocation(shader, "lightVP");
-  int shadowMapLoc = GetShaderLocation(shader, "shadowMap");
-  int shadowResLoc = GetShaderLocation(shader, "shadowMapResolution");
+  int dirLoc           = GetShaderLocation(shader, "lightDir[0]");
+  int colourLoc        = GetShaderLocation(shader, "lightColour[0]");
+  int countLoc         = GetShaderLocation(shader, "lightCount");
+  int skyAmbientLoc    = GetShaderLocation(shader, "skyAmbient");
+  int groundAmbientLoc = GetShaderLocation(shader, "groundAmbient");
+  int viewLoc          = GetShaderLocation(shader, "viewPos");
+  int lightVPLoc       = GetShaderLocation(shader, "lightVP");
+  int shadowMapLoc     = GetShaderLocation(shader, "shadowMap");
+  int shadowResLoc     = GetShaderLocation(shader, "shadowMapResolution");
 
-  litShaders.emplace_back(shader, dirLoc, colourLoc, countLoc, ambientLoc,
-                          viewLoc, lightVPLoc, shadowMapLoc, shadowResLoc);
+  litShaders.emplace_back(shader, dirLoc, colourLoc, countLoc, skyAmbientLoc,
+                          groundAmbientLoc, viewLoc, lightVPLoc, shadowMapLoc,
+                          shadowResLoc);
 }
 
 // ==== ambient ==== //
-// alpha is ignored
-void Lighting::setAmbient(Color newAmbient) {
-  ambient = colourToLinear(newAmbient);
+void Lighting::setAmbient(Color sky, Color ground) {
+  skyAmbient    = colourToLinear(sky);
+  groundAmbient = colourToLinear(ground);
 }
 
 // ==== lights ==== //
@@ -94,7 +96,9 @@ void Lighting::upload(Vector3 viewPos) {
                     SHADER_UNIFORM_VEC3, MAX_LIGHTS);
     SetShaderValueV(litShader.shader, litShader.dirLoc, directions,
                     SHADER_UNIFORM_VEC3, MAX_LIGHTS);
-    SetShaderValue(litShader.shader, litShader.ambientLoc, &ambient,
+    SetShaderValue(litShader.shader, litShader.skyAmbientLoc, &skyAmbient,
+                   SHADER_UNIFORM_VEC3);
+    SetShaderValue(litShader.shader, litShader.groundAmbientLoc, &groundAmbient,
                    SHADER_UNIFORM_VEC3);
     SetShaderValue(litShader.shader, litShader.viewLoc, &viewPos,
                    SHADER_UNIFORM_VEC3);

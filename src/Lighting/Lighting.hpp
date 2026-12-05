@@ -14,7 +14,8 @@ struct LitShader {
   int dirLoc{-1};
   int colourLoc{-1};
   int countLoc{-1};
-  int ambientLoc{-1};
+  int skyAmbientLoc{-1};
+  int groundAmbientLoc{-1};
   int viewLoc{-1};
 
   int lightVPLoc{-1};
@@ -27,7 +28,9 @@ private:
   static constexpr int SHADOW_SLOT = 7;
 
   std::vector<Light> lights;
-  Vector3 ambient{defaultAmbient};
+  // light from the sky above and bounced off the ground below, both linear
+  Vector3 skyAmbient{defaultAmbient};
+  Vector3 groundAmbient{defaultAmbient};
   int nextId{0};
 
   std::vector<LitShader> litShaders;
@@ -49,7 +52,8 @@ public:
   void unbindShadow();
 
   // ==== setters ==== //
-  void setAmbient(Color newAmbient);
+  // The shaders blend the two by which way a surface faces; alpha is ignored.
+  void setAmbient(Color sky, Color ground);
 
   void upload(Vector3 viewPos);
 };

@@ -25,6 +25,10 @@ constexpr float HORIZON_HAZE =
 
 constexpr float AMBIENT_DAY_CEIL    = 0.3f;
 constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
+// Roughly the ground shader's average dust colour, for light bounced off it.
+constexpr Color DUST_COLOUR = Color{146, 80, 49, 255};
+// How much of the sun's light the dust bounces back up onto shaded surfaces.
+constexpr float GROUND_BOUNCE = 0.5f;
 
 // the sun's colour above the atmosphere; getSunColour() tints it by height
 constexpr Color SUN_COLOUR = Color{252, 219, 182, 255};

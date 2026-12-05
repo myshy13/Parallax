@@ -125,9 +125,14 @@ void World::update(float dt, Vector3 viewerPos) {
   lighting.setLight(sunLight,
                     Light{sunLight, sunDirection,
                           ColorBrightness(tintedSun, dayFactor - 1.0f)});
-  unsigned char ambient =
-      255 * std::lerp(AMBIENT_NIGHT_FLOOR, AMBIENT_DAY_CEIL, skyFactor);
-  lighting.setAmbient({ambient, ambient, ambient, 255});
+  // Ambient from above is the sky's colour, dimmed with the sky; from below it
+  // is sunlight bounced off the dust, so it is warm and gone at night.
+  float ambientLevel =
+      std::lerp(AMBIENT_NIGHT_FLOOR, AMBIENT_DAY_CEIL, skyFactor);
+  Color skyAmbient    = ColorBrightness(skyColour, ambientLevel - 1.0f);
+  Color groundAmbient = ColorBrightness(ColorTint(DUST_COLOUR, tintedSun),
+                                        dayFactor * GROUND_BOUNCE - 1.0f);
+  lighting.setAmbient(skyAmbient, groundAmbient);
 
   // The sky follows skyFactor (twilight); direct sun on the ground follows
   // dayFactor.
