@@ -3,8 +3,6 @@
 #include <raylib.h>
 #include <rlgl.h>
 
-constexpr int DEPTH_COMPONENT_24BIT = 19;
-
 inline RenderTexture2D LoadShadowmapRenderTexture(int width, int height) {
   RenderTexture2D target = {};
 
@@ -20,21 +18,22 @@ inline RenderTexture2D LoadShadowmapRenderTexture(int width, int height) {
     target.depth.id      = rlLoadTextureDepth(width, height, false);
     target.depth.width   = width;
     target.depth.height  = height;
-    target.depth.format  = DEPTH_COMPONENT_24BIT;
     target.depth.mipmaps = 1;
 
     // Attach depth texture to FBO
     rlFramebufferAttach(target.id, target.depth.id, RL_ATTACHMENT_DEPTH,
                         RL_ATTACHMENT_TEXTURE2D, 0);
 
-    // Check if fbo is complete with attachments (valid)
-    if (rlFramebufferComplete(target.id))
-      TRACELOG(LOG_INFO, "FBO: [ID %i] Framebuffer object created successfully",
+    // TraceLog, not TRACELOG: outside raylib, rlgl.h makes TRACELOG a no-op.
+    // Without depth textures (no WEBGL_depth_texture) this fails, and shadows
+    // would read nothing.
+    if (!rlFramebufferComplete(target.id))
+      TraceLog(LOG_WARNING, "SHADOW: depth framebuffer [ID %i] is incomplete",
                target.id);
 
     rlDisableFramebuffer();
   } else
-    TRACELOG(LOG_WARNING, "FBO: Framebuffer object can not be created");
+    TraceLog(LOG_WARNING, "SHADOW: depth framebuffer can not be created");
 
   return target;
 }
