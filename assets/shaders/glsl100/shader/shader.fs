@@ -7,6 +7,7 @@ varying vec3 fragNormal;
 varying vec3 fragView; // surface -> camera, from the vertex shader
 varying highp vec4 fragLightPos; // highp: shadow depths need the precision
 
+const float GAMMA = 2.2; // sRGB is about linear^(1/2.2); matches light.hpp
 const int MAX_LIGHTS = 4; // must match Lighting.hpp and ground.fs
 const float shininess = 48.0;   // higher = tighter highlight
 const float specStrength = 0.4; // how bright the highlight is
@@ -109,7 +110,7 @@ void main() {
   // Lighting adds and multiplies light, which only works in linear values, so
   // the sRGB colours go linear here and back to sRGB once at the end.
   // Specular is made from lightColour, which is already linear.
-  vec3 albedoLinear = pow(albedo.rgb, vec3(2.2)) * pow(colDiffuse.rgb, vec3(2.2));
+  vec3 albedoLinear = pow(albedo.rgb, vec3(GAMMA)) * pow(colDiffuse.rgb, vec3(GAMMA));
   vec3 colour       = albedoLinear * diffuse + specular * specStrength;
-  gl_FragColor      = vec4(pow(colour, vec3(1.0 / 2.2)), albedo.a * colDiffuse.a);
+  gl_FragColor      = vec4(pow(colour, vec3(1.0 / GAMMA)), albedo.a * colDiffuse.a);
 }

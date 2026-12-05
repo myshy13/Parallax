@@ -6,6 +6,7 @@ varying highp vec2 fragWorldXZ; // highp: mediump is too coarse at tens of metre
 varying vec3 groundNormal;
 varying highp vec4 fragLightPos; // highp: shadow depths need the precision
 
+const float GAMMA = 2.2; // sRGB is about linear^(1/2.2); matches light.hpp
 const int MAX_LIGHTS = 4; // must match Lighting.hpp and shader.fs
 
 uniform vec4 colDiffuse;
@@ -137,7 +138,7 @@ void main() {
 
   // Lighting adds and multiplies light, which only works in linear values, so
   // the sRGB colours go linear here and back to sRGB once at the end.
-  colour       = pow(colour, vec3(2.2));
-  vec3 result  = colour * pow(colDiffuse.rgb, vec3(2.2)) * light;
-  gl_FragColor = vec4(pow(result, vec3(1.0 / 2.2)), colDiffuse.a);
+  colour       = pow(colour, vec3(GAMMA));
+  vec3 result  = colour * pow(colDiffuse.rgb, vec3(GAMMA)) * light;
+  gl_FragColor = vec4(pow(result, vec3(1.0 / GAMMA)), colDiffuse.a);
 }

@@ -3,6 +3,7 @@
 in vec2 fragWorldXZ;
 in vec3 groundNormal;
 
+const float GAMMA = 2.2; // sRGB is about linear^(1/2.2); matches light.hpp
 const int MAX_LIGHTS = 4; // must match Lighting.hpp and shader.fs
 
 const vec3 dustDark  = vec3(0.4, 0.2, 0.094);
@@ -141,7 +142,7 @@ void main() {
 
   // Lighting adds and multiplies light, which only works in linear values, so
   // the sRGB colours go linear here and back to sRGB once at the end.
-  colour = pow(colour, vec3(2.2));
-  vec3 result = colour * pow(colDiffuse.rgb, vec3(2.2)) * light;
-  finalColor  = vec4(pow(result, vec3(1.0 / 2.2)), colDiffuse.a);
+  colour = pow(colour, vec3(GAMMA));
+  vec3 result = colour * pow(colDiffuse.rgb, vec3(GAMMA)) * light;
+  finalColor  = vec4(pow(result, vec3(1.0 / GAMMA)), colDiffuse.a);
 }
