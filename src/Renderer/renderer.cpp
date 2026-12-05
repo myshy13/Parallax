@@ -3,6 +3,7 @@
 #include "Raylib/shadowMap.hpp"
 #include "Sky/sky.hpp"
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
@@ -142,6 +143,30 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   // and the sun camera would be looking up through the ground.
   std::optional<Light> sun = lighting.getLight(sunLight);
   if (!sun || sun->dir.y <= 0.0f) return;
+
+  // ==== snap the centre to whole texels ==== //
+  // Moving the map by a fraction of a texel makes every shadow edge flicker as
+  // the player walks, so it slides in whole texels along the sun camera's own
+  // axes (the ones BeginMode3D's LookAt builds from sun->dir and +Z).
+  // The grid is measured from an anchor near the player, not the world origin:
+  // the axes turn slowly with the sun, and measured from far away that turn
+  // would swing the grid by whole texels every frame (sandboxNetwork's
+  // shadow hopping). The anchor only moves when the player crosses a line of
+  // the coarse grid, which shifts edges by under a texel, once.
+  constexpr float ANCHOR_GRID_M = 16.0f;
+  const Vector3 anchor = {std::floor(centre.x / ANCHOR_GRID_M) * ANCHOR_GRID_M,
+                          0.0f,
+                          std::floor(centre.z / ANCHOR_GRID_M) * ANCHOR_GRID_M};
+  const float texel    = 2.0f * SHADOW_RADIUS_M / SHADOW_MAP_SIZE;
+  const Vector3 right =
+      Vector3Normalize(Vector3CrossProduct({0.0f, 0.0f, 1.0f}, sun->dir));
+  const Vector3 up     = Vector3CrossProduct(sun->dir, right);
+  const Vector3 offset = Vector3Subtract(centre, anchor);
+  const float x        = Vector3DotProduct(offset, right);
+  const float y        = Vector3DotProduct(offset, up);
+  centre               = Vector3Subtract(
+      centre, Vector3Add(Vector3Scale(right, x - std::round(x / texel) * texel),
+                         Vector3Scale(up, y - std::round(y / texel) * texel)));
 
   // Far enough back that the whole radius is in front of the camera. +Z is
   // never parallel to the sun, which always has an X or Y part.
