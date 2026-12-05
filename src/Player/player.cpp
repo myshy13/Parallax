@@ -64,6 +64,7 @@ bool Player::applyContact(Vector3 normal, float depth) {
         grounded ? Vector3Normalize({normal.x, 0.0f, normal.z}) : normal;
     float into = Vector3DotProduct(vel, stopAlong);
     if (into < 0.0f) vel = Vector3Subtract(vel, Vector3Scale(stopAlong, into));
+    if (grounded) vel.y = std::min(vel.y, 0.0f);
   } else {
     // Wall: push sideways only, so a leaning wall can't be climbed. The
     // velocity into the wall is dropped and the rest slides along it.
