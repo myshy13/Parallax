@@ -110,9 +110,18 @@ Today the ground is one big `OBB` at y = 0 in `World::colliders`, and `Player::r
 - Tricky: when terrain is loaded in chunks, `getHeightAt` must work for any `(x, z)`, loaded or not. It does, because the height is a pure function and doesn't need a chunk to exist.
 - The ship must sit on the terrain. Done in `World::placeShipOnTerrain`: it samples the terrain under the hull's four bottom corners, tilts the ship to the plane through them, and sinks it so the highest corner is `SHIP_SINK_DEPTH` under the ground. If the uphill end looks too buried, add a flat-area mask in `Terrain` (a `smoothstep` of distance from the ship blending the height toward one level), set once before any chunk mesh is built.
 
-### 3. Shading (`feature/terrain-shading`)
+### 3. Lighting redo (`feature/lighting`)
 
-Check: the hills read as 3D under the moving sun, and the colour varies by slope or height, not just noise.
+Check: the hills read as 3D under the moving sun, and the ship casts a shadow on the ground that moves with the sun.
+
+All four parts go on one branch, in this order, one commit or more each. Check Release frame time on the low-end device after each part.
+
+1. **Ground normals**: the bullets below this list.
+2. **Shadow map**: one map that follows the player and covers the ship, rendered from the sun. raylib's `examples/shaders/shaders_shadowmap.c` (in `build/_deps/raylib-src`) is the reference. The web build needs `WEBGL_depth_texture`, which raylib detects, so test it there early. The map size and the number of shadow samples (taps) can differ between the web and native builds (quality tiers).
+3. **Gamma and ambient**: do the lighting maths in linear space and convert to sRGB at the end, and replace the flat ambient colour with a sky-to-ground one (a hemisphere ambient). Both are listed in `RENDERING.md` as not done yet.
+4. **Hill shadows** (only if hills look flat at a low sun): the sun moves along a fixed arc, so each vertex can store, once at chunk build, how high the terrain rises toward sunrise and toward sunset. A point is in shadow when the sun is lower than that.
+
+Ground normals, detail:
 
 - The ground shader has a hardcoded `groundNormal = vec3(0, 1, 0)` and a `fragWorldXZ` varying. Replace the constant with the per-vertex normal from stage 1 (add a `vertexNormal` attribute and a varying). The diffuse term then uses the real surface normal. Do both `glsl330` and `glsl100`.
 - Colour: keep your noise mix of `dustDark` and `dustLight`, and also mix toward a rock colour by slope (`1 - normal.y`) and optionally by height. Cheap and makes hills look like terrain.
