@@ -144,6 +144,8 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   // and the sun camera would be looking up through the ground.
   std::optional<Light> sun = lighting.getLight(sunLight);
   if (!sun || sun->dir.y <= 0.0f) return;
+  // No depth texture support: lightVP stays zero, which the shaders read as lit.
+  if (shadowMapTarget.id == 0) return;
 
   // ==== snap the centre to whole texels ==== //
   // Moving the map by a fraction of a texel makes every shadow edge flicker as

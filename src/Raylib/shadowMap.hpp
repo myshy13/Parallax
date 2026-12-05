@@ -24,14 +24,17 @@ inline RenderTexture2D LoadShadowmapRenderTexture(int width, int height) {
     rlFramebufferAttach(target.id, target.depth.id, RL_ATTACHMENT_DEPTH,
                         RL_ATTACHMENT_TEXTURE2D, 0);
 
+    // Without depth textures (no WEBGL_depth_texture) rlLoadTextureDepth makes
+    // a renderbuffer instead, which can't be sampled: the map would read as all
+    // shadow. Return no target, so the renderer skips shadows altogether.
     // TraceLog, not TRACELOG: outside raylib, rlgl.h makes TRACELOG a no-op.
-    // Without depth textures (no WEBGL_depth_texture) this fails, and shadows
-    // would read nothing.
-    if (!rlFramebufferComplete(target.id))
-      TraceLog(LOG_WARNING, "SHADOW: depth framebuffer [ID %i] is incomplete",
-               target.id);
-
+    bool complete = rlFramebufferComplete(target.id);
     rlDisableFramebuffer();
+    if (!complete) {
+      TraceLog(LOG_WARNING, "SHADOW: no depth texture support, shadows off");
+      rlUnloadFramebuffer(target.id);
+      return RenderTexture2D{};
+    }
   } else
     TraceLog(LOG_WARNING, "SHADOW: depth framebuffer can not be created");
 
