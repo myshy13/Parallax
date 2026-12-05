@@ -71,7 +71,9 @@ float shadowLit(vec3 n) {
   }
 
   // Fade out over the map's outer tenth, so shadows don't end in a hard line.
-  float edge = max(abs(p.x - 0.5), abs(p.y - 0.5)) * 2.0;  // 0 centre, 1 edge
+  // Depth too: at a low sun, ground away from the sun leaves through the far
+  // plane before the sides.
+  float edge = max(max(abs(p.x - 0.5), abs(p.y - 0.5)), abs(p.z - 0.5)) * 2.0;
   return mix(lit, 1.0, smoothstep(0.9, 1.0, edge));
 }
 
