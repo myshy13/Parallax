@@ -10,14 +10,13 @@ The game doesn't tell the player what to be. There is no forced objective. Long 
 
 ## Rules for finishing this project
 
-- Every stage has a one-sentence finish line and a time box.
-- If a time box runs out, I shrink the scope. I do not move the deadline.
-- This file sets direction and limits, not details. Tuning values, small features and how something is built are decided in the moment, as long as they serve the finish line and fit the time box and the performance budget.
+- Every stage has a one-sentence finish line. There are no time boxes or deadlines: a slower, better game beats a fast, rushed one.
+- This file sets direction and limits, not details. Tuning values, small features and how something is built are decided in the moment, as long as they serve the finish line and fit the performance budget.
 - Anything that doesn't serve the current finish line goes into VISION.md.
 - Placeholder assets are fine until the finish line is met. Art polish is its own stage.
 - Asset budget: one ship, a few materials, no more than a day per asset.
 
-## Stage 1: The crash site (2-3 weeks)
+## Stage 1: The crash site
 
 Finish line:
 
@@ -52,11 +51,11 @@ Realistic, shader-driven lighting from the sun.
 
 ### Build order
 
-Something walkable exists at every point. The order is a guide: a small piece can go in early when it fits the work at hand. If time runs out, I cut from the bottom.
+Something walkable exists at every point. The order is a guide: a small piece can go in early when it fits the work at hand.
 
 1. Ground, a first-person camera and the frame-time counter
 2. The placeholder ship
-3. Lighting from the sun (1-week cap for steps 1-3; this is also my 3D warm-up: matrices, depth testing, lighting)
+3. Lighting from the sun (this is also my 3D warm-up: matrices, depth testing, lighting)
 4. Noise on the ground colour
 5. The sky
 6. Hiding the ground's edge (chunked terrain plus fog; plan in docs/TERRAIN.md)
@@ -91,7 +90,7 @@ Flying, leaving the planet, the seeded star system, curved (planet-scale) terrai
 
 ## Later stages (not committed)
 
-- Stage 2: fly through a generated system (6-8 weeks; plan in VISION.md). Its own scene, not yet connected to the crash site.
+- Stage 2: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
 - Stage 3: richer planets, better atmospheres, cloud layers
 - Stage 4: leaving the ship in space (exterior model, spacewalk with no gravity)
 - Stage 5: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).

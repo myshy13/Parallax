@@ -6,7 +6,7 @@ Everything here is deliberately NOT being built yet. Writing an idea here counts
 
 A realistic, procedurally generated space game where the player decides what to do. Explore, build or survive, the way Minecraft lets the player choose, but in a believable universe.
 
-## Stage 2 plan: Fly through a generated system (6-8 weeks)
+## Stage 2 plan: Fly through a generated system
 
 Finish line:
 
@@ -41,8 +41,6 @@ Realistic, shader-driven lighting from the star. Planet surfaces come from gener
 - HUD: flat shapes and a font.
 
 ### Build order
-
-If time runs out, I cut from the bottom.
 
 1. A lit sphere and a camera I can move around
 2. Flight controls
