@@ -54,6 +54,7 @@ The title was chosen because it sounded good. It has since connected to the stor
 | --- | --- |
 | How memories return (objects, places, logs, flashbacks, etc.) | OPEN |
 | Whether clues are found in a fixed order or any order | OPEN |
+| Whether the helper's clues are the ones found by exploring, or separate | OPEN |
 | How accomplices are recruited (conversations, missions, choices, etc.) | OPEN |
 
 ## Naming convention

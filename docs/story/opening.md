@@ -24,3 +24,5 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Burying a ship in 3–4 days means the planet has heavy dust storms or fast-moving dust | PROPOSED |
 | The memory loss is caused by the rough landing from the faulty parachute | PROPOSED |
 | What the atmosphere is like and why it affected the parachute | OPEN |
+| Why the dust buried the ship but not the protagonist | OPEN |
+| How the protagonist survived 3–4 days unconscious | OPEN |

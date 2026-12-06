@@ -18,4 +18,6 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Why he is on this planet | — | OPEN |
 | Any link between him and Meridian | — | OPEN |
 | How he knew where the protagonist was | — | OPEN |
+| How he sends clues while staying anonymous | — | OPEN |
+| How he knows about the protagonist's past missions | — | OPEN |
 | When in the story he is met | — | OPEN |
