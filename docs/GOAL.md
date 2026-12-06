@@ -108,7 +108,7 @@ This stage builds a small cutscene system and uses it for one cutscene: the cras
 - **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint, where they landed, away from the ship. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
 - **The crash cutscene:** written in C++ as data (lists of keyframes), using the existing ship, terrain, sky and lighting.
 - **The tracker:** after the handover, the player can find the ship by following a tracker on their belt. How it shows the way is decided in play.
-- **The buried ship:** the wreck sits partly buried in dust, because 3-4 days have passed.
+- **The buried ship:** the wreck sits buried in dust, because 3-4 days have passed.
 
 ### Build order
 
@@ -142,7 +142,7 @@ Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, 
 
 ## Later stages (not committed)
 
-- Stage 3: flying the ship (not planned yet)
+- Stage 3: flying the ship, which has to be repaired first (not planned yet)
 - Stage 4: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
 - Stage 5: richer planets, better atmospheres, cloud layers
 - Stage 6: leaving the ship in space (exterior model, spacewalk with no gravity)

@@ -18,6 +18,8 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Where he is | Not on the Crash planet | DECIDED |
 | Any link between him and Solas | — | OPEN |
 | Inside Solas | He might be a mole, working from inside Solas | WORKING IDEA |
+| How he stays hidden inside Solas, if he is a mole | A false identity | PROPOSED |
+| Before the mission | He was anonymous then too: the protagonist did not know who the source was | PROPOSED |
 | How he knew where the protagonist was | — | OPEN |
 | How he sends clues while staying anonymous | — | OPEN |
 | How he knows about the protagonist's mission | — | OPEN |

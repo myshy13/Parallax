@@ -32,7 +32,7 @@ Anything not written in these files is undecided.
 | Development team | One person (solo developer) | DECIDED |
 | Story process | Big-picture story first. Names and small details later. | DECIDED |
 
-The title was chosen because it sounded good. It has since connected to the story through Solas's methods (see [Solas (the antagonist group)](solas.md)).
+The title was chosen because it sounded good. It has since connected to the story through Solas distorting events (see [Solas (the antagonist group)](solas.md)).
 
 ## Tone and player experience
 

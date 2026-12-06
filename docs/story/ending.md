@@ -11,6 +11,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Item | Status |
 | --- | --- |
 | Who the accomplices are, how many, and how they are recruited | OPEN |
+| They are met on the Main planet, after the protagonist leaves the Crash planet | PROPOSED |
 | Who Solas is exposed to (public, government, etc.) | OPEN — for discussion |
 | How the exposure happens | OPEN — for discussion |
 | What happens to the protagonist afterwards | OPEN |
