@@ -17,6 +17,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Detail | Status |
 | --- | --- |
 | The ship crashed, then dust buried it | DECIDED |
+| Carrying a tracker for your own ship is normal in this world | DECIDED |
 | The burial suggests the protagonist was out longer than they think | DECIDED |
 | Time passed between the crash and waking up: **3–4 days** | DECIDED |
 | The helper later tells the protagonist that he was watching during that time | WORKING IDEA |

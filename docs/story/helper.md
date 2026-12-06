@@ -5,7 +5,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Item | Detail | Status |
 | --- | --- | --- |
 | Attached the tracker | No. The protagonist attached the tracker. | DECIDED |
-| Behaviour | Helps the protagonist anonymously | DECIDED |
+| Behaviour | Helps the protagonist anonymously by sending them clues | DECIDED |
 | Meeting | The protagonist finds and meets him later in the story | DECIDED |
 | Identity | **The protagonist's grandfather** | DECIDED |
 | Public belief | Everyone, including the protagonist, believes he died before the protagonist was born. He did not die. | DECIDED |
