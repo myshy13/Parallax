@@ -63,7 +63,7 @@ The title was chosen because it sounded good. It has since connected to the stor
 
 - Names (planet, characters, places, etc.) will be **subtle words, sometimes blended together, with hidden meanings**.
 - The words do **not** have to be English. Other languages are allowed.
-- "Meridian" is the model example.
+- "Meridian" shows the style, though the name itself is not decided.
 - Names will be chosen over time, not all at once.
 
 ## Open questions, in suggested order

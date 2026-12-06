@@ -4,7 +4,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 
 | Item | Detail | Status |
 | --- | --- | --- |
-| Name | **Meridian**. Keep as-is for now. | PROPOSED |
+| Name | **Meridian**. Up for debate. | PROPOSED |
 | What it is | A group of people, not one person | DECIDED |
 | Public image | Very public-facing, and seen as good by the public | DECIDED |
 | True nature | Not good on the inside | DECIDED |
@@ -16,4 +16,4 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | What Meridian is actually doing wrong | — | OPEN |
 | Meridian's goals, size, leaders, structure | — | OPEN |
 
-**Note on the name:** "Meridian" is used elsewhere, including the sci-fi games *Meridian: New World* and *Meridian: Squad 22* (where it is a planet) and an upcoming space shooter called *MERIDIAN*. The author chose to keep the name. Revisit only if needed later.
+**Note on the name:** "Meridian" is used elsewhere, including the sci-fi games *Meridian: New World* and *Meridian: Squad 22* (where it is a planet) and an upcoming space shooter called *MERIDIAN*. The name is up for debate.
