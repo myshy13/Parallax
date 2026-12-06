@@ -4,7 +4,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 
 | Item | Detail | Status |
 | --- | --- | --- |
-| Name | **Meridian**. Keep as-is for now. | DECIDED |
+| Name | **Meridian**. Keep as-is for now. | PROPOSED |
 | What it is | A group of people, not one person | DECIDED |
 | Public image | Very public-facing, and seen as good by the public | DECIDED |
 | True nature | Not good on the inside | DECIDED |
