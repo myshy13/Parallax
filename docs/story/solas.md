@@ -4,7 +4,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 
 | Item | Detail | Status |
 | --- | --- | --- |
-| Name | **Solas**: Irish and Scottish Gaelic for *light*, and it sounds like *solace*. Replaces the earlier working name, Meridian. | PROPOSED |
+| Name | **Solas**: Irish and Scottish Gaelic for *light*, and it sounds like *solace*. | PROPOSED |
 | What it is | A group of people, not one person | DECIDED |
 | Public image | Very public-facing, and seen as good by the public | DECIDED |
 | True nature | Not good on the inside | DECIDED |
@@ -16,4 +16,4 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | What Solas is actually doing wrong | — | OPEN |
 | Solas's goals, size, leaders, structure | — | OPEN |
 
-**Note on the name:** "Solas" is also the name of a major character in BioWare's *Dragon Age* games. A search found no game organisation or faction called Solas. The earlier working name, "Meridian", is used by the sci-fi games *Meridian: New World* and *Meridian: Squad 22* (where it is a planet) and an upcoming space shooter called *MERIDIAN*.
+**Note on the name:** "Solas" is also the name of a major character in BioWare's *Dragon Age* games. A search found no game organisation or faction called Solas.
