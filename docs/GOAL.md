@@ -1,12 +1,12 @@
 # Parallax
 
-Parallax is a singleplayer, procedurally generated space game. The player starts stranded on a planet, beside their crashed ship. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
+Parallax is a singleplayer, narrative space game set in a procedurally generated world. The player crashes on a planet that seems empty, wakes with no memories, and uncovers who sabotaged their mission. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
 
 This is also a learning project. Learning is a goal, not a side effect.
 
 ## Design principle
 
-The game doesn't tell the player what to be. There is no forced objective. Long term it's a sandbox where the player chooses: explore, build, survive, or something different. The crash is the setting, not a mission: repairing the ship is something the player may choose to do, never something they must. Stage 1 delivers only the foundation under that: standing in a believable world.
+Parallax is a narrative game: the story leads. Exploring the planet turns up clues about the protagonist's past, and that is the main way the story is told. The first playthrough should be the best one, so surprises and reveals come first. The story is in docs/STORY.md; only items marked DECIDED are canon. Stage 1 delivers only the foundation under that: standing in a believable world.
 
 ## Rules for finishing this project
 
@@ -142,7 +142,7 @@ Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, 
 - Stage 4: richer planets, better atmospheres, cloud layers
 - Stage 5: leaving the ship in space (exterior model, spacewalk with no gravity)
 - Stage 6: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
-- Stage 7+: the sandbox layer, one activity at a time, each as its own finishable stage
+- Stage 7+: more gameplay systems, one at a time, each as its own finishable stage
 
 ## Definition of done for the whole project
 
