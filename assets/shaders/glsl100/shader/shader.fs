@@ -117,9 +117,7 @@ void main() {
   vec3 albedoLinear = pow(albedo.rgb, vec3(GAMMA)) * pow(colDiffuse.rgb, vec3(GAMMA));
   vec3 colour       = albedoLinear * diffuse + specular * specStrength;
 
-  // Fog is mixed into the lit colour, in linear light, so it isn't darkened by shadow.
-  // Divided by fogEnd first: squaring a distance of ~200 in length() could pass
-  // mediump's guaranteed range (16384); this keeps the values near 1.
+  // Linear-light fog on the lit colour; divide by fogEnd so length() stays in mediump range.
   float fogDist   = length(fragView.xz / fogEnd);
   float fogFactor = smoothstep(fogStart / fogEnd, 1.0, fogDist);
   colour          = mix(colour, fogColour, fogFactor);

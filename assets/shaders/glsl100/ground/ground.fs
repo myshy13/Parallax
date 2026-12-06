@@ -146,9 +146,7 @@ void main() {
   colour       = pow(colour, vec3(GAMMA));
   vec3 result  = colour * pow(colDiffuse.rgb, vec3(GAMMA)) * light;
 
-  // Fog is mixed into the lit result, in linear light, so it isn't darkened by shadow.
-  // Divided by fogEnd first: squaring a distance of ~200 in length() could pass
-  // mediump's guaranteed range (16384); this keeps the values near 1.
+  // Linear-light fog on the lit result; divide by fogEnd so length() stays in mediump range.
   float fogDist   = length(fragView.xz / fogEnd);
   float fogFactor = smoothstep(fogStart / fogEnd, 1.0, fogDist);
   result          = mix(result, fogColour, fogFactor);
