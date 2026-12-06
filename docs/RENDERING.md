@@ -77,7 +77,7 @@ What raylib does:
 
 Distant ground and the ship fade into the sky's horizon colour, so chunks load in and out inside the fog.
 
-- **Settings:** `Lighting::setFog(horizonColour, start, end)` converts the colour with `colourToLinear` and sets `fogColour`, `fogStart` and `fogEnd` on every registered shader straight away. It is the one lit uniform not sent in `upload()`. `World::update` calls it each frame with the same `horizonColour` it gives the sky, so the two always match.
+- **Settings:** `Lighting::setFog(horizonColour, start, end)` converts the colour with `colourToLinear` and sets `fogColour`, `fogStart` and `fogEnd` on every registered shader straight away. Like `setShadow`, it sends its uniforms straight away, not in `upload()`. `World::update` calls it each frame with the same `horizonColour` it gives the sky, so the two always match.
 - **Distances:** `fogEnd` is `VIEW_RADIUS_M - FOG_END_MARGIN` and `fogStart` is `fogEnd - FOG_START_MARGIN` (`world.hpp`). Full fog comes before the mesh radius, so the edge of the loaded chunks is never seen.
 - **Distance is X and Z only:** `length(fragView.xz)`, like the chunk circle, so a camera high in the air still hides the edge. `ground.vs` declares `viewPos` and computes `fragView` for this, as `shader.vs` does.
 - **Mix:** `mix(lit, fogColour, smoothstep(fogStart, fogEnd, dist))` on the lit colour (specular included), in linear light before the final `pow(1/2.2)`, so shadow doesn't darken the fog. The sky is not fogged.
