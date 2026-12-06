@@ -15,9 +15,11 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | Why everyone believes he died | He **went missing** and is believed to have died | DECIDED |
 | How, when and why he went missing | — | OPEN |
 | Whether he chose to disappear or something happened to him | — | OPEN |
-| Why he is on this planet | — | OPEN |
+| Where he is | Not on the Crash planet | DECIDED |
 | Any link between him and Solas | — | OPEN |
+| Inside Solas | He might be a mole, working from inside Solas | WORKING IDEA |
 | How he knew where the protagonist was | — | OPEN |
 | How he sends clues while staying anonymous | — | OPEN |
-| How he knows about the protagonist's past missions | — | OPEN |
-| When in the story he is met | — | OPEN |
+| How he knows about the protagonist's mission | — | OPEN |
+| How he knows the protagonist is his grandchild | — | OPEN |
+| When in the story he is met | In act 2, mentioned in acts.md | PROPOSED |

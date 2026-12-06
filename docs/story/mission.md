@@ -6,11 +6,14 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 
 - It was a **solo mission**.
 - The protagonist **set the mission for themselves**. Nobody sent them.
-- The reason: the protagonist had become **suspicious of Solas**.
+- The protagonist had **always distrusted Solas**. The mission came after they found something out from the helper.
+- There was only **one mission**.
+- The Crash planet was **not the destination**: the ship failed and came down there.
 
 | Item | Status |
 | --- | --- |
-| What made the protagonist suspicious | OPEN |
-| What the protagonist expected to find on this planet | OPEN |
+| What the protagonist found out from the helper, and how | OPEN |
+| Where the mission was going, and what the protagonist expected to find there | OPEN |
+| How Solas sabotaged the ship | OPEN |
 | How Solas found out about the mission | OPEN |
 | Whether anyone else knew the protagonist was going | OPEN |

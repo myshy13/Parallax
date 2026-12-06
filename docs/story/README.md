@@ -17,7 +17,7 @@ Anything not written in these files is undecided.
 - [opening.md](opening.md): The opening sequence
 - [mission.md](mission.md): The original mission
 - [helper.md](helper.md): The anonymous helper
-- [planet.md](planet.md): The planet
+- [planets.md](planets.md): The planets
 - [protagonist.md](protagonist.md): The protagonist
 - [ending.md](ending.md): The ending
 - [acts.md](acts.md): Story structure
@@ -46,8 +46,8 @@ The title was chosen because it sounded good. It has since connected to the stor
 
 **DECIDED**
 
-- The player explores the planet.
-- Exploring uncovers clues about the protagonist's past missions.
+- The player explores.
+- Exploring uncovers clues about the protagonist's mission.
 - These clues are the main way the story is revealed.
 
 | Item | Status |
@@ -61,7 +61,7 @@ The title was chosen because it sounded good. It has since connected to the stor
 
 **DECIDED**
 
-- Names (planet, characters, places, etc.) will be **subtle words, sometimes blended together, with hidden meanings**.
+- Names (planets, characters, places, etc.) will be **subtle words, sometimes blended together, with hidden meanings**.
 - The words do **not** have to be English. Other languages are allowed.
 - "Solas" shows the style, though the name itself is not decided.
 - Names will be chosen over time, not all at once.
@@ -69,9 +69,9 @@ The title was chosen because it sounded good. It has since connected to the stor
 ## Open questions, in suggested order
 
 1. Who is Solas exposed to, and how? ([The ending](ending.md))
-2. How and why did the grandfather go missing, and why is he on this planet? ([The anonymous helper](helper.md))
+2. How and why did the grandfather go missing, and where is he? ([The anonymous helper](helper.md))
 3. What does Solas do publicly, and what is it actually doing wrong? ([Solas (the antagonist group)](solas.md))
-4. What made the protagonist suspicious of Solas? ([The original mission](mission.md))
+4. What did the protagonist find out from the helper? ([The original mission](mission.md))
 5. How do memories return, and are clues found in a fixed order or any order? ([Core gameplay and how the story is told](#core-gameplay-and-how-the-story-is-told))
 6. How are accomplices recruited? ([Core gameplay and how the story is told](#core-gameplay-and-how-the-story-is-told) and [The ending](ending.md))
 7. Names and small details, using the naming convention ([Naming convention](#naming-convention))

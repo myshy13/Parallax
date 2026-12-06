@@ -1,6 +1,6 @@
 # Parallax
 
-Parallax is a singleplayer, narrative space game set in a procedurally generated world. The player crashes on a planet that seems empty, wakes with no memories, and uncovers who sabotaged their mission. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
+Parallax is a singleplayer, narrative space game set in a procedurally generated world. The player crashes on an empty planet, wakes with no memories, and uncovers who sabotaged their mission. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
 
 This is also a learning project. Learning is a goal, not a side effect.
 
