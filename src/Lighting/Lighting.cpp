@@ -1,6 +1,5 @@
 #include "Lighting.hpp"
 #include "Lighting/light.hpp"
-#include "World/world.hpp"
 #include <algorithm>
 #include <raylib.h>
 #include <raymath.h>
