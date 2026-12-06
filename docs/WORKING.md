@@ -24,3 +24,8 @@
 - The creator may be editing files while Claude works. Re-read a file right before changing or reviewing it.
 - Known bugs are GitHub issues with the `bug` label (`gh issue create --label bug`); "bug #N" means issue #N.
   Close an issue from the commit or PR that fixes it (`Fixes #N`).
+- When the story changes (an edit to `docs/story/`, or the creator states a change), check the whole story against it
+  before moving on: threads the change leaves without a cause or a purpose, contradictions with other items,
+  loopholes (something that could not happen as written), and plain holes. List them as questions, each with the
+  files and items involved. Never answer them: only the creator decides the story, and OPEN items stay open. With the
+  creator's yes, add them to the story as OPEN items. Also check that `docs/GOAL.md` still matches the story.
