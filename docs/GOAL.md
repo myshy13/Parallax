@@ -6,7 +6,7 @@ This is also a learning project. Learning is a goal, not a side effect.
 
 ## Design principle
 
-Parallax is a narrative game: the story leads. Exploring the planet turns up clues about the protagonist's past, and that is the main way the story is told. The first playthrough should be the best one, so surprises and reveals come first. The story is in docs/STORY.md; only items marked DECIDED are canon. Stage 1 delivers only the foundation under that: standing in a believable world.
+Parallax is a narrative game: the story leads. Exploring the planet turns up clues about the protagonist's past, and that is the main way the story is told. The first playthrough should be the best one, so surprises and reveals come first. The story is in docs/story/; only items marked DECIDED are canon. Stage 1 delivers only the foundation under that: standing in a believable world.
 
 ## Rules for finishing this project
 
@@ -94,7 +94,7 @@ Finish line:
 
 > When I start the game, I watch my ship go down while I eject on a parachute that fails, I black out on a hard landing and wake up alone, and a tracker on my belt leads me to my ship, buried in dust.
 
-This stage builds a small cutscene system and uses it for one cutscene: the crash and the parachute landing (STORY.md section 5). It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
+This stage builds a small cutscene system and uses it for one cutscene: the crash and the parachute landing (docs/story/opening.md). It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
 
 ### What's in the stage
 

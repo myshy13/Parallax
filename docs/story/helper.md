@@ -1,0 +1,21 @@
+# The anonymous helper
+
+Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.md](README.md).
+
+| Item | Detail | Status |
+| --- | --- | --- |
+| Attached the tracker | Yes. The tracker was not attached by the protagonist. | DECIDED |
+| Behaviour | Helps the protagonist anonymously | DECIDED |
+| Meeting | The protagonist finds and meets him later in the story | DECIDED |
+| Identity | **The protagonist's grandfather** | DECIDED |
+| Public belief | Everyone, including the protagonist, believes he died before the protagonist was born. He did not die. | DECIDED |
+| Relationship to protagonist | The protagonist has never met him | DECIDED |
+| Why he stays hidden from the protagonist | He did not know how the protagonist would react to finding out he is alive | DECIDED |
+| Watching during the 3–4 days | He tells the protagonist he was watching them | WORKING IDEA |
+| Why everyone believes he died | He **went missing** and is believed to have died | DECIDED |
+| How, when and why he went missing | — | OPEN |
+| Whether he chose to disappear or something happened to him | — | OPEN |
+| Why he is on this planet | — | OPEN |
+| Any link between him and Meridian | — | OPEN |
+| How he knew where the protagonist was | — | OPEN |
+| When in the story he is met | — | OPEN |

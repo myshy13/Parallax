@@ -4,7 +4,7 @@ Everything here is deliberately NOT being built yet. Writing an idea here counts
 
 ## The long-term idea
 
-A tense, story-driven space game in a realistic, procedurally generated universe. The player explores to uncover what happened to them and who caused it (see docs/STORY.md).
+A tense, story-driven space game in a realistic, procedurally generated universe. The player explores to uncover what happened to them and who caused it (see docs/story/).
 
 ## Stage 4 plan: Fly through a generated system
 
