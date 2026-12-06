@@ -92,9 +92,9 @@ Flying, leaving the planet, the seeded star system, curved (planet-scale) terrai
 
 Finish line:
 
-> When I start the game, I watch my ship come down and crash from outside it, and the camera hands over to me standing beside the wreck.
+> When I start the game, I watch my ship go down while I eject on a parachute that fails, I black out on a hard landing and wake up alone, and a tracker on my belt leads me to my ship, buried in dust.
 
-This stage builds a small cutscene system and uses it for one cutscene: the crash. It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
+This stage builds a small cutscene system and uses it for one cutscene: the crash and the parachute landing (STORY.md section 5). It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
 
 ### What's in the stage
 
@@ -103,9 +103,12 @@ This stage builds a small cutscene system and uses it for one cutscene: the cras
 - **Tracks on a timeline:** a cutscene is a length in seconds plus tracks, each a list of keyframes (a time and a value). Playing it means reading every track at the current time.
   - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently.
   - **Ship:** its transform along a path, ending exactly where `World` places the wreck.
-  - **Events:** things that happen at a moment or over a span: fade to and from black, letterbox bars, camera shake, a line of on-screen text.
-- **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
+  - **Parachute:** the protagonist ejecting and coming down under a failing parachute, a transform along a path like the ship's, ending where the player wakes up.
+  - **Events:** things that happen at a moment or over a span: fade to and from black (the blackout), letterbox bars, camera shake, a line of on-screen text.
+- **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint, where they landed, away from the ship. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
 - **The crash cutscene:** written in C++ as data (lists of keyframes), using the existing ship, terrain, sky and lighting.
+- **The tracker:** after the handover, the player can find the ship by following a tracker on their belt. How it shows the way is decided in play.
+- **The buried ship:** the wreck sits partly buried in dust, because 3-4 days have passed.
 
 ### Build order
 
@@ -116,10 +119,11 @@ Something watchable exists at every point; the order is a guide.
 3. A camera track with straight-line movement between keyframes
 4. Easing, and a smooth curve through the keyframes
 5. Camera rotation between keyframes
-6. A ship track
+6. A ship track, then a parachute track
 7. Events: fade, letterbox, shake, text
 8. The crash cutscene itself, tuned in play
-9. Polish
+9. The tracker and the buried ship
+10. Polish
 
 ### Learning goals
 
@@ -130,7 +134,7 @@ Something watchable exists at every point; the order is a guide.
 
 ### Assets
 
-None new. The ship, terrain, sky and lighting already exist; the text uses the existing font.
+A placeholder parachute (a few shapes). The ship, terrain, sky and lighting already exist; the text uses the existing font.
 
 ### Out of scope for Stage 2
 
