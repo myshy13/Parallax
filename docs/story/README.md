@@ -39,7 +39,7 @@ The title was chosen because it sounded good. It has since connected to the stor
 **DECIDED**
 
 - The tone is tense.
-- The player should never know what will happen next.
+- The player should never know what will happen next. *(without finding clues)*
 - The story is designed so the first playthrough is the best experience. Surprises and reveals take priority.
 
 ## Core gameplay and how the story is told
