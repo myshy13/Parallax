@@ -4,9 +4,9 @@ Everything here is deliberately NOT being built yet. Writing an idea here counts
 
 ## The long-term idea
 
-A realistic, procedurally generated space game where the player decides what to do. Explore, build or survive, the way Minecraft lets the player choose, but in a believable universe.
+A tense, story-driven space game in a realistic, procedurally generated universe. The player explores to uncover what happened to them and who caused it (see docs/story/).
 
-## Stage 3 plan: Fly through a generated system
+## Stage 4 plan: Fly through a generated system
 
 Finish line:
 
@@ -78,12 +78,12 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 
 ### Ship and flight
 
-- Repairing the crashed ship and taking off, as a choice rather than an objective
+- Repairing the crashed ship and taking off
 - Third-person camera and ship customization
 - Docking, stations, landing gear
 - A warp or jump drive
 
-### Sandbox layers (each is its own stage)
+### Gameplay systems (each is its own stage)
 
 - Building: placing structures on planets or in orbit
 - Survival: resources, energy, oxygen, hazards

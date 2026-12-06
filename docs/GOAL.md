@@ -1,12 +1,12 @@
 # Parallax
 
-Parallax is a singleplayer, procedurally generated space game. The player starts stranded on a planet, beside their crashed ship. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
+Parallax is a singleplayer, narrative space game set in a procedurally generated world. The player crashes on an empty planet, wakes with no memories, and uncovers who sabotaged their mission. Later stages open that up into a single star system built from a seed: a star, planets, moons, rings and an asteroid belt, rendered realistically. The same seed always produces the same system.
 
 This is also a learning project. Learning is a goal, not a side effect.
 
 ## Design principle
 
-The game doesn't tell the player what to be. There is no forced objective. Long term it's a sandbox where the player chooses: explore, build, survive, or something different. The crash is the setting, not a mission: repairing the ship is something the player may choose to do, never something they must. Stage 1 delivers only the foundation under that: standing in a believable world.
+Parallax is a narrative game: the story leads. Exploring the planet turns up clues about the protagonist's past, and that is the main way the story is told. The first playthrough should be the best one, so surprises and reveals come first. The story is in docs/story/; only items marked DECIDED are canon. Stage 1 delivers only the foundation under that: standing in a believable world.
 
 ## Rules for finishing this project
 
@@ -92,9 +92,9 @@ Flying, leaving the planet, the seeded star system, curved (planet-scale) terrai
 
 Finish line:
 
-> When I start the game, I watch my ship come down and crash from outside it, and the camera hands over to me standing beside the wreck.
+> When I start the game, I watch my ship go down while I eject on a parachute that fails, I black out on a hard landing and wake up alone, and a tracker on my belt leads me to my ship, buried in dust.
 
-This stage builds a small cutscene system and uses it for one cutscene: the crash. It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
+This stage builds a small cutscene system and uses it for one cutscene: the crash and the parachute landing (docs/story/opening.md). It is the first time the game shows something rather than the player doing it, so the system is kept small: timed tracks played by a clock, not an editor or a scripting language.
 
 ### What's in the stage
 
@@ -103,9 +103,12 @@ This stage builds a small cutscene system and uses it for one cutscene: the cras
 - **Tracks on a timeline:** a cutscene is a length in seconds plus tracks, each a list of keyframes (a time and a value). Playing it means reading every track at the current time.
   - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently.
   - **Ship:** its transform along a path, ending exactly where `World` places the wreck.
-  - **Events:** things that happen at a moment or over a span: fade to and from black, letterbox bars, camera shake, a line of on-screen text.
-- **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
+  - **Parachute:** the protagonist ejecting and coming down under a failing parachute, a transform along a path like the ship's, ending where the player wakes up.
+  - **Events:** things that happen at a moment or over a span: fade to and from black (the blackout), letterbox bars, camera shake, a line of on-screen text.
+- **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint, where they landed, away from the ship. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
 - **The crash cutscene:** written in C++ as data (lists of keyframes), using the existing ship, terrain, sky and lighting.
+- **The tracker:** after the handover, the player can find the ship by following a tracker on their belt. How it shows the way is decided in play.
+- **The buried ship:** the wreck sits buried in dust, because 3-4 days have passed.
 
 ### Build order
 
@@ -116,10 +119,11 @@ Something watchable exists at every point; the order is a guide.
 3. A camera track with straight-line movement between keyframes
 4. Easing, and a smooth curve through the keyframes
 5. Camera rotation between keyframes
-6. A ship track
+6. A ship track, then a parachute track
 7. Events: fade, letterbox, shake, text
 8. The crash cutscene itself, tuned in play
-9. Polish
+9. The tracker and the buried ship
+10. Polish
 
 ### Learning goals
 
@@ -130,7 +134,7 @@ Something watchable exists at every point; the order is a guide.
 
 ### Assets
 
-None new. The ship, terrain, sky and lighting already exist; the text uses the existing font.
+A placeholder parachute (a few shapes). The ship, terrain, sky and lighting already exist; the text uses the existing font.
 
 ### Out of scope for Stage 2
 
@@ -138,11 +142,12 @@ Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, 
 
 ## Later stages (not committed)
 
-- Stage 3: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
-- Stage 4: richer planets, better atmospheres, cloud layers
-- Stage 5: leaving the ship in space (exterior model, spacewalk with no gravity)
-- Stage 6: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
-- Stage 7+: the sandbox layer, one activity at a time, each as its own finishable stage
+- Stage 3: flying the ship, which has to be repaired first (not planned yet)
+- Stage 4: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
+- Stage 5: richer planets, better atmospheres, cloud layers
+- Stage 6: leaving the ship in space (exterior model, spacewalk with no gravity)
+- Stage 7: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
+- Stage 8+: more gameplay systems, one at a time, each as its own finishable stage
 
 ## Definition of done for the whole project
 

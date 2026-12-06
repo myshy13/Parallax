@@ -2,7 +2,7 @@
 
 Branch plan for the chunked terrain. Delete this file once the branch is merged and the design lives in the code.
 
-> `GOAL.md` now has flat chunked terrain in Stage 1 (curved, planet-scale terrain stays in Stage 5).
+> `GOAL.md` now has flat chunked terrain in Stage 1 (curved, planet-scale terrain stays in Stage 7).
 
 ## Requirements
 
@@ -147,7 +147,7 @@ Check: you can't see chunks pop in at the edge.
 - Water at y = 0 for heights below 0.
 - LOD (lower-resolution chunks in the distance) and chunk eviction by distance.
 - Large-world precision: float coordinates get coarse far from the origin.
-- Cube-sphere terrain for planets (GOAL Stage 5).
+- Cube-sphere terrain for planets (GOAL Stage 7).
 
 ### Housekeeping
 

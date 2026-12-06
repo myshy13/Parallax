@@ -19,7 +19,7 @@ Two things follow from it:
 | Moon distance (380,000 km) | 32 m |
 | 1 AU (150 million km) | 16 km |
 
-Real distances will jitter visibly and won't fit a usable depth range. Not solved yet. Decide before Stage 3's seeded system how big the system really is, and whether world positions need doubles with rendering done relative to the camera.
+Real distances will jitter visibly and won't fit a usable depth range. Not solved yet. Decide before Stage 4's seeded system how big the system really is, and whether world positions need doubles with rendering done relative to the camera.
 
 ## Web and native differences
 
