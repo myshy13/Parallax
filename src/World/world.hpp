@@ -39,6 +39,9 @@ constexpr float UNLOAD_MARGIN_M = 32.0f;
 
 constexpr int MESH_BUILD_MAX = 2;  // chunk meshes built per frame
 
+constexpr float FOG_END_MARGIN   = 12.f;
+constexpr float FOG_START_MARGIN = 90.f;
+
 class World {
 public:
   World(Renderer &renderer);

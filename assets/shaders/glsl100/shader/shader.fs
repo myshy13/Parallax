@@ -23,6 +23,10 @@ uniform vec3 groundAmbient;  // sunlight bounced off the ground below, linear
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
 
+uniform vec3 fogColour;  // linear; the sky's horizon colour
+uniform float fogStart;  // metres from the camera (X and Z only)
+uniform float fogEnd;
+
 // Weights for the 4 texels around a point t (0 to 1) past the second texel's
 // centre, from a cubic B-spline: a smooth bell close to a Gaussian. They
 // always add up to 1. Same as glsl330.
@@ -112,5 +116,12 @@ void main() {
   // Specular is made from lightColour, which is already linear.
   vec3 albedoLinear = pow(albedo.rgb, vec3(GAMMA)) * pow(colDiffuse.rgb, vec3(GAMMA));
   vec3 colour       = albedoLinear * diffuse + specular * specStrength;
+
+  // Fog is mixed into the lit colour, in linear light, so it isn't darkened by shadow.
+  // Divided by fogEnd first: squaring a distance of ~200 in length() could pass
+  // mediump's guaranteed range (16384); this keeps the values near 1.
+  float fogDist   = length(fragView.xz / fogEnd);
+  float fogFactor = smoothstep(fogStart / fogEnd, 1.0, fogDist);
+  colour          = mix(colour, fogColour, fogFactor);
   gl_FragColor      = vec4(pow(colour, vec3(1.0 / GAMMA)), albedo.a * colDiffuse.a);
 }

@@ -21,9 +21,14 @@ uniform vec2 seedOffset;
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
 
+uniform vec3 fogColour;
+uniform float fogStart;
+uniform float fogEnd;
+
 out vec4 finalColor;
 
 in vec4 fragLightPos;
+in vec3 fragView;
 
 // ==== noise ==== //
 
@@ -140,9 +145,12 @@ void main() {
   vec3 colour = mix(dustDark, dustLight, fbm(fragWorldXZ * noiseScale + seedOffset));
   colour = mix(colour, rockColour, rockAmount);
 
+  float fogFactor = smoothstep(fogStart, fogEnd, length(fragView.xz));
+
   // Lighting adds and multiplies light, which only works in linear values, so
   // the sRGB colours go linear here and back to sRGB once at the end.
   colour = pow(colour, vec3(GAMMA));
   vec3 result = colour * pow(colDiffuse.rgb, vec3(GAMMA)) * light;
+  result = mix(result, fogColour, fogFactor);
   finalColor  = vec4(pow(result, vec3(1.0 / GAMMA)), colDiffuse.a);
 }

@@ -142,6 +142,9 @@ void World::update(float dt, Vector3 viewerPos) {
   Color horizonColour   = ColorLerp(dimmedSkyColour, haze, HORIZON_HAZE);
   renderer.getSky().update(dt, dimmedSkyColour, horizonColour, sunDirection,
                            dimmedSunColour);
+  float fogEnd   = VIEW_RADIUS_M - FOG_END_MARGIN;
+  float fogStart = fogEnd - FOG_START_MARGIN;
+  lighting.setFog(horizonColour, fogStart, fogEnd);
 
   // ==== build missing chunk meshes, nearest first ==== //
   std::vector<const Chunk *> missing;

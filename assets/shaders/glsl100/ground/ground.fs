@@ -5,6 +5,7 @@ precision mediump float;
 varying highp vec2 fragWorldXZ; // highp: mediump is too coarse at tens of metres
 varying vec3 groundNormal;
 varying highp vec4 fragLightPos; // highp: shadow depths need the precision
+varying vec3 fragView; // surface -> camera, from the vertex shader
 
 const float GAMMA = 2.2; // sRGB is about linear^(1/2.2); matches light.hpp
 const int MAX_LIGHTS = 4; // must match Lighting.hpp and shader.fs
@@ -18,6 +19,10 @@ uniform vec3 groundAmbient;  // sunlight bounced off the ground below, linear
 uniform highp vec2 seedOffset; // highp: values up to ~100 are too coarse in mediump
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
+
+uniform vec3 fogColour;  // linear; the sky's horizon colour
+uniform float fogStart;  // metres from the camera (X and Z only)
+uniform float fogEnd;
 
 const vec3 dustDark  = vec3(0.4, 0.2, 0.094);
 const vec3 dustLight = vec3(0.749, 0.431, 0.286);
@@ -140,5 +145,13 @@ void main() {
   // the sRGB colours go linear here and back to sRGB once at the end.
   colour       = pow(colour, vec3(GAMMA));
   vec3 result  = colour * pow(colDiffuse.rgb, vec3(GAMMA)) * light;
+
+  // Fog is mixed into the lit result, in linear light, so it isn't darkened by shadow.
+  // Divided by fogEnd first: squaring a distance of ~200 in length() could pass
+  // mediump's guaranteed range (16384); this keeps the values near 1.
+  float fogDist   = length(fragView.xz / fogEnd);
+  float fogFactor = smoothstep(fogStart / fogEnd, 1.0, fogDist);
+  result          = mix(result, fogColour, fogFactor);
+
   gl_FragColor = vec4(pow(result, vec3(1.0 / GAMMA)), colDiffuse.a);
 }
