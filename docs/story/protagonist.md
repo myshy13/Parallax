@@ -6,7 +6,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | --- | --- | --- |
 | Has amnesia at the start | Yes | DECIDED |
 | Was on a self-assigned solo mission when sabotaged | Yes | DECIDED |
-| Suspicious of Meridian before the crash | Yes | DECIDED |
+| Suspicious of Solas before the crash | Yes | DECIDED |
 | Grandchild of the helper | Yes | DECIDED |
 | Name, gender, background, job | — | OPEN |
-| Whether the protagonist is framed for the crash | — | PROPOSED (see [Meridian (the antagonist group)](meridian.md)) |
+| Whether the protagonist is framed for the crash | — | PROPOSED (see [Solas (the antagonist group)](solas.md)) |

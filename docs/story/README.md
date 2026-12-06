@@ -13,7 +13,7 @@ Anything not written in these files is undecided.
 
 ## Files
 
-- [meridian.md](meridian.md): Meridian (the antagonist group)
+- [solas.md](solas.md): Solas (the antagonist group)
 - [opening.md](opening.md): The opening sequence
 - [mission.md](mission.md): The original mission
 - [helper.md](helper.md): The anonymous helper
@@ -32,7 +32,7 @@ Anything not written in these files is undecided.
 | Development team | One person (solo developer) | DECIDED |
 | Story process | Big-picture story first. Names and small details later. | DECIDED |
 
-The title was chosen because it sounded good. It has since connected to the story through Meridian's methods (see [Meridian (the antagonist group)](meridian.md)).
+The title was chosen because it sounded good. It has since connected to the story through Solas's methods (see [Solas (the antagonist group)](solas.md)).
 
 ## Tone and player experience
 
@@ -63,15 +63,15 @@ The title was chosen because it sounded good. It has since connected to the stor
 
 - Names (planet, characters, places, etc.) will be **subtle words, sometimes blended together, with hidden meanings**.
 - The words do **not** have to be English. Other languages are allowed.
-- "Meridian" shows the style, though the name itself is not decided.
+- "Solas" shows the style, though the name itself is not decided.
 - Names will be chosen over time, not all at once.
 
 ## Open questions, in suggested order
 
-1. Who is Meridian exposed to, and how? ([The ending](ending.md))
+1. Who is Solas exposed to, and how? ([The ending](ending.md))
 2. How and why did the grandfather go missing, and why is he on this planet? ([The anonymous helper](helper.md))
-3. What does Meridian do publicly, and what is it actually doing wrong? ([Meridian (the antagonist group)](meridian.md))
-4. What made the protagonist suspicious of Meridian? ([The original mission](mission.md))
+3. What does Solas do publicly, and what is it actually doing wrong? ([Solas (the antagonist group)](solas.md))
+4. What made the protagonist suspicious of Solas? ([The original mission](mission.md))
 5. How do memories return, and are clues found in a fixed order or any order? ([Core gameplay and how the story is told](#core-gameplay-and-how-the-story-is-told))
 6. How are accomplices recruited? ([Core gameplay and how the story is told](#core-gameplay-and-how-the-story-is-told) and [The ending](ending.md))
 7. Names and small details, using the naming convention ([Naming convention](#naming-convention))
