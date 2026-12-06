@@ -19,6 +19,10 @@ uniform vec3 groundAmbient;  // sunlight bounced off the ground below, linear
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
 
+uniform vec3 fogColour;  // linear; the sky's horizon colour
+uniform float fogStart;  // metres from the camera (X and Z only)
+uniform float fogEnd;
+
 out vec4 finalColor;
 
 const float shininess = 48.0;
@@ -114,5 +118,10 @@ void main() {
   // the sRGB colours go linear here and back to sRGB once at the end.
   // Specular is made from lightColour, which is already linear.
   vec3 colour = pow(albedo.rgb, vec3(GAMMA)) * pow(colDiffuse.rgb, vec3(GAMMA)) * diffuse + specular * specStrength;
+
+  // Fog is mixed into the lit colour, in linear light, so it isn't darkened by shadow.
+  float fogFactor = smoothstep(fogStart, fogEnd, length(fragView.xz));
+  colour = mix(colour, fogColour, fogFactor);
+
   finalColor  = vec4(pow(colour, vec3(1.0 / GAMMA)), albedo.a * colDiffuse.a);
 }

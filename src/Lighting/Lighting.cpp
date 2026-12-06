@@ -19,9 +19,13 @@ void Lighting::addShader(const Shader &shader) {
   int lightVPLoc       = GetShaderLocation(shader, "lightVP");
   int shadowMapLoc     = GetShaderLocation(shader, "shadowMap");
   int shadowResLoc     = GetShaderLocation(shader, "shadowMapResolution");
+  int fogColourLoc     = GetShaderLocation(shader, "fogColour");
+  int fogStartLoc      = GetShaderLocation(shader, "fogStart");
+  int fogEndLoc        = GetShaderLocation(shader, "fogEnd");
 
-  litShaders.emplace_back(shader, dirLoc, colourLoc, countLoc, skyAmbientLoc,
-                          groundAmbientLoc, viewLoc, lightVPLoc, shadowMapLoc,
+  litShaders.emplace_back(shader, dirLoc, viewLoc, colourLoc, countLoc,
+                          skyAmbientLoc, groundAmbientLoc, fogColourLoc,
+                          fogStartLoc, fogEndLoc, lightVPLoc, shadowMapLoc,
                           shadowResLoc);
 }
 
@@ -102,6 +106,19 @@ void Lighting::upload(Vector3 viewPos) {
                    SHADER_UNIFORM_VEC3);
     SetShaderValue(litShader.shader, litShader.viewLoc, &viewPos,
                    SHADER_UNIFORM_VEC3);
+  }
+}
+
+void Lighting::setFog(Color horizonColour, float fogStart, float fogEnd) {
+  Vector3 horizonLinear = colourToLinear(horizonColour);
+
+  for (const LitShader &litShader : litShaders) {
+    SetShaderValue(litShader.shader, litShader.fogStartLoc, &fogStart,
+                   SHADER_UNIFORM_FLOAT);
+    SetShaderValue(litShader.shader, litShader.fogColourLoc, &horizonLinear,
+                   SHADER_UNIFORM_VEC3);
+    SetShaderValue(litShader.shader, litShader.fogEndLoc, &fogEnd,
+                   SHADER_UNIFORM_FLOAT);
   }
 }
 

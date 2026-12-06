@@ -6,6 +6,7 @@ in vec2 vertexTexCoord;
 in vec3 vertexNormal;
 
 uniform mat4 matModel;
+uniform vec3 viewPos; // camera position in world space
 
 uniform mat4 mvp;
 
@@ -14,6 +15,7 @@ uniform mat4 lightVP;
 out vec2 fragTexCoord;
 out vec2 fragWorldXZ;
 out vec4 fragLightPos;
+out vec3 fragView;
 
 out vec3 groundNormal;
 
@@ -24,4 +26,5 @@ void main() {
   fragWorldXZ   = worldPos.xz;
   groundNormal = vertexNormal;
   fragLightPos = lightVP * worldPos;
+  fragView = viewPos - worldPos.xyz;
 }

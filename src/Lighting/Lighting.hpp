@@ -11,13 +11,25 @@ constexpr Vector3 defaultAmbient = {0.3, 0.3, 0.3};
 // a copy of the shader (only its id is used) and where its uniforms live
 struct LitShader {
   Shader shader;
+
+  // ==== locations ==== //
   int dirLoc{-1};
-  int colourLoc{-1};
-  int countLoc{-1};
-  int skyAmbientLoc{-1};
-  int groundAmbientLoc{-1};
   int viewLoc{-1};
 
+  // light and colours
+  int colourLoc{-1};
+  int countLoc{-1};
+
+  // colours
+  int skyAmbientLoc{-1};
+  int groundAmbientLoc{-1};
+  int fogColourLoc{-1};
+
+  // fog
+  int fogStartLoc{-1};
+  int fogEndLoc{-1};
+
+  // shadows
   int lightVPLoc{-1};
   int shadowMapLoc{-1};
   int shadowResLoc{-1};
@@ -54,6 +66,7 @@ public:
   // ==== setters ==== //
   // The shaders blend the two by which way a surface faces; alpha is ignored.
   void setAmbient(Color sky, Color ground);
+  void setFog(Color horizonColour, float fogStart, float fogEnd);
 
   void upload(Vector3 viewPos);
 };

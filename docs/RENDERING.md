@@ -67,11 +67,21 @@ What raylib does:
 - The ground shader uses the chunk meshes' per-vertex normals (`vertexNormal`), passed through unchanged because chunk vertices are already in world space. It mixes toward a rock colour on slopes from about 32 to 46 degrees.
 - `MAX_LIGHTS` (4, so the GLSL 100 shaders stay within the 16 fragment uniform vectors WebGL 1 guarantees) lives in `Lighting.hpp` and in every lit shader (both versions). Change them together.
 - Normals are `mat3(instanceTransform) * vertexNormal`, which is only right for uniform scale. The player's box is scaled non-uniformly but still lights correctly, because its normals are axis-aligned and the scale is applied before the rotation. Any other mesh scaled non-uniformly needs the inverse transpose.
-- Lighting is done in linear light. `Lighting` converts light and ambient colours with `colourToLinear` (`pow 2.2`); the shaders convert their albedo and dust colours with `pow(c, 2.2)` and convert the result back with `pow(c, 1/2.2)` once, at the end. The sky does no lighting and stays in sRGB (`colourToVector`). Fog, when it comes, must blend in linear before that final conversion.
+- Lighting is done in linear light. `Lighting` converts light and ambient colours with `colourToLinear` (`pow 2.2`); the shaders convert their albedo and dust colours with `pow(c, 2.2)` and convert the result back with `pow(c, 1/2.2)` once, at the end. The sky does no lighting and stays in sRGB (`colourToVector`). Fog blends in linear before that final conversion (see Fog).
 - The lit ship shader also adds a Blinn-Phong specular highlight: `H = normalize(L + V)`, then `pow(max(dot(N, H), 0.0), shininess)`, only on the lit side, added after the albedo multiply so it takes the light's colour. `shininess` and `specStrength` are constants in `shader.fs`. The vertex shader computes `fragView = viewPos - worldPos.xyz` (the surface-to-camera vector), where `viewPos` is `camera.position`, set each frame by `Lighting::upload(viewPos)`. It is done there because vertex shaders are `highp` by default, so the specular maths in the GLSL 100 fragment shader needs no `highp` (the shadow lookup does use it).
-- The ground has no specular yet; revisit it with the noise in build step 4. Its shader has no `viewPos`, so that location is -1 and `SetShaderValue` skips it (raylib 5.5 doesn't log missing uniforms).
+- The ground has no specular yet; revisit it with the noise in build step 4. Its vertex shader declares `viewPos` only for the fog distance (`fragView`).
 - Not done yet: point lights (a later idea).
 - The creator writes the `glsl330` shaders and Claude ports them to `glsl100`. The versions may differ in quality (fewer octaves or layers in `glsl100`), and default settings may differ between native and Chromebook, but the uniform names and the job each shader does stay the same.
+
+## Fog
+
+Distant ground and the ship fade into the sky's horizon colour, so chunks load in and out inside the fog.
+
+- **Settings:** `Lighting::setFog(horizonColour, start, end)` converts the colour with `colourToLinear` and sets `fogColour`, `fogStart` and `fogEnd` on every registered shader straight away. Like `setShadow`, it sends its uniforms straight away, not in `upload()`. `World::update` calls it each frame with the same `horizonColour` it gives the sky, so the two always match.
+- **Distances:** `fogEnd` is `VIEW_RADIUS_M - FOG_END_MARGIN` and `fogStart` is `fogEnd - FOG_START_MARGIN` (`world.hpp`). Full fog comes before the mesh radius, so the edge of the loaded chunks is never seen.
+- **Distance is X and Z only:** `length(fragView.xz)`, like the chunk circle, so a camera high in the air still hides the edge. `ground.vs` declares `viewPos` and computes `fragView` for this, as `shader.vs` does.
+- **Mix:** `mix(lit, fogColour, smoothstep(fogStart, fogEnd, dist))` on the lit colour (specular included), in linear light before the final `pow(1/2.2)`, so shadow doesn't darken the fog. The sky is not fogged.
+- **GLSL 100:** divides by `fogEnd` before `length()`, so squaring about 200 can't pass mediump's guaranteed range (16384). The three fog uniforms bring `ground.fs` to 13 of the 16 fragment uniform vectors, counted with the ES 1.00 packing rules; keep that in mind before adding more.
 
 ## Shadows
 
