@@ -1,4 +1,6 @@
 #include "engine.hpp"
+#include "Camera/viewpoint.hpp"
+#include "Cutscene/cutscene.hpp"
 #include "Debug/debug.hpp"
 #include "Debug/frameTimings.hpp"
 #include "Input/inputSource.hpp"
@@ -6,6 +8,7 @@
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
 #include <algorithm>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
 
@@ -47,15 +50,32 @@ void Engine::run() {
   DisableCursor();
 
   while (!WindowShouldClose()) {
+    if (pendingCutscene.has_value()) {
+      cutscenes.start(pendingCutscene.value());
+      pendingCutscene.reset();
+    }
     if (input.pressed(Action::Click) && !IsCursorHidden()) DisableCursor();
     float frameTime = GetFrameTime();
     float dt        = std::min(frameTime, MAX_STEP_SECONDS);
     // ==== update ==== //
     double start = GetTime();
     input.update();
-    player.update(dt, world.getGravity());
-    world.update(dt, player.getPosition());
-    player.getViewpoint().applyTo(camera);
+    Viewpoint view{};
+    if (cutscenes.active()) {
+      if (input.pressed(Action::SkipCutscene)) {
+        cutscenes.skip();
+      } else {
+        cutscenes.update(dt);
+      }
+      auto cutsceneView = cutscenes.getViewpoint();
+      view              = cutsceneView.value_or(player.getViewpoint());
+    } else {
+      // only update the player outside of a cutscene
+      player.update(dt, world.getGravity());
+      view = player.getViewpoint();
+    }
+    world.update(dt, view.position);
+    view.applyTo(camera);
     debug.update();
     timings.update = msSince(start);
 
