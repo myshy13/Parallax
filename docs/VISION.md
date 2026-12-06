@@ -6,7 +6,7 @@ Everything here is deliberately NOT being built yet. Writing an idea here counts
 
 A tense, story-driven space game in a realistic, procedurally generated universe. The player explores to uncover what happened to them and who caused it (see docs/STORY.md).
 
-## Stage 3 plan: Fly through a generated system
+## Stage 4 plan: Fly through a generated system
 
 Finish line:
 

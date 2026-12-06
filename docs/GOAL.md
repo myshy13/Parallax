@@ -142,11 +142,12 @@ Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, 
 
 ## Later stages (not committed)
 
-- Stage 3: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
-- Stage 4: richer planets, better atmospheres, cloud layers
-- Stage 5: leaving the ship in space (exterior model, spacewalk with no gravity)
-- Stage 6: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
-- Stage 7+: more gameplay systems, one at a time, each as its own finishable stage
+- Stage 3: flying the ship (not planned yet)
+- Stage 4: fly through a generated system (plan in VISION.md). Its own scene, not yet connected to the crash site.
+- Stage 5: richer planets, better atmospheres, cloud layers
+- Stage 6: leaving the ship in space (exterior model, spacewalk with no gravity)
+- Stage 7: connect the ground to space: land on one planet using chunked cube-sphere terrain (reuse code from sandboxNetwork). Learning goals: LOD, large-world precision (basic chunking is learned in Stage 1).
+- Stage 8+: more gameplay systems, one at a time, each as its own finishable stage
 
 ## Definition of done for the whole project
 
