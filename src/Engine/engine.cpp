@@ -1,11 +1,15 @@
 #include "engine.hpp"
+#include "Camera/viewpoint.hpp"
+#include "Cutscene/cutscene.hpp"
 #include "Debug/debug.hpp"
 #include "Debug/frameTimings.hpp"
 #include "Input/inputSource.hpp"
 #include "Input/inputState.hpp"
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
+#include "World/world.hpp"
 #include <algorithm>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
 
@@ -41,21 +45,55 @@ Engine::Engine(const EngineConfig &conf)
       input(makeInputSource()) {
   camera = {
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
+
+  // ==== starting cutscene ==== //
+  const float yaw = -101.3f * DEG2RAD;  // faces the low sun at the start
+  startCutscene.camera.add(
+      0.0f,
+      Viewpoint{{-196, 5, -39}, QuaternionFromEuler(-89 * DEG2RAD, yaw, 0)});
+  startCutscene.camera.add(
+      3.0f,
+      Viewpoint{{196, 50, 39}, QuaternionFromEuler(-45 * DEG2RAD, yaw, 0)});
+  startCutscene.camera.add(
+      5.0f,
+      Viewpoint{{588, 50, 118}, QuaternionFromEuler(-5 * DEG2RAD, yaw, 0)});
+  startCutscene.camera.add(
+      6.0f, Viewpoint{{637, 50, 127}, QuaternionFromEuler(0, yaw, 0)});
+
+  pendingCutscene = startCutscene;
 }
 
 void Engine::run() {
   DisableCursor();
 
   while (!WindowShouldClose()) {
+    if (pendingCutscene.has_value()) {
+      cutscenes.start(pendingCutscene.value());
+      pendingCutscene.reset();
+    }
     if (input.pressed(Action::Click) && !IsCursorHidden()) DisableCursor();
     float frameTime = GetFrameTime();
     float dt        = std::min(frameTime, MAX_STEP_SECONDS);
     // ==== update ==== //
     double start = GetTime();
     input.update();
-    player.update(dt, world.getGravity());
-    world.update(dt, player.getPosition());
-    player.getViewpoint().applyTo(camera);
+    Viewpoint view{};
+    if (cutscenes.active()) {
+      if (input.pressed(Action::SkipCutscene)) {
+        cutscenes.skip();
+      } else {
+        cutscenes.update(dt);
+      }
+      view = cutscenes.getViewpoint().value_or(player.getViewpoint());
+    } else {
+      // only update the player outside of a cutscene
+      player.update(dt, world.getGravity());
+      view = player.getViewpoint();
+    }
+    float viewRadius =
+        cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
+    world.update(dt, view.position, viewRadius);
+    view.applyTo(camera);
     debug.update();
     timings.update = msSince(start);
 

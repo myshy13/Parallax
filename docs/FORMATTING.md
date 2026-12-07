@@ -20,4 +20,5 @@
 - Australian spelling in the creator's own names (`groundColour`, `normalise`); library and GLSL names stay as they are
   (`Color`, `colDiffuse`). Point out American spellings in the creator's names during review.
 - Don't delete an explanatory comment to satisfy "one line" — shorten it.
+- Don't use `auto`: write the type, so the reader doesn't have to work it out. Point out `auto` in review.
 - Formatting wise, the creator is always correct

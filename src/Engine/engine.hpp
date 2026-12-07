@@ -1,12 +1,17 @@
 #pragma once
 
 #include "Assets/assets.hpp"
+#include "Camera/viewpoint.hpp"
+#include "Cutscene/cutscene.hpp"
+#include "Cutscene/cutsceneRunner.hpp"
+#include "Cutscene/track.hpp"
 #include "Debug/debug.hpp"
 #include "Debug/frameTimings.hpp"
 #include "Input/input.hpp"
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
 #include "World/world.hpp"
+#include <optional>
 #include <raylib.h>
 
 struct EngineConfig {
@@ -53,4 +58,8 @@ private:
   Input input;
   Camera3D camera;
   FrameTimings timings;
+
+  CutsceneRunner cutscenes;
+  Cutscene startCutscene{7.0f, {}};
+  std::optional<Cutscene> pendingCutscene;
 };

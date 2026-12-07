@@ -9,6 +9,7 @@ enum class Action {
   Jump,
   Click,
   OpenDebug,
+  SkipCutscene,
 
   Count
 };

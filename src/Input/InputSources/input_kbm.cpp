@@ -22,6 +22,7 @@ class InputKbm : public InputSource {
       {false, KEY_SPACE},         // Jump
       {true, MOUSE_BUTTON_LEFT},  // Click
       {false, KEY_K},             // OpenDebug
+      {false, KEY_ESCAPE},        // SkipCutscene
   };
 
   static_assert(std::size(BINDS) == static_cast<size_t>(Action::Count),

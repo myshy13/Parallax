@@ -24,9 +24,10 @@ private:
 
   // Xbox names; an action can sit on several buttons, and a button on several actions
   static constexpr Bind BINDS[] = {
-      {Action::Jump, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},      // A
-      {Action::Click, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},     // A: menus only
-      {Action::OpenDebug, GAMEPAD_BUTTON_LEFT_FACE_DOWN},  // Left DPad down
+      {Action::Jump, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},        // A
+      {Action::Click, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},       // A: menus only
+      {Action::OpenDebug, GAMEPAD_BUTTON_LEFT_FACE_DOWN},    // Left DPad down
+      {Action::SkipCutscene, GAMEPAD_BUTTON_RIGHT_FACE_UP},  // Y
   };
 
   Vector2 cursor{0, 0};
