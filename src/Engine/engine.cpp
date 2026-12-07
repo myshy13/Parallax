@@ -44,6 +44,11 @@ Engine::Engine(const EngineConfig &conf)
       input(makeInputSource()) {
   camera = {
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
+  startCutscene.camera.add(
+      0.0f, Viewpoint{{0, 5, 200}, QuaternionFromEuler(-90 * DEG2RAD, 0, 0)});
+  startCutscene.camera.add(
+      4.0f, Viewpoint{{0, 50, -200}, QuaternionFromEuler(0, 0, 0)});
+  pendingCutscene = startCutscene;
 }
 
 void Engine::run() {

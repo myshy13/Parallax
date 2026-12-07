@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Assets/assets.hpp"
+#include "Camera/viewpoint.hpp"
 #include "Cutscene/cutscene.hpp"
 #include "Cutscene/cutsceneRunner.hpp"
+#include "Cutscene/track.hpp"
 #include "Debug/debug.hpp"
 #include "Debug/frameTimings.hpp"
 #include "Input/input.hpp"
@@ -58,5 +60,6 @@ private:
   FrameTimings timings;
 
   CutsceneRunner cutscenes;
-  std::optional<Cutscene> pendingCutscene{Cutscene{3.0f, {}}};
+  Cutscene startCutscene{4.0f, {}};
+  std::optional<Cutscene> pendingCutscene{startCutscene};
 };
