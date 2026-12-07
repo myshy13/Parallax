@@ -23,5 +23,5 @@ void CutsceneRunner::skip() { current.reset(); }
 
 std::optional<Viewpoint> CutsceneRunner::getViewpoint() const {
   if (!current.has_value()) return std::nullopt;
-  return Viewpoint{{0, 30, 40}, QuaternionFromEuler(-20 * DEG2RAD, 0, 0)};
+  return Viewpoint{current.value().camera.sample(time)};
 }
