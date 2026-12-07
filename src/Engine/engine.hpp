@@ -61,5 +61,5 @@ private:
 
   CutsceneRunner cutscenes;
   Cutscene startCutscene{7.0f, {}};
-  std::optional<Cutscene> pendingCutscene{startCutscene};
+  std::optional<Cutscene> pendingCutscene;
 };
