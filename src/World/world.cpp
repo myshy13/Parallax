@@ -1,5 +1,7 @@
 #include "world.hpp"
+#include "Camera/viewpoint.hpp"
 #include "Lighting/light.hpp"
+#include "Objects/objects.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/heightPoints.hpp"
 #include "Terrain/terrain.hpp"
@@ -27,7 +29,7 @@ constexpr float SHIP_POSITION_X = 12.f;
 constexpr float SHIP_POSITION_Z = 3.2f;
 constexpr float SHIP_SINK_DEPTH = 0.3f;
 
-Matrix World::placeShipOnTerrain() const {
+Viewpoint World::placeShipOnTerrain() const {
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
   Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
   Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
@@ -71,31 +73,27 @@ Matrix World::placeShipOnTerrain() const {
   Matrix groundTilt =
       QuaternionToMatrix(QuaternionFromVector3ToVector3({0, 1, 0}, normal));
 
-  // Scale, then rotate, then move, so the scale never skews or shifts the ship.
-  return scale * crashTilt * yaw * groundTilt *
-         MatrixTranslate(SHIP_POSITION_X, shipY, SHIP_POSITION_Z);
+  return Viewpoint{{SHIP_POSITION_X, shipY, SHIP_POSITION_Z},
+                   QuaternionFromMatrix(crashTilt * yaw * groundTilt)};
 }
 
 World::World(Renderer &renderer)
     : seed(rand()),
       renderer(renderer),
+      objects(renderer.getShader()),
       lighting(renderer.getLighting()),
       terrain(seed) {
   groundMaterial                                  = LoadMaterialDefault();
   groundMaterial.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
   groundMaterial.shader                           = renderer.getGroundShader();
 
-  ship = LoadModel("assets/models/ship.glb");
-  for (int i = 0; i < ship.materialCount; i++) {
-    ship.materials[i].shader = renderer.getShader();
-  }
-
-  shipTransform = placeShipOnTerrain();
-
+  Viewpoint shipPose = placeShipOnTerrain();
+  objects.setRest(ObjectId::Ship, shipPose);
+  Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //
-  colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_HULL_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_NEG_Z_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipTransform, SHIP_WING_POS_Z_BOUNDS));
+  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_HULL_BOUNDS));
+  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_NEG_Z_BOUNDS));
+  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_POS_Z_BOUNDS));
 
   Shader shader     = renderer.getGroundShader();
   int seedOffsetLoc = GetShaderLocation(shader, "seedOffset");
@@ -207,12 +205,9 @@ Color World::getSunColour() const {
 }
 
 void World::draw() {
+  objects.draw(renderer);
   for (auto &[key, mesh] : chunkMeshes)
     renderer.submit(DrawCommand{&mesh, &groundMaterial, MatrixIdentity()});
-  for (int i = 0; i < ship.meshCount; i++) {
-    renderer.submit(DrawCommand{
-        &ship.meshes[i], &ship.materials[ship.meshMaterial[i]], shipTransform});
-  }
 }
 
 float World::getDayFactor() const {
@@ -233,17 +228,9 @@ float World::getSkyFactor() const {
 }
 
 World::~World() {
-  for (int i = 0; i < ship.materialCount; i++) {
-    if (ship.materials[i].maps[MATERIAL_MAP_ALBEDO].texture.id ==
-        rlGetTextureIdDefault())
-      continue;
-    UnloadTexture(ship.materials[i].maps[MATERIAL_MAP_ALBEDO].texture);
-  }
-
   // unload chunk meshes
   for (auto c : chunkMeshes) UnloadMesh(c.second);
 
-  UnloadModel(ship);
   RL_FREE(groundMaterial.maps);  // maps only; the shader is Renderer's
 }
 
