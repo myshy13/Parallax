@@ -3,18 +3,18 @@
 #include <raylib.h>
 #include <string>
 
+static int failedTests{0};
+
+static void test(bool condition, const std::string &name) {
+  if (!condition) {
+    failedTests++;
+    std::cerr << "FAILURE: " << name << "\n";
+  } else {
+    std::cerr << "SUCCEED: " << name << "\n";
+  }
+}
+
 int main() {
-  int failedTests{0};
-
-  auto test = [&](bool condition, const std::string &name) {
-    if (!condition) {
-      failedTests++;
-      std::cerr << "FAILURE: " << name << "\n";
-    } else {
-      std::cerr << "SUCCEED: " << name << "\n";
-    }
-  };
-
   Track<Vector3> track;
   track.add(1, Vector3{0, 0, 0});
   track.add(3, Vector3{10, 0, 0});

@@ -84,8 +84,7 @@ void Engine::run() {
       } else {
         cutscenes.update(dt);
       }
-      auto cutsceneView = cutscenes.getViewpoint();
-      view              = cutsceneView.value_or(player.getViewpoint());
+      view = cutscenes.getViewpoint().value_or(player.getViewpoint());
     } else {
       // only update the player outside of a cutscene
       player.update(dt, world.getGravity());
