@@ -22,6 +22,7 @@ int main() {
   test(track.sample(0).x == 0, "Out of range track test (-)");
   test(track.sample(4).x == 10, "Out of range track test (+)");
   test(track.sample(2).x == 5, "Midpoint Track test");
+  test(track.sample(1.5f).x < 2.5f, "Gentle start");
 
   // a fast segment into a slow one, as in the start cutscene
   Track<Vector3> flight;
