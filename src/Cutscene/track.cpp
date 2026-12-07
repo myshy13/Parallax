@@ -11,8 +11,8 @@ static float keySpeed(float in, float out) {
 static float curve(float before, float a, float b, float after,
                    const Spans &spans, float u) {
   float speed = (b - a) / spans.across;
-  float in    = spans.before > 0 ? (a - before) / spans.before : speed;
-  float out   = spans.after > 0 ? (after - b) / spans.after : speed;
+  float in    = spans.before > 0 ? (a - before) / spans.before : 0.f;
+  float out   = spans.after > 0 ? (after - b) / spans.after : 0.f;
   float m0    = keySpeed(in, speed) * spans.across;
   float m1    = keySpeed(speed, out) * spans.across;
 
