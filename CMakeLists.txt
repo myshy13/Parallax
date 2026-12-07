@@ -87,4 +87,16 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
         target_compile_options(terrain_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME terrain COMMAND terrain_test)
+
+    add_executable(track_test
+        tests/cutscene/track_test.cpp
+        src/Cutscene/track.cpp)
+    target_include_directories(track_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(track_test PRIVATE raylib)
+    if(MSVC)
+        target_compile_options(track_test PRIVATE /W4)
+    else()
+        target_compile_options(track_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME track COMMAND track_test)
 endif()
