@@ -5,6 +5,13 @@
   the default branch. Anything that takes more than one commit gets its own branch, made from the default branch, not
   from whatever branch is checked out. Fixing a GitHub issue follows the same rule; the commit or PR that fixes it
   closes it with `Fixes #N`.
+- When a branch needs something that isn't its own feature (a prerequisite, found while working on it):
+  - If nothing but this branch could use it, or it depends on code only this branch has, commit it on this branch, in
+    its own commit.
+  - If it stands on its own (e.g. an objects class that a cutscene branch needs for moving the ship), it gets its own change from the default branch (one commit straight on it, or its own
+    branch and PR, by the rule above). Once it's on the default branch, merge the default branch into the feature
+    branch (`git merge`, no rebase) and carry on.
+  - Commit the feature branch's work in progress before switching, so none of it travels with the prerequisite.
 - Merging a branch: always a merge commit (`git merge --no-ff`), never a fast-forward or a squash. The repo has a
   remote, so a branch ready to merge defaults to a GitHub PR (use the `/pr` skill); don't ask whether to use one.
   Every branch goes through a PR; only single commits on the default branch skip it. Merge with `gh pr merge --merge`, and only when the creator says so.
