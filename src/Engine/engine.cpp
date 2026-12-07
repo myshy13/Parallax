@@ -50,7 +50,7 @@ Engine::Engine(const EngineConfig &conf)
   const float yaw = -101.3f * DEG2RAD;  // faces the low sun at the start
   startCutscene.camera.add(
       0.0f,
-      Viewpoint{{-196, 5, -39}, QuaternionFromEuler(-90 * DEG2RAD, yaw, 0)});
+      Viewpoint{{-196, 5, -39}, QuaternionFromEuler(-89 * DEG2RAD, yaw, 0)});
   startCutscene.camera.add(
       3.0f,
       Viewpoint{{196, 50, 39}, QuaternionFromEuler(-45 * DEG2RAD, yaw, 0)});
