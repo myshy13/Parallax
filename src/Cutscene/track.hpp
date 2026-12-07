@@ -12,9 +12,19 @@ struct Keyframe {
   T value;
 };
 
-Vector3 blend(const Vector3 &a, const Vector3 &b, float u);
-Quaternion blend(const Quaternion &a, const Quaternion &b, float u);
-Viewpoint blend(const Viewpoint &a, const Viewpoint &b, float u);
+// seconds before, across and after a segment; zero means there is no key there
+struct Spans {
+  float before, across, after;
+};
+
+// the value u of the way from a to b, keeping its speed through both keys
+Vector3 blend(const Vector3 &before, const Vector3 &a, const Vector3 &b,
+              const Vector3 &after, const Spans &spans, float u);
+Quaternion blend(const Quaternion &before, const Quaternion &a,
+                 const Quaternion &b, const Quaternion &after,
+                 const Spans &spans, float u);
+Viewpoint blend(const Viewpoint &before, const Viewpoint &a, const Viewpoint &b,
+                const Viewpoint &after, const Spans &spans, float u);
 
 template <typename T>
 class Track {
@@ -53,8 +63,12 @@ T Track<T>::sample(float t) const {
 
   const Keyframe<T> &a = keys[i - 1];
   const Keyframe<T> &b = keys[i];
+  // at either end of the track the neighbour is the end key itself
+  const Keyframe<T> &before = i >= 2 ? keys[i - 2] : a;
+  const Keyframe<T> &after  = i + 1 < keys.size() ? keys[i + 1] : b;
 
-  float u = (t - a.time) / (b.time - a.time);
+  Spans spans{a.time - before.time, b.time - a.time, after.time - b.time};
+  float u = (t - a.time) / spans.across;
 
-  return blend(a.value, b.value, u);
+  return blend(before.value, a.value, b.value, after.value, spans, u);
 }
