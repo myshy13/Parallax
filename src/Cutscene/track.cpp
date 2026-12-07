@@ -7,7 +7,7 @@ static float keySpeed(float in, float out) {
   return in * out > 0 ? 2 * in * out / (in + out) : 0;
 }
 
-// cubic Hermite from a to b; a key with no neighbour keeps the segment's speed
+// cubic Hermite from a to b; the track's first and last keys have zero speed
 static float curve(float before, float a, float b, float after,
                    const Spans &spans, float u) {
   float speed = (b - a) / spans.across;

@@ -106,7 +106,7 @@ World::World(Renderer &renderer)
   dayLengthSecs = hashDayLength(seed);
   elapsed =
       0.253f *
-      dayLengthSecs;  // player first starts in the world just before sunrise
+      dayLengthSecs;  // player first starts in the world just after sunrise
 
   skyColour = hashSkyColour(seed);
 
