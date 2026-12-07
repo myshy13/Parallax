@@ -113,7 +113,7 @@ World::World(Renderer &renderer)
   renderer.getSky().setCloudOrigin(hashCloudOrigin(seed));
 }
 
-void World::update(float dt, Vector3 viewerPos) {
+void World::update(float dt, Vector3 viewerPos, float viewRadius) {
   elapsed += dt;
   elapsed         = std::fmod(elapsed, dayLengthSecs);
   dayFactor       = getDayFactor();
@@ -142,13 +142,13 @@ void World::update(float dt, Vector3 viewerPos) {
   Color horizonColour   = ColorLerp(dimmedSkyColour, haze, HORIZON_HAZE);
   renderer.getSky().update(dt, dimmedSkyColour, horizonColour, sunDirection,
                            dimmedSunColour);
-  float fogEnd   = VIEW_RADIUS_M - FOG_END_MARGIN;
+  float fogEnd   = viewRadius - FOG_END_MARGIN;
   float fogStart = fogEnd - FOG_START_MARGIN;
   lighting.setFog(horizonColour, fogStart, fogEnd);
 
   // ==== build missing chunk meshes, nearest first ==== //
   std::vector<const Chunk *> missing;
-  for (const Chunk *c : terrain.getChunks(viewerPos, VIEW_RADIUS_M)) {
+  for (const Chunk *c : terrain.getChunks(viewerPos, viewRadius)) {
     if (!chunkMeshes.contains(packId(c->cx, c->cz))) missing.push_back(c);
   }
 
@@ -172,7 +172,7 @@ void World::update(float dt, Vector3 viewerPos) {
   // ==== unload meshes well outside the view ==== //
   std::unordered_set<int64_t> keep;
   for (const Chunk *c :
-       terrain.getChunks(viewerPos, VIEW_RADIUS_M + UNLOAD_MARGIN_M)) {
+       terrain.getChunks(viewerPos, viewRadius + UNLOAD_MARGIN_M)) {
     keep.insert(packId(c->cx, c->cz));
   }
 

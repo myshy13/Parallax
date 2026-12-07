@@ -34,6 +34,7 @@ constexpr float GROUND_BOUNCE = 0.5f;
 constexpr Color SUN_COLOUR = Color{252, 219, 182, 255};
 
 constexpr float VIEW_RADIUS_M = 192.0f;  // chunks touching this get meshes
+constexpr float CUTSCENE_VIEW_RADIUS_M = VIEW_RADIUS_M * 2;
 // Meshes unload this far beyond the view radius, so the edge doesn't thrash.
 constexpr float UNLOAD_MARGIN_M = 32.0f;
 
@@ -56,7 +57,7 @@ public:
   // Everything the player can't walk through; built once, nothing here moves.
   const std::vector<OBB> &getColliders() const { return colliders; }
 
-  void update(float dt, Vector3 viewerPos);
+  void update(float dt, Vector3 viewerPos, float viewRadius);
   void draw();  // upload to renderer
 
   Vector3 getSunDirection() const;

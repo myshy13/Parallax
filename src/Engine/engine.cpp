@@ -7,6 +7,7 @@
 #include "Input/inputState.hpp"
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
+#include "World/world.hpp"
 #include <algorithm>
 #include <optional>
 #include <raylib.h>
@@ -86,7 +87,9 @@ void Engine::run() {
       player.update(dt, world.getGravity());
       view = player.getViewpoint();
     }
-    world.update(dt, view.position);
+    float viewRadius =
+        cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
+    world.update(dt, view.position, viewRadius);
     view.applyTo(camera);
     debug.update();
     timings.update = msSince(start);
