@@ -47,14 +47,18 @@ Engine::Engine(const EngineConfig &conf)
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
 
   // ==== starting cutscene ==== //
+  const float yaw = -101.3f * DEG2RAD;  // faces the low sun at the start
   startCutscene.camera.add(
-      0.0f, Viewpoint{{0, 5, 200}, QuaternionFromEuler(-90 * DEG2RAD, 0, 0)});
+      0.0f,
+      Viewpoint{{-196, 5, -39}, QuaternionFromEuler(-90 * DEG2RAD, yaw, 0)});
   startCutscene.camera.add(
-      3.0f, Viewpoint{{0, 50, -200}, QuaternionFromEuler(-45 * DEG2RAD, 0, 0)});
+      3.0f,
+      Viewpoint{{196, 50, 39}, QuaternionFromEuler(-45 * DEG2RAD, yaw, 0)});
   startCutscene.camera.add(
-      5.0f, Viewpoint{{0, 50, -600}, QuaternionFromEuler(-5 * DEG2RAD, 0, 0)});
+      5.0f,
+      Viewpoint{{588, 50, 118}, QuaternionFromEuler(-5 * DEG2RAD, yaw, 0)});
   startCutscene.camera.add(
-      7.0f, Viewpoint{{0, 50, -650}, QuaternionFromEuler(0, 0, 0)});
+      6.0f, Viewpoint{{637, 50, 127}, QuaternionFromEuler(0, yaw, 0)});
 
   pendingCutscene = startCutscene;
 }
