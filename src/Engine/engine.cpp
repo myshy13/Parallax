@@ -12,7 +12,6 @@
 #include <algorithm>
 #include <optional>
 #include <raylib.h>
-#include <raymath.h>
 
 // Longest step the simulation takes; a longer frame runs slow, not in one jump.
 constexpr float MAX_STEP_SECONDS = 0.05f;
@@ -93,7 +92,7 @@ void Engine::run() {
 
     // ==== upload ==== //
     start = GetTime();
-    player.draw();
+    if (!cutscenes.active()) player.draw();
     world.draw();
     timings.submit = msSince(start);
 
