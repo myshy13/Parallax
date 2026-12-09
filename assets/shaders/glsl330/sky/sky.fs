@@ -49,9 +49,9 @@ const vec2 nearLayerShift = vec2(53.0, 17.0); // different patch of noise from t
 
 const float starFadeStart = -0.25;  // sun height where stars are fully out
 const float starFadeEnd   = 0.0;    // sun height where stars are gone
-const vec3 star = vec3(0.9, 0.9, 0.9);
 const float starGrid      = 500.0;  // cells across the sky; higher means smaller, more numerous cells
-const float starThreshold = 0.998; // hash above this makes a star
+const float starThreshold = 0.998;  // hash above this makes a star
+const vec3  starTint      = vec3(0.9); // colour of a star at full night
 
 // ==== noise ==== //
 // keep in sync with ground.fs
@@ -141,14 +141,14 @@ void main() {
   float up = clamp(dir.y, 0.0, 1.0);
   vec3 base = mix(horizonColour, skyColour, pow(up, gradientCurve));
 
-// ==== stars ==== //
+  // ==== stars ==== //
   float starFactor = 1.0 - smoothstep(starFadeStart, starFadeEnd, sunDir.y);
-  vec2 p = dir.xz / (1.0 + dir.y);
-  vec2 cell = floor(p * starGrid);
+  vec2 p           = dir.xz / (1.0 + dir.y);
+  vec2 cell        = floor(p * starGrid);
 
   vec3 starColour = vec3(0.0);
   if (hash(cell) > starThreshold) {
-    starColour = vec3(1.0) * star * starFactor;
+    starColour = starTint * starFactor * aboveHorizon;
   }
 
   // Sunset band: near the horizon, on the side the sun is on, when it is low.
