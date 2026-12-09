@@ -121,6 +121,11 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   drawOverlays();
   queue.clear();
   EndMode3D();
+  if (!ColorIsEqual(tint, WHITE)) {
+    BeginBlendMode(BLEND_MULTIPLIED);
+    DrawRectangle(0, 0, target.texture.width, target.texture.height, tint);
+    EndBlendMode();
+  }
   EndTextureMode();
   lighting.unbindShadow();
 }

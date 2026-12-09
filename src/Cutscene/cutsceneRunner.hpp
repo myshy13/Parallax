@@ -3,6 +3,7 @@
 #include "Camera/viewpoint.hpp"
 #include "cutscene.hpp"
 #include <optional>
+#include <vector>
 
 class CutsceneRunner {
 public:
@@ -11,6 +12,7 @@ public:
   void skip();
   bool active() const { return current.has_value(); }
   std::optional<Viewpoint> getViewpoint() const;
+  std::vector<ObjectPose> getObjectPoses() const;
 
 private:
   float time{0.0f};

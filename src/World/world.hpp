@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Camera/viewpoint.hpp"
+#include "Objects/objects.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
@@ -49,7 +51,6 @@ public:
   ~World();
 
   // getters
-  const Model &getShipModel() const { return ship; }
   float getGravity() const { return gravity; }
   float getDayPhase() const { return elapsed / dayLengthSecs; }
   float getDayLength() const { return dayLengthSecs; }
@@ -70,6 +71,9 @@ public:
   Terrain &getTerrain() { return terrain; }
   const Terrain &getTerrain() const { return terrain; }
 
+  void setPose(ObjectId id, const Viewpoint &pose);
+  void resetPoses();
+
 private:
   float dayFactor{};
   float skyFactor{};
@@ -84,14 +88,13 @@ private:
   std::vector<OBB> colliders;
 
   Renderer &renderer;
+  Objects objects;
   Lighting &lighting;
   Terrain terrain;
-  Model ship;
   Material groundMaterial;  // chunk meshes; shader belongs to Renderer
-  Matrix shipTransform{MatrixIdentity()};
 
   float gravity = 9.8f;
 
   Mesh buildChunkMesh(const Chunk &);
-  Matrix placeShipOnTerrain() const;
+  Viewpoint placeShipOnTerrain() const;
 };

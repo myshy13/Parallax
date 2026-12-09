@@ -5,6 +5,7 @@
 #include <raylib.h>
 #include <raymath.h>
 #include <utility>
+#include <vector>
 
 void CutsceneRunner::start(Cutscene c) {
   current = std::move(c);
@@ -24,4 +25,13 @@ void CutsceneRunner::skip() { current.reset(); }
 std::optional<Viewpoint> CutsceneRunner::getViewpoint() const {
   if (!current.has_value()) return std::nullopt;
   return Viewpoint{current.value().camera.sample(time)};
+}
+
+std::vector<ObjectPose> CutsceneRunner::getObjectPoses() const {
+  std::vector<ObjectPose> result{};
+  if (!current.has_value()) return result;
+  for (const ObjectTrack &track : current->objects) {
+    result.push_back({track.object, track.path.sample(time)});
+  }
+  return result;
 }
