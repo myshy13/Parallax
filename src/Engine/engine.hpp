@@ -59,6 +59,5 @@ private:
   FrameTimings timings;
 
   CutsceneRunner cutscenes;
-  Cutscene startCutscene{7.0f, {}, {}};
   std::optional<Cutscene> pendingCutscene;
 };
