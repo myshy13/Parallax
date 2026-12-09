@@ -94,6 +94,7 @@ void Engine::run() {
         cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
     world.update(dt, view.position, viewRadius);
     view.applyTo(camera);
+    renderer.setTint(view.tint);
     debug.update();
     timings.update = msSince(start);
 

@@ -8,6 +8,7 @@ constexpr Vector3 FORWARD = {0.0f, 0.0f, -1.0f};
 struct Viewpoint {
   Vector3 position{0, 0, 0};
   Quaternion rotation{0, 0, 0, 1};
+  Color tint{255, 255, 255, 255};  // multiplies the whole frame
 
   void applyTo(Camera3D &camera) const {
     camera.position = position;

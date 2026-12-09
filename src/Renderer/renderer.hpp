@@ -28,6 +28,8 @@ public:
   Renderer &operator=(const Renderer &) = delete;
 
   void submit(const DrawCommand &command) { queue.push_back(command); }
+  // Multiplies the next frame; white leaves it unchanged.
+  void setTint(Color colour) { tint = colour; }
   // Draws everything in the queue; fills batching, sky, meshes and drawCalls.
   void flush(
       Camera3D &camera, FrameTimings &timings,
@@ -60,6 +62,7 @@ private:
   // ==== rendering ==== //
   RenderTexture2D target{};
   std::vector<DrawCommand> queue{};
+  Color tint{WHITE};
 
   // ==== shadow map ==== //
   RenderTexture2D shadowMapTarget{};

@@ -48,10 +48,27 @@ Quaternion blend(const Quaternion &before, const Quaternion &a,
                               curve(q0.w, a.w, q2.w, q3.w, spans, u)});
 }
 
+// one colour channel along the curve, kept inside 0-255
+static unsigned char channel(unsigned char before, unsigned char a,
+                             unsigned char b, unsigned char after,
+                             const Spans &spans, float u) {
+  float v = curve(before, a, b, after, spans, u);
+  return static_cast<unsigned char>(Clamp(v, 0.0f, 255.0f) + 0.5f);
+}
+
+static Color blend(const Color &before, const Color &a, const Color &b,
+                   const Color &after, const Spans &spans, float u) {
+  return {channel(before.r, a.r, b.r, after.r, spans, u),
+          channel(before.g, a.g, b.g, after.g, spans, u),
+          channel(before.b, a.b, b.b, after.b, spans, u),
+          channel(before.a, a.a, b.a, after.a, spans, u)};
+}
+
 Viewpoint blend(const Viewpoint &before, const Viewpoint &a, const Viewpoint &b,
                 const Viewpoint &after, const Spans &spans, float u) {
   return {blend(before.position, a.position, b.position, after.position, spans,
                 u),
           blend(before.rotation, a.rotation, b.rotation, after.rotation, spans,
-                u)};
+                u),
+          blend(before.tint, a.tint, b.tint, after.tint, spans, u)};
 }
