@@ -41,6 +41,12 @@ const float litSun = 0.4;         // how much of the sun colour lit cloud takes;
 const float nearDrift = 0.6;
 const vec2 nearLayerShift = vec2(53.0, 17.0);
 
+const float starFadeStart = -0.25;  // sun height where stars are fully out
+const float starFadeEnd   = 0.0;    // sun height where stars are gone
+const float starGrid      = 500.0;  // cells across the sky; higher means smaller, more numerous cells
+const float starThreshold = 0.998;  // hash above this makes a star
+const vec3  starTint      = vec3(0.9); // colour of a star at full night
+
 // ==== noise ==== //
 const int octaves    = 3;
 const int lowOctaves = 2;
@@ -117,7 +123,7 @@ vec4 cloudLayer(vec3 dir, float height, float scale, highp vec2 offset) {
 }
 
 void main() {
-  vec3 dir = normalize(fragDirection);
+  highp vec3 dir = normalize(fragDirection);  // highp: the star cells are sensitive to it
   float d  = distance(dir, sunDir);
 
   // Hide the part of the sun that is below the horizon.
@@ -128,6 +134,16 @@ void main() {
   float up  = clamp(dir.y, 0.0, 1.0);
   vec3 base = mix(horizonColour, skyColour, pow(up, gradientCurve));
 
+  // ==== stars ==== //
+  float starFactor = 1.0 - smoothstep(starFadeStart, starFadeEnd, sunDir.y);
+  highp vec2 p     = dir.xz / (1.0 + dir.y);
+  highp vec2 cell  = floor(p * starGrid);
+
+  vec3 starColour = vec3(0.0);
+  if (hash(cell) > starThreshold) {
+    starColour = starTint * starFactor * aboveHorizon;
+  }
+
   // Sunset band: near the horizon, on the side the sun is on, when it is low.
   vec3 sunFlat = normalize(vec3(sunDir.x, 0.0, sunDir.z));
   float facing = pow(max(dot(dir, sunFlat), 0.0), 3.0);
@@ -135,6 +151,8 @@ void main() {
   float low    = 1.0 - smoothstep(0.0, sunLowHeight, sunDir.y);
 
   vec3 colour = base + sunColour * (disc + glow + facing * band * low * bandStrength);
+
+  colour += starColour;
 
   if (dir.y > 0.0) {
     vec4 nearLayer = cloudLayer(dir, cloudHeight, cloudScale, cloudOffset * nearDrift + nearLayerShift);
