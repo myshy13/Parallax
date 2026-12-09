@@ -305,3 +305,9 @@ Mesh World::buildChunkMesh(const Chunk &chunk) {
   UploadMesh(&mesh, false);
   return mesh;
 }
+
+void World::setPose(ObjectId id, const Viewpoint &pose) {
+  objects.setPose(id, pose);
+}
+
+void World::resetPoses() { objects.resetPoses(); }

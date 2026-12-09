@@ -71,6 +71,9 @@ public:
   Terrain &getTerrain() { return terrain; }
   const Terrain &getTerrain() const { return terrain; }
 
+  void setPose(ObjectId id, const Viewpoint &pose);
+  void resetPoses();
+
 private:
   float dayFactor{};
   float skyFactor{};

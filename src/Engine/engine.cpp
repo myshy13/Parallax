@@ -97,6 +97,12 @@ void Engine::run() {
     debug.update();
     timings.update = msSince(start);
 
+    // ==== cutscene object poses ==== //
+    world.resetPoses();
+    for (const ObjectPose &p : cutscenes.getObjectPoses()) {
+      world.setPose(p.object, p.pose);
+    }
+
     // ==== upload ==== //
     start = GetTime();
     player.draw();
