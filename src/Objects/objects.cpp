@@ -2,6 +2,7 @@
 #include "Camera/viewpoint.hpp"
 #include "Renderer/renderer.hpp"
 #include <cstddef>
+#include <iterator>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
@@ -18,6 +19,7 @@ static constexpr ObjectSpec SPECS[] = {
 };
 static_assert(std::size(SPECS) == static_cast<std::size_t>(ObjectId::Count));
 
+// Scale, then rotate, then move, so the scale never skews or shifts the object.
 Matrix poseMatrix(Vector3 scale, const Viewpoint &pose) {
   Matrix scaleM    = MatrixScale(scale.x, scale.y, scale.z);
   Matrix rotationM = QuaternionToMatrix(pose.rotation);
@@ -28,7 +30,7 @@ Matrix poseMatrix(Vector3 scale, const Viewpoint &pose) {
 }
 
 Objects::Objects(Shader shader) {
-  int count = sizeof(SPECS) / sizeof(SPECS[0]);
+  int count = static_cast<int>(std::size(SPECS));
   for (int i = 0; i < count; i++) {
     const ObjectSpec &spec = SPECS[i];
     Model model            = LoadModel(spec.path);
