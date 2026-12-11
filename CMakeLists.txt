@@ -44,7 +44,7 @@ target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(${name} PRIVATE raylib)
 
 if(MSVC)
-    target_compile_options(${name} PRIVATE /W4)
+    target_compile_options(${name} PRIVATE /W4 /O2)
 else()
     target_compile_options(${name} PRIVATE -Wall -Wextra -O3)
 endif()
