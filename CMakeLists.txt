@@ -46,7 +46,7 @@ target_link_libraries(${name} PRIVATE raylib)
 if(MSVC)
     target_compile_options(${name} PRIVATE /W4)
 else()
-    target_compile_options(${name} PRIVATE -Wall -Wextra)
+    target_compile_options(${name} PRIVATE -Wall -Wextra -O3)
 endif()
 
 if(EMSCRIPTEN)
