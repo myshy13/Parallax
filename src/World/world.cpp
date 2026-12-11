@@ -241,7 +241,7 @@ Vector3 World::getSunDirection() const {
   float phase = getDayPhase();
   float angle = (0.5 - phase) * TAU;
 
-  Vector3 vector = {std::sinf(angle), std::cosf(angle), SUN_MODIFIER};
+  Vector3 vector = {std::sinh(angle), std::cosh(angle), SUN_MODIFIER};
   vector         = Vector3Normalize(vector);
 
   return vector;
