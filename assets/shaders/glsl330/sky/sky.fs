@@ -109,6 +109,10 @@ vec4 cloudLayer(vec3 dir, float height, float scale, vec2 offset) {
   float density = fbm(cloudUV);
   float cloud = smoothstep(coverage, coverage + softness, density);
 
+  if (cloud == 0.0) {
+    return vec4(0.0);
+  }
+
   vec2 toSun = normalize(sunDir.xz + vec2(1e-4, 0.0)) * tapStep;
 
   float thickness = smoothstep(coverage, coverage + edgeWidth, density);
@@ -162,12 +166,15 @@ void main() {
   colour += starColour;
 
   if (dir.y > 0.0) {
-    vec4 farLayer = cloudLayer(dir, farCloudHeight, farCloudScale, cloudOffset * farDrift);
-    farLayer.rgb  = mix(farLayer.rgb, base, farHaze);
-    farLayer.a   *= farOpacity;
-    colour        = mix(colour, farLayer.rgb, farLayer.a);
-
     vec4 nearLayer = cloudLayer(dir, cloudHeight, cloudScale, cloudOffset * nearDrift + nearLayerShift);
+
+    if (nearLayer.a < 1.0) {
+      vec4 farLayer = cloudLayer(dir, farCloudHeight, farCloudScale, cloudOffset * farDrift);
+      farLayer.rgb  = mix(farLayer.rgb, base, farHaze);
+      farLayer.a   *= farOpacity;
+      colour        = mix(colour, farLayer.rgb, farLayer.a);
+    }
+
     colour         = mix(colour, nearLayer.rgb, nearLayer.a);
   }
 
