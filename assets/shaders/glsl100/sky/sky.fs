@@ -104,6 +104,10 @@ vec4 cloudLayer(vec3 dir, float height, float scale, highp vec2 offset) {
   float density = fbm(cloudUV);
   float cloud   = smoothstep(coverage, coverage + softness, density);
 
+  if (cloud == 0.0) {
+    return vec4(0.0);
+  }
+
   vec2 toSun = normalize(sunDir.xz + vec2(1e-4, 0.0)) * tapStep;
 
   float thickness = smoothstep(coverage, coverage + edgeWidth, density);
