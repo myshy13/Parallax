@@ -56,4 +56,8 @@ void Sky::draw(Vector3 viewpointPos) {
   rlEnableDepthMask();
 }
 
+void Sky::setNoise(const Texture2D &noise) {
+  SetMaterialTexture(&dome.materials[0], MATERIAL_MAP_DIFFUSE, noise);
+}
+
 void Sky::setCloudOrigin(Vector2 origin) { cloudOffset = origin; }

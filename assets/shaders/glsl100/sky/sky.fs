@@ -13,6 +13,10 @@ uniform float sunRadius;
 uniform highp vec3 viewPos;     // highp: cloud coordinates get large
 uniform highp vec2 cloudOffset;
 
+uniform mediump sampler2D texture0;  // baked noise: red 4 octaves, green 2
+
+const float noisePeriod = 64.0;  // must match noise.fs
+
 const float feather = 0.05;
 const float glowWidth = 0.2;      // chord distance; how far the halo reaches
 const float glowStrength = 0.35;
@@ -21,7 +25,7 @@ const float bandHeight = 0.12;    // how tall the sunset band is
 const float bandStrength = 0.6;
 const float sunLowHeight = 0.35;  // sun height where the sunset band is gone
 
-// Cheaper than glsl330 on purpose: one layer, 3 octaves, one shadow tap.
+// Cheaper than glsl330 on purpose: one layer, one shadow tap.
 const float bias = 0.03;          // higher than glsl330 so sin() args stay small
 const float coverage = 0.4;
 const float softness = 0.15;
@@ -48,50 +52,16 @@ const float starThreshold = 0.998;  // hash above this makes a star
 const vec3  starTint      = vec3(0.9); // colour of a star at full night
 
 // ==== noise ==== //
-const int octaves    = 3;
-const int lowOctaves = 2;
-
 highp float hash(highp vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-highp float valueNoise(highp vec2 p) {
-  highp vec2 i = floor(p);
-  highp vec2 f = fract(p);
-  highp vec2 u = f * f * (3.0 - 2.0 * f); // smoothstep weight, avoids grid creases
-
-  highp float a = hash(i);
-  highp float b = hash(i + vec2(1.0, 0.0));
-  highp float c = hash(i + vec2(0.0, 1.0));
-  highp float d = hash(i + vec2(1.0, 1.0));
-
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+float fbm(highp vec2 p) {
+  return texture2D(texture0, p / noisePeriod).r;
 }
 
-highp float fbm(highp vec2 p) {
-  highp float sum = 0.0;
-  float amplitude = 0.5;
-
-  for (int i = 0; i < octaves; i++) {
-    sum       += amplitude * valueNoise(p);
-    p         *= 2.0;
-    amplitude *= 0.5;
-  }
-
-  return sum; // 0 to just under 1
-}
-
-highp float fbmLow(highp vec2 p) {
-  highp float sum = 0.0;
-  float amplitude = 0.5;
-
-  for (int i = 0; i < lowOctaves; i++) {
-    sum       += amplitude * valueNoise(p);
-    p         *= 2.0;
-    amplitude *= 0.5;
-  }
-
-  return sum;
+float fbmLow(highp vec2 p) {
+  return texture2D(texture0, p / noisePeriod).g;
 }
 
 // Returns the cloud colour in rgb and how opaque it is in a.

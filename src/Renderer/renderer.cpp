@@ -50,12 +50,16 @@ Renderer::Renderer()
   shadowMapTarget =
       LoadShadowmapRenderTexture(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   depthShader = loadShader("depth");
+
+  bakeNoise();
+  sky.setNoise(noiseTarget.texture);
 }
 
 Renderer::~Renderer() {
   UnloadShader(shader);
   UnloadShader(groundShader);
   UnloadRenderTexture(target);
+  UnloadRenderTexture(noiseTarget);
   UnloadShadowmapRenderTexture(shadowMapTarget);
   UnloadShader(depthShader);
 }
@@ -298,4 +302,24 @@ bool Renderer::inView(Matrix viewProjection, const Matrix &transform,
   }
 
   return true;
+}
+
+void Renderer::bakeNoise() {
+  Shader noiseShader =
+      LoadShader(nullptr, TextFormat("assets/shaders/glsl%i/%s/%s.fs",
+                                     GLSL_VERSION, "noise", "noise"));
+  noiseTarget      = LoadRenderTexture(NOISE_TEXTURE_SIZE, NOISE_TEXTURE_SIZE);
+  int sizeLoc      = GetShaderLocation(noiseShader, "noiseSize");
+  const float size = NOISE_TEXTURE_SIZE;  // don't send a constexpr
+  SetShaderValue(noiseShader, sizeLoc, &size, SHADER_UNIFORM_FLOAT);
+  BeginTextureMode(noiseTarget);
+  BeginShaderMode(noiseShader);
+  DrawRectangle(0, 0, noiseTarget.texture.width, noiseTarget.texture.height,
+                WHITE);  // draw the noise
+  EndShaderMode();
+  EndTextureMode();
+
+  UnloadShader(noiseShader);
+  SetTextureWrap(noiseTarget.texture, TEXTURE_WRAP_REPEAT);
+  SetTextureFilter(noiseTarget.texture, TEXTURE_FILTER_BILINEAR);
 }

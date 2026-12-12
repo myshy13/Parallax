@@ -59,8 +59,9 @@ public:
 
 private:
   // ==== constants ==== //
-  static constexpr int SHADOW_MAP_SIZE = GLSL_VERSION == 100 ? 2048 : 6144;
-  static constexpr float RENDER_SCALE  = GLSL_VERSION == 100 ? 2.0f : 1.5f;
+  static constexpr int SHADOW_MAP_SIZE    = GLSL_VERSION == 100 ? 2048 : 6144;
+  static constexpr float RENDER_SCALE     = GLSL_VERSION == 100 ? 2.0f : 1.5f;
+  static constexpr int NOISE_TEXTURE_SIZE = 1024;
 
   // ==== methods ==== //
   void shadowMap(const std::vector<Batch> &batches, Vector3 centre);
@@ -71,9 +72,11 @@ private:
   // ==== helpers ==== //
   void addToBatches(std::vector<Batch> &batches, const DrawCommand &command);
   bool inView(Matrix viewProjection, const Matrix &transform, BoundingBox box);
+  void bakeNoise();
 
   // ==== rendering ==== //
   RenderTexture2D target{};
+  RenderTexture2D noiseTarget{};
   std::vector<DrawCommand> queue{};
   Color tint{WHITE};
 
