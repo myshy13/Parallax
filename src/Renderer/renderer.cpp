@@ -3,11 +3,13 @@
 #include "Raylib/shadowMap.hpp"
 #include "Sky/sky.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
 #include <rlgl.h>
+#include <utility>
 #include <vector>
 
 // Loads assets/shaders/glsl<version>/<name>/<name>.vs and .fs.
@@ -58,6 +60,20 @@ Renderer::~Renderer() {
   UnloadShader(depthShader);
 }
 
+void Renderer::addToBatches(std::vector<Batch> &batches,
+                            const DrawCommand &command) {
+  auto it =
+      std::find_if(batches.begin(), batches.end(), [&](const Batch &batch) {
+        return batch.mesh == command.mesh && batch.material == command.material;
+      });
+
+  if (it == batches.end()) {
+    batches.push_back({command.mesh, command.material, {command.transform}});
+  } else {
+    it->transforms.push_back(command.transform);
+  }
+}
+
 void Renderer::flush(Camera3D &camera, FrameTimings &timings,
                      std::function<void()> drawOverlays) {
   if (IsWindowResized() && GetScreenHeight() > 0 && GetScreenWidth() > 0) {
@@ -67,30 +83,58 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   // ==== draw ==== //
   double start = GetTime();
   std::vector<Batch> batches;
+  std::vector<Batch> shadowBatches;
+
+  float far  = rlGetCullDistanceFar();
+  float near = rlGetCullDistanceNear();
+
+  float aspect = (float)GetScreenWidth() / (float)GetScreenHeight();
+  Matrix view  = GetCameraMatrix(camera);
+  Matrix proj =
+      (camera.projection == CAMERA_PERSPECTIVE)
+          ? MatrixPerspective(
+                camera.fovy * DEG2RAD, aspect, near,
+                rlGetCullDistanceFar())  // Adjust near/far to match your rlSetClipPlanes
+          : MatrixOrtho(-camera.fovy * aspect * 0.5, camera.fovy * aspect * 0.5,
+                        -camera.fovy * 0.5, camera.fovy * 0.5, near, far);
+
+  Matrix viewProjection = MatrixMultiply(view, proj);
 
   // ==== build batches ==== //
   for (const DrawCommand &command : queue) {
     if (!command.mesh || !command.material) continue;
 
-    // check it doesn't already exist yet
-    auto it =
-        std::find_if(batches.begin(), batches.end(), [&](const Batch &batch) {
-          return batch.mesh == command.mesh &&
-                 batch.material == command.material;
-        });
+    addToBatches(shadowBatches, command);
 
-    if (it == batches.end()) {
-      batches.push_back({command.mesh, command.material, {command.transform}});
-    } else {
-      it->transforms.push_back(command.transform);
+    // without vertices on the CPU there is no box to test, so draw it anyway
+    const Mesh &mesh = *command.mesh;
+    if (mesh.vertices && mesh.vertexCount > 0) {
+      // a new entry starts zeroed, so it never matches and gets filled below
+      CachedBounds &entry       = boundsCache[command.mesh];
+      const Vector3 firstVertex = {mesh.vertices[0], mesh.vertices[1],
+                                   mesh.vertices[2]};
+
+      if (entry.vertices != mesh.vertices ||
+          entry.vertexCount != mesh.vertexCount ||
+          !(entry.firstVertex == firstVertex)) {
+        entry.box         = GetMeshBoundingBox(mesh);
+        entry.vertices    = mesh.vertices;
+        entry.vertexCount = mesh.vertexCount;
+        entry.firstVertex = firstVertex;
+      }
+      entry.frame = frameCount;  // keeps it through the cache removal below
+
+      if (!inView(viewProjection, command.transform, entry.box)) continue;
     }
+
+    addToBatches(batches, command);
   }
 
   timings.batching  = msSince(start);
   timings.drawCalls = static_cast<int>(batches.size());
 
   start = GetTime();
-  shadowMap(batches, camera.position);
+  shadowMap(shadowBatches, camera.position);
   lighting.setShadow(lightVP, shadowMapTarget.depth);
   timings.shadows = msSince(start);
 
@@ -128,6 +172,14 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   }
   EndTextureMode();
   lighting.unbindShadow();
+
+  // ==== cache removal ==== //
+  std::erase_if(
+      boundsCache,
+      [this](const std::pair<const Mesh *const, CachedBounds> &entry) {
+        return entry.second.frame != frameCount;
+      });
+  frameCount++;
 }
 
 void Renderer::setRenderTexture() {

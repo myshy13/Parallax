@@ -4,6 +4,7 @@
 #include "Sky/sky.hpp"
 #include <functional>
 #include <raylib.h>
+#include <unordered_map>
 #include <vector>
 
 struct DrawCommand {
@@ -16,6 +17,14 @@ struct Batch {
   const Mesh *mesh;
   const Material *material;
   std::vector<Matrix> transforms;
+};
+
+struct CachedBounds {
+  BoundingBox box;
+  const float *vertices;  // mesh.vertices when the box was computed
+  int vertexCount;
+  Vector3 firstVertex;  // copy of vertices[0..2]
+  unsigned int frame;   // last frame this mesh was submitted
 };
 
 class Renderer {
@@ -59,6 +68,44 @@ private:
   Shader loadShader(const char *name);
   Shader loadInstancedShader(const char *name);
 
+  void addToBatches(std::vector<Batch> &batches, const DrawCommand &command);
+
+  bool inView(Matrix viewProjection, const Matrix &transform, BoundingBox box) {
+    std::array<Vector3, 8> corners = {{{box.min.x, box.min.y, box.min.z},
+                                       {box.max.x, box.min.y, box.min.z},
+                                       {box.min.x, box.max.y, box.min.z},
+                                       {box.max.x, box.max.y, box.min.z},
+                                       {box.min.x, box.min.y, box.max.z},
+                                       {box.max.x, box.min.y, box.max.z},
+                                       {box.min.x, box.max.y, box.max.z},
+                                       {box.max.x, box.max.y, box.max.z}}};
+
+    // if any of these is = to 8, then don't draw (return false)
+    int outLeft = 0, outRight = 0, outBottom = 0, outTop = 0, outNear = 0,
+        outFar = 0;
+
+    for (const Vector3 &corner : corners) {
+      Vector3 worldPos = Vector3Transform(corner, transform);
+      Quaternion clip  = QuaternionTransform(
+          {worldPos.x, worldPos.y, worldPos.z, 1.0f}, viewProjection);
+
+      // main checks
+      if (clip.x < -clip.w) outLeft++;
+      if (clip.x > clip.w) outRight++;
+      if (clip.y < -clip.w) outBottom++;
+      if (clip.y > clip.w) outTop++;
+      if (clip.z < -clip.w) outNear++;
+      if (clip.z > clip.w) outFar++;
+    }
+
+    if (outLeft == 8 || outRight == 8 || outBottom == 8 || outTop == 8 ||
+        outNear == 8 || outFar == 8) {
+      return false;
+    }
+
+    return true;
+  }
+
   // ==== rendering ==== //
   RenderTexture2D target{};
   std::vector<DrawCommand> queue{};
@@ -79,4 +126,8 @@ private:
   // ==== classes ==== //
   Lighting lighting;
   Sky sky;
+
+  // ==== caches ==== //
+  std::unordered_map<const Mesh *, CachedBounds> boundsCache;
+  unsigned int frameCount = 0;
 };
