@@ -9,6 +9,7 @@
 #include <raylib.h>
 #include <raymath.h>
 #include <rlgl.h>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -69,7 +70,7 @@ Renderer::~Renderer() {
 
 void Renderer::addToBatches(std::vector<Batch> &batches,
                             const DrawCommand &command) {
-  auto it =
+  std::vector<Batch>::iterator it =
       std::find_if(batches.begin(), batches.end(), [&](const Batch &batch) {
         return batch.mesh == command.mesh && batch.material == command.material;
       });
@@ -99,9 +100,7 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   Matrix view  = GetCameraMatrix(camera);
   Matrix proj =
       (camera.projection == CAMERA_PERSPECTIVE)
-          ? MatrixPerspective(
-                camera.fovy * DEG2RAD, aspect, near,
-                rlGetCullDistanceFar())  // Adjust near/far to match your rlSetClipPlanes
+          ? MatrixPerspective(camera.fovy * DEG2RAD, aspect, near, far)
           : MatrixOrtho(-camera.fovy * aspect * 0.5, camera.fovy * aspect * 0.5,
                         -camera.fovy * 0.5, camera.fovy * 0.5, near, far);
 
