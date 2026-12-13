@@ -53,6 +53,9 @@ Renderer::Renderer()
 
   bakeNoise();
   sky.setNoise(noiseTarget.texture);
+  int noiseSlot = NOISE_TEXTURE_SLOT;
+  SetShaderValue(groundShader, GetShaderLocation(groundShader, "noiseMap"),
+                 &noiseSlot, SHADER_UNIFORM_INT);
 }
 
 Renderer::~Renderer() {
@@ -141,6 +144,10 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   shadowMap(shadowBatches, camera.position);
   lighting.setShadow(lightVP, shadowMapTarget.depth);
   timings.shadows = msSince(start);
+
+  rlActiveTextureSlot(NOISE_TEXTURE_SLOT);
+  rlEnableTexture(noiseTarget.texture.id);
+  rlActiveTextureSlot(0);
 
   BeginTextureMode(target);
   ClearBackground(BLACK);
@@ -321,5 +328,6 @@ void Renderer::bakeNoise() {
 
   UnloadShader(noiseShader);
   SetTextureWrap(noiseTarget.texture, TEXTURE_WRAP_REPEAT);
-  SetTextureFilter(noiseTarget.texture, TEXTURE_FILTER_BILINEAR);
+  GenTextureMipmaps(&noiseTarget.texture);
+  SetTextureFilter(noiseTarget.texture, TEXTURE_FILTER_TRILINEAR);
 }

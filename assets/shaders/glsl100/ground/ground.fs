@@ -19,6 +19,7 @@ uniform vec3 groundAmbient;  // sunlight bounced off the ground below, linear
 uniform highp vec2 seedOffset; // highp: values up to ~100 are too coarse in mediump
 uniform sampler2D shadowMap;      // depth from the sun, bound by Lighting::setShadow
 uniform int shadowMapResolution;  // texels per side
+uniform mediump sampler2D noiseMap;  // baked noise, bound by Renderer::flush
 
 uniform vec3 fogColour;  // linear; the sky's horizon colour
 uniform float fogStart;  // metres from the camera (X and Z only)
@@ -32,36 +33,10 @@ const vec3 rockColour = vec3(0.26, 0.2, 0.17);
 // ==== noise ==== //
 
 const float noiseScale = 0.1; // noise units per metre
-const int   octaves    = 4;
-
-float hash(highp vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float valueNoise(highp vec2 p) {
-  highp vec2 i = floor(p);
-  highp vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f); // smoothstep weight, avoids grid creases
-
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
+const float noisePeriod = 64.0; // noise cells across the texture; must match noise.fs
 
 float fbm(highp vec2 p) {
-  float sum       = 0.0;
-  float amplitude = 0.5;
-
-  for (int i = 0; i < octaves; i++) {
-    sum       += amplitude * valueNoise(p);
-    p         *= 2.0;
-    amplitude *= 0.5;
-  }
-
-  return sum; // 0 to just under 1
+  return texture2D(noiseMap, p / noisePeriod).r;
 }
 
 // Weights for the 4 texels around a point t (0 to 1) past the second texel's
