@@ -101,6 +101,8 @@ The sun (light 0) casts shadows through one shadow map that follows the player. 
 
 ## When it gets slow
 
+Past measurements, what is already done and what to try next are in `PERFORMANCE.md`.
+
 1. Read the frame-time counter in a Release build on the low-end device.
 2. Find the cost. Shrink the window: if frame time improves a lot, the cost is in pixels.
 3. Fix only that:
