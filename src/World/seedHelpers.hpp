@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <raylib.h>
 
@@ -91,4 +92,21 @@ inline Vector2 hashCloudOrigin(uint32_t seed) {
 
   return Vector2{static_cast<float>(hashX % OFFSET_STEPS) / OFFSET_DIVISOR,
                  static_cast<float>(hashY % OFFSET_STEPS) / OFFSET_DIVISOR};
+}
+
+// ==== ship position ==== //
+constexpr uint32_t SHIP_STREAM_ANGLE    = 0x510e527fu;
+constexpr uint32_t SHIP_STREAM_DISTANCE = 0x9b05688bu;
+constexpr float MIN_SHIP_DISTANCE_M     = 200.0f;  // past the fog at spawn
+constexpr float SHIP_DISTANCE_RANGE_M   = 100.0f;  // 200 to 300 m away
+
+// Where the wreck lies (x, z), on the -X side: the game starts with the sun at +X.
+inline Vector2 hashShipPosition(uint32_t seed) {
+  float angleUnit    = hashToUnit(mixBits(seed ^ SHIP_STREAM_ANGLE));
+  float distanceUnit = hashToUnit(mixBits(seed ^ SHIP_STREAM_DISTANCE));
+
+  float angle    = PI * (0.5f + angleUnit);  // 90 to 270 degrees from +X
+  float distance = MIN_SHIP_DISTANCE_M + SHIP_DISTANCE_RANGE_M * distanceUnit;
+
+  return Vector2{distance * std::cos(angle), distance * std::sin(angle)};
 }
