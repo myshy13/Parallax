@@ -29,5 +29,9 @@ Cutscene crashCutscene() {
   key(9.0f, 5.0f, -89.0f, 90.0f, BLACK);
 
   cutscene.objects.push_back(std::move(parachute));
+
+  cutscene.after.push_back(
+      {ObjectId::ParachuteGround, {-5.0f, 0.0f}, 1.0f});  // x/z, yaw
+
   return cutscene;
 }

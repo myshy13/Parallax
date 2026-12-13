@@ -74,6 +74,8 @@ public:
   void setPose(ObjectId id, const Viewpoint &pose);
   void resetPoses();
 
+  void placeOnGround(ObjectId object, Vector2 groundPos, float yaw);
+
 private:
   float dayFactor{};
   float skyFactor{};

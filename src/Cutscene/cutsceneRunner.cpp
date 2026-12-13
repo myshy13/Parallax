@@ -8,6 +8,7 @@
 #include <vector>
 
 void CutsceneRunner::start(Cutscene c) {
+  finish();  // just in case a cutscene is already playing
   current = std::move(c);
   time    = 0.f;
 }
@@ -16,11 +17,11 @@ void CutsceneRunner::update(float dt) {
   if (!current.has_value()) return;
   time += dt;
   if (time >= current->duration) {
-    current.reset();
+    finish();
   }
 }
 
-void CutsceneRunner::skip() { current.reset(); }
+void CutsceneRunner::skip() { finish(); }
 
 std::optional<Viewpoint> CutsceneRunner::getViewpoint() const {
   if (!current.has_value()) return std::nullopt;
@@ -34,4 +35,11 @@ std::vector<ObjectPose> CutsceneRunner::getObjectPoses() const {
     result.push_back({track.object, track.path.sample(time)});
   }
   return result;
+}
+
+void CutsceneRunner::finish() {
+  if (!current.has_value()) return;
+  afterPoses.insert(afterPoses.end(), current->after.begin(),
+                    current->after.end());
+  current.reset();
 }

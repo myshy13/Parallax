@@ -92,8 +92,13 @@ void Engine::frame() {
 
   // ==== cutscene object poses ==== //
   world.resetPoses();
+  // during poses
   for (const ObjectPose &p : cutscenes.getObjectPoses()) {
     world.setPose(p.object, p.pose);
+  }
+  // after poses
+  for (const GroundPlacement &p : cutscenes.takeAfterPoses()) {
+    world.placeOnGround(p.object, p.position, p.yaw);
   }
 
   // ==== upload ==== //

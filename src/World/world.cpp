@@ -110,6 +110,17 @@ World::World(Renderer &renderer)
   renderer.getSky().setCloudOrigin(hashCloudOrigin(seed));
 }
 
+// yaw in radians
+void World::placeOnGround(ObjectId object, Vector2 groundPos, float yaw) {
+  float yPos             = terrain.getHeightAt(groundPos.x, groundPos.y);
+  Vector3 objectPosition = Vector3{groundPos.x, yPos, groundPos.y};
+  constexpr Vector3 up   = {0, 1, 0};
+  Quaternion rotation    = QuaternionFromVector3ToVector3(
+      up, terrain.getNormalAt(groundPos.x, groundPos.y));
+  rotation = QuaternionMultiply(rotation, QuaternionFromAxisAngle(up, yaw));
+  objects.setRest(object, Viewpoint{objectPosition, rotation, WHITE});
+}
+
 void World::update(float dt, Vector3 viewerPos, float viewRadius) {
   elapsed += dt;
   elapsed         = std::fmod(elapsed, dayLengthSecs);
