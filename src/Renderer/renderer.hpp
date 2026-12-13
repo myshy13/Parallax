@@ -59,7 +59,7 @@ public:
 
 private:
   // ==== constants ==== //
-  static constexpr int SHADOW_MAP_SIZE    = GLSL_VERSION == 100 ? 2048 : 6144;
+  static constexpr int SHADOW_MAP_SIZE    = GLSL_VERSION == 100 ? 2048 : 4096;
   static constexpr float RENDER_SCALE     = GLSL_VERSION == 100 ? 2.0f : 1.5f;
   static constexpr int NOISE_TEXTURE_SIZE = 1024;
   static constexpr int NOISE_TEXTURE_SLOT = 6;
