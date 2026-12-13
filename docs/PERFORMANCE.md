@@ -10,8 +10,8 @@ Read this when the fps drops, before picking an optimisation. It records what wa
 | --- | --- | --- |
 | Native, M4 Mac | More than double the starting 60 fps | Creator, in the game |
 | Web, M4 Mac, Firefox | 60 fps, the browser's cap; 100 uncapped | Creator, `layout.frame_rate` at 0 |
-| Web, M4 Mac, headless Chromium at 800 x 600 | 60 fps; 405 uncapped (one run) | Script timing each frame |
-| Web, Chromebook | Never below 30 fps | Creator, before the main loop change (`d594b01`) |
+| Web, M4 Mac, headless Chromium at 800 x 600 | 60 fps (54 with the old loop); about 355 uncapped | Script timing each frame, Release, 2 runs |
+| Web, Chromebook | Never below 30 fps, before and after the main loop change (`d594b01`) | Creator |
 
 The frame was limited by the GPU, mostly by pixels. The CPU took 0.4 to 1.8 ms.
 
@@ -26,7 +26,7 @@ The frame was limited by the GPU, mostly by pixels. The CPU took 0.4 to 1.8 ms.
 | Shadow pass skips meshes outside the map (1 to 7 drawn of about 180 to 490) | `4282e6e` |
 | Native shadow map 6144 to 4096 | `98afd82` |
 | Web `RENDER_SCALE` 2.0 to 1.3 (58% fewer pixels) | `ea68c81` |
-| Browser drives the web loop, no Asyncify (`.wasm` 1.90 MB to 0.79 MB) | `d594b01` |
+| Browser drives the web loop, no Asyncify (Release `.wasm` 0.78 MB to 0.56 MB) | `d594b01` |
 
 ## Left to try, best first
 
@@ -77,5 +77,6 @@ How far to trust it:
 
 - **Native:** Release build, VSync off, no fps cap, fixed seed and camera (looking level, up and down). Skip the first 40 frames, then take the median of 120. Call `glFinish()` before reading the clock, or you only time the CPU. Run the variants in a shuffled order, several times each, so heat doesn't favour one.
 - **Web:** browsers cap at the screen's refresh rate. To uncap, set `layout.frame_rate` to 0 in Firefox's `about:config` (-1 puts it back), or start Chromium with `--disable-frame-rate-limit --disable-gpu-vsync`.
+- **Check the build type:** `grep CMAKE_BUILD_TYPE build-web/CMakeCache.txt` should say `Release`. If it's empty, raylib is built without optimisation.
 - **The target device:** always finish with a run on the Chromebook. The M4 hides GPU costs.
 - The benchmark was a throwaway copy of the game and is not in the repo.
