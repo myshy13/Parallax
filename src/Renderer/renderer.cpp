@@ -237,7 +237,7 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   const float y        = Vector3DotProduct(offset, up);
   centre               = Vector3Subtract(
       centre, Vector3Add(Vector3Scale(right, x - std::round(x / texel) * texel),
-                         Vector3Scale(up, y - std::round(y / texel) * texel)));
+                                       Vector3Scale(up, y - std::round(y / texel) * texel)));
 
   // Far enough back that the whole radius is in front of the camera. +Z is
   // never parallel to the sun, which always has an X or Y part.
@@ -259,12 +259,13 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   BeginMode3D(sunCamera);
   lightVP = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
 
-  // ponytail: draws every batch, even off the map; the GPU clips those, so they
-  // only cost vertex work. Cull by distance if the shadow timing is high.
   for (const Batch &batch : batches) {
     Material depthMaterial = *batch.material;
     depthMaterial.shader   = depthShader;
+    const bool hasBox      = boundsCache.contains(batch.mesh);
     for (const Matrix &transform : batch.transforms) {
+      if (hasBox && !inView(lightVP, transform, boundsCache.at(batch.mesh).box))
+        continue;
       DrawMesh(*batch.mesh, depthMaterial, transform);
     }
   }
