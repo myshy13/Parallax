@@ -102,6 +102,7 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 
 - Point lights (torches, lamps): extend the light array with a position and attenuation, once there is gameplay for them
 - WebGL 2 for the web build (GLSL 300 es instead of 100): one shader source for both builds (swap the `#version` line at load), 224 fragment uniform vectors instead of 16, hardware shadow comparison (`sampler2DShadow`), built-in depth textures and instancing. Needs raylib built for `GRAPHICS_API_OPENGL_ES3` and WebGL 2 in Emscripten, plus sandboxNetwork's `Client/cmake/patchRaylibDepth.cmake` (raylib 5.5's ES 3 depth texture is unsized, which WebGL 2 rejects). Quality tiers would move to a `#define` added on the web. Check `chrome://gpu` on the Chromebook first. Candidate for after the `story` branch
+- Cascaded shadow maps: a small sharp shadow map near the player plus one covering a wider area, for when shadows need to reach past 20 m or look too soft up close. Two 2048 maps (10 m and 40 m wide) give 4.9 mm shadow pixels nearby with half the pixels of one 4096 map. Costs a second shadow pass, changes to `ground.fs` and `shader.fs` in both GLSL versions, and blending where the maps meet
 - Saving and loading
 - Sound and music
 - Seed sharing UI
