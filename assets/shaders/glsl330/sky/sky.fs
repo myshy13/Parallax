@@ -16,7 +16,7 @@ uniform sampler2D texture0;
 
 out vec4 finalColor;
 
-const float noisePeriod = 64.0; // must match noise.fss
+const float noisePeriod = 64.0; // must match noise.fs
 
 const float feather       = 0.05;
 const float glowWidth     = 0.2;  // chord distance; how far the halo reaches
@@ -58,7 +58,6 @@ const float starThreshold = 0.998;     // hash above this makes a star
 const vec3  starTint      = vec3(0.9); // colour of a star at full night
 
 // ==== noise ==== //
-// keep in sync with ground.fs
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }

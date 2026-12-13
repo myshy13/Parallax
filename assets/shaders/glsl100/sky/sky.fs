@@ -26,7 +26,7 @@ const float bandStrength = 0.6;
 const float sunLowHeight = 0.35;  // sun height where the sunset band is gone
 
 // Cheaper than glsl330 on purpose: one layer, one shadow tap.
-const float bias = 0.03;          // higher than glsl330 so sin() args stay small
+const float bias = 0.03;          // higher than glsl330 so cloud coordinates stay small
 const float coverage = 0.4;
 const float softness = 0.15;
 

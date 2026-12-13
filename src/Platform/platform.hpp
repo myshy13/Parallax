@@ -1,5 +1,4 @@
 #pragma once
 
-// Calls frame(userData) once per frame. Native returns when the window closes;
-// the web never returns, so nothing after it runs there.
+// Calls frame(userData) every frame; native returns on close, the web never does.
 void runMainLoop(void (*frame)(void *userData), void *userData);
