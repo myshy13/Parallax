@@ -8,7 +8,7 @@ Read this when the fps drops, before picking an optimisation. It records what wa
 
 | Build | Result | How it was measured |
 | --- | --- | --- |
-| Native, M4 Mac | More than double the starting 60 fps | Creator, in the game |
+| Native, M4 Mac | More than double the starting 60 fps, but VSync was on at the start and is off now, so part of that may be the cap going away | Creator, in the game |
 | Web, M4 Mac, Firefox | 60 fps, the browser's cap; 100 uncapped | Creator, `layout.frame_rate` at 0 |
 | Web, M4 Mac, headless Chromium at 800 x 600 | 60 fps (54 with the old loop); about 355 uncapped | Script timing each frame, Release, 2 runs |
 | Web, Chromebook | Never below 30 fps, before and after the main loop change (`d594b01`) | Creator |
@@ -30,7 +30,7 @@ The frame was limited by the GPU, mostly by pixels. The CPU took 0.4 to 1.8 ms.
 
 ## Left to try, best first
 
-1. **Lower `RENDER_SCALE`.** One number in `renderer.hpp`, and the largest gain left. Going from 1.3 to 1.0 took 1.5 ms off looking level and 2.2 ms looking up, before the noise was baked. Expect less now that each pixel is cheaper. Costs jagged edges.
+1. **Lower `RENDER_SCALE`.** One number in `renderer.hpp`. Going from 1.3 to 1.0 took 1.5 ms off looking level and 2.2 ms looking up before the noise was baked. With everything baked there was no clear gain on the M4, except maybe looking down (last two rows of the table). It is first because a weak GPU like the Chromebook's is the likeliest to gain, so measure there. Native is at 1.5 and has more to give than the 1.3 tested. Costs jagged edges.
 2. **Smaller shadow map.** 4096 to 2048 gained about 0.3 ms looking level or up, and nothing looking down. Blockier shadows. The web build is already at 2048.
 3. **Reuse the shadow map between frames.** Removing the whole pass saved 1.2 to 1.6 ms, so that was the ceiling before culling and the 4096 map. It is lower now. Shadows of moving things could lag, and the sun always moves.
 4. **Draw the sky last, or near chunks first.** No gain on the M4, whose GPU already skips hidden pixels. Other GPUs, like the Chromebook's, may gain, so test there.

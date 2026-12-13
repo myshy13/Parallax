@@ -83,6 +83,15 @@ Distant ground and the ship fade into the sky's horizon colour, so chunks load i
 - **Mix:** `mix(lit, fogColour, smoothstep(fogStart, fogEnd, dist))` on the lit colour (specular included), in linear light before the final `pow(1/2.2)`, so shadow doesn't darken the fog. The sky is not fogged.
 - **GLSL 100:** divides by `fogEnd` before `length()`, so squaring about 200 can't pass mediump's guaranteed range (16384). The three fog uniforms bring `ground.fs` to 13 of the 16 fragment uniform vectors, counted with the ES 1.00 packing rules; keep that in mind before adding more.
 
+## Baked noise
+
+`Renderer::bakeNoise()` draws the `noise` shader once at startup into a 1024 x 1024 texture that tiles, and the sky and ground shaders read it instead of calculating noise per pixel.
+
+- **Channels:** red is 4 octaves of noise, green is 2 (less detail, for cloud shadows).
+- **Period:** `noisePeriod` (64 noise cells across the texture) is copied into `noise.fs`, `sky.fs` and `ground.fs` in both GLSL versions. Change all six together, or the patterns scale wrongly.
+- **Slot:** the ground reads it from `NOISE_TEXTURE_SLOT` (6). Keep that slot free: raylib binds material map 6 (the height map) there, so a material that uses it would replace the noise. The sky gets it as `texture0`.
+- **Mip levels on the web:** the `glsl100` sky reads the texture inside a branch, where GLSL ES 1.00 leaves the automatic mip level undefined. No problem seen so far; if specks show at cloud edges, move the reads before the branch.
+
 ## Shadows
 
 The sun (light 0) casts shadows through one shadow map that follows the player. Only the sun is shadowed; ambient and any other light are not.
