@@ -5,7 +5,7 @@
 
 int main() {
   srand(time(NULL));
-  unsigned int flags = FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT;
+  unsigned int flags = FLAG_WINDOW_RESIZABLE;
 #ifdef __APPLE__
   flags |= FLAG_WINDOW_HIGHDPI;
 #endif

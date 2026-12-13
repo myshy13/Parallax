@@ -27,7 +27,7 @@ No `#ifdef`s in rendering code. raylib already hides the platform, so the render
 
 - Shader folder: `TextFormat("assets/shaders/glsl%i/lit.fs", GLSL_VERSION)`.
 - Feature limits on GLSL 100: `if constexpr (GLSL_VERSION == 100)`, when both branches compile on both platforms.
-- Platform-only code, such as the main loop if I drop `-sASYNCIFY`: `src/platform.h`, with `src/platform/native.cpp` and `src/platform/web.cpp`. CMake compiles one of them per build. Add this when the main loop has to split, not before.
+- Platform-only code, such as the main loop: `src/Platform/platform.hpp`, with `native.cpp` and `web.cpp` beside it. CMake compiles one of them per build. The web loop is `emscripten_set_main_loop_arg`, so the browser calls `Engine::frame()` once per screen refresh. The build has no `-sASYNCIFY`, so nothing on the web may block or sleep (raylib's `WindowShouldClose` does).
 
 No virtual backend classes (`RendererSource` and subclasses). Each build only ever has one implementation, so there is nothing to choose at runtime. Revisit only if the platforms stop sharing raylib.
 
@@ -83,12 +83,21 @@ Distant ground and the ship fade into the sky's horizon colour, so chunks load i
 - **Mix:** `mix(lit, fogColour, smoothstep(fogStart, fogEnd, dist))` on the lit colour (specular included), in linear light before the final `pow(1/2.2)`, so shadow doesn't darken the fog. The sky is not fogged.
 - **GLSL 100:** divides by `fogEnd` before `length()`, so squaring about 200 can't pass mediump's guaranteed range (16384). The three fog uniforms bring `ground.fs` to 13 of the 16 fragment uniform vectors, counted with the ES 1.00 packing rules; keep that in mind before adding more.
 
+## Baked noise
+
+`Renderer::bakeNoise()` draws the `noise` shader once at startup into a 1024 x 1024 texture that tiles, and the sky and ground shaders read it instead of calculating noise per pixel.
+
+- **Channels:** red is 4 octaves of noise, green is 2 (less detail, for cloud shadows).
+- **Period:** `noisePeriod` (64 noise cells across the texture) is copied into `noise.fs`, `sky.fs` and `ground.fs` in both GLSL versions. Change all six together, or the patterns scale wrongly.
+- **Slot:** the ground reads it from `NOISE_TEXTURE_SLOT` (6). Keep that slot free: raylib binds material map 6 (the height map) there, so a material that uses it would replace the noise. The sky gets it as `texture0`.
+- **Mip levels on the web:** the `glsl100` sky reads the texture inside a branch, where GLSL ES 1.00 leaves the automatic mip level undefined. No problem seen so far; if specks show at cloud edges, move the reads before the branch.
+
 ## Shadows
 
 The sun (light 0) casts shadows through one shadow map that follows the player. Only the sun is shadowed; ambient and any other light are not.
 
-- **Depth pass:** `Renderer::shadowMap()` runs in `flush()` after the batches are built and before `BeginTextureMode(target)` (texture modes don't nest: `EndTextureMode` always returns to the screen). It draws every batch with `DrawMesh` and `depthShader` (`assets/shaders/glsl*/depth/`, position only), from an orthographic camera at `centre + sun->dir * 2R` looking at `centre`. It is skipped while the sun is below the horizon.
-- **Size:** `SHADOW_RADIUS_M` (20 m, in `shadowMap()`) is the map's half-width; `SHADOW_MAP_SIZE` (`renderer.hpp`) is 6144 native and 2048 web. Texels are about 0.65 cm native and 2 cm web. The near and far planes sit just around the radius (`distance ± R`), so the depth range equals the map's width: one texel of depth is `1 / SHADOW_MAP_SIZE`.
+- **Depth pass:** `Renderer::shadowMap()` runs in `flush()` after the batches are built and before `BeginTextureMode(target)` (texture modes don't nest: `EndTextureMode` always returns to the screen). It draws every mesh that `inView(lightVP, ...)` finds inside the map (and any without a cached box) with `DrawMesh` and `depthShader` (`assets/shaders/glsl*/depth/`, position only), from an orthographic camera at `centre + sun->dir * 2R` looking at `centre`. It is skipped while the sun is below the horizon.
+- **Size:** `SHADOW_RADIUS_M` (20 m, in `shadowMap()`) is the map's half-width; `SHADOW_MAP_SIZE` (`renderer.hpp`) is 4096 native and 2048 web. Texels are about 1 cm native and 2 cm web. The near and far planes sit just around the radius (`distance ± R`), so the depth range equals the map's width: one texel of depth is `1 / SHADOW_MAP_SIZE`.
 - **Target:** `LoadShadowmapRenderTexture` (`src/Raylib/shadowMap.hpp`, from sandboxNetwork) makes a framebuffer with only a depth texture. The web build is WebGL 1 and needs `WEBGL_depth_texture`, which raylib detects. Without it the framebuffer is incomplete: the loader returns an empty target (`id == 0`), `shadowMap()` skips, `lightVP` stays zero and everything renders lit.
 - **Snap:** the centre moves in whole texels along the sun camera's axes (`cross(+Z, sun->dir)` and `cross(sun->dir, right)`, as raylib's `LookAt` builds them), or shadow edges shimmer while walking. The texel grid is measured from an anchor on a 16 m world grid, not from the origin: the axes turn with the sun, and measured from far away that turn swings the grid by whole texels every frame (sandboxNetwork's "shadow hopping").
 - **Uniforms:** `Lighting::setShadow(lightVP, depth)` runs after the depth pass. It binds the depth texture to `SHADOW_SLOT` (7; WebGL 1 guarantees only slots 0 to 7, and materials use the low ones), then returns to slot 0 so raylib's next bind doesn't land on it, and sets `lightVP`, `shadowMap` and `shadowMapResolution` on every lit shader. `Lighting::unbindShadow()` at the end of `flush()` unbinds it, so the next depth pass never draws into a bound texture.
@@ -100,6 +109,8 @@ The sun (light 0) casts shadows through one shadow map that follows the player. 
 - **Known limits:** at a low sun each texel stretches along the ground by `1 / sin(sun height)`, so shadows soften and block near sunrise and sunset; cascaded shadow maps are the fix if it matters. Casters more than 20 m from the player toward the sun are clipped out of the map. Hills don't shadow other hills at useful range; that is part 4 of the lighting redo (`TERRAIN.md`).
 
 ## When it gets slow
+
+Past measurements, what is already done and what to try next are in `PERFORMANCE.md`.
 
 1. Read the frame-time counter in a Release build on the low-end device.
 2. Find the cost. Shrink the window: if frame time improves a lot, the cost is in pixels.

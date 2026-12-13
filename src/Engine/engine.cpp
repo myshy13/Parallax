@@ -6,6 +6,7 @@
 #include "Debug/frameTimings.hpp"
 #include "Input/inputSource.hpp"
 #include "Input/inputState.hpp"
+#include "Platform/platform.hpp"
 #include "Player/player.hpp"
 #include "Renderer/renderer.hpp"
 #include "World/world.hpp"
@@ -52,68 +53,72 @@ Engine::Engine(const EngineConfig &conf)
 void Engine::run() {
   DisableCursor();
 
-  while (!WindowShouldClose()) {
-    if (pendingCutscene.has_value()) {
-      cutscenes.start(pendingCutscene.value());
-      pendingCutscene.reset();
-    }
-    if (input.pressed(Action::Click) && !IsCursorHidden()) DisableCursor();
-    float frameTime = GetFrameTime();
-    float dt        = std::min(frameTime, MAX_STEP_SECONDS);
-    // ==== update ==== //
-    double start = GetTime();
-    input.update();
-    Viewpoint view{};
-    if (cutscenes.active()) {
-      if (input.pressed(Action::SkipCutscene)) {
-        cutscenes.skip();
-      } else {
-        cutscenes.update(dt);
-      }
-      view = cutscenes.getViewpoint().value_or(player.getViewpoint());
-    } else {
-      // only update the player outside of a cutscene
-      player.update(dt, world.getGravity());
-      view = player.getViewpoint();
-    }
-    float viewRadius =
-        cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
-    world.update(dt, view.position, viewRadius);
-    view.applyTo(camera);
-    renderer.setTint(view.tint);
-    debug.update();
-    timings.update = msSince(start);
+  // a C callback can't be a method, so Engine goes through as userData
+  runMainLoop([](void *engine) { static_cast<Engine *>(engine)->frame(); },
+              this);
+}
 
-    // ==== cutscene object poses ==== //
-    world.resetPoses();
-    for (const ObjectPose &p : cutscenes.getObjectPoses()) {
-      world.setPose(p.object, p.pose);
-    }
-
-    // ==== upload ==== //
-    start = GetTime();
-    if (!cutscenes.active()) player.draw();
-    world.draw();
-    timings.submit = msSince(start);
-
-    // ==== draw ==== //
-    renderer.flush(camera, timings, [this]() { debug.drawBoxes(); });
-
-    BeginDrawing();
-    ClearBackground(BLACK);
-
-    const Texture2D &renderTexture = renderer.getRenderTexture();
-    DrawTexturePro(renderTexture,
-                   {0, 0, static_cast<float>(renderTexture.width),
-                    -static_cast<float>(renderTexture.height)},
-                   {0, 0, static_cast<float>(GetScreenWidth()),
-                    static_cast<float>(GetScreenHeight())},
-                   {0, 0}, 0.0f, WHITE);
-
-    // ==== overlays ==== //
-    debug.drawOverlays(frameTime, timings, renderer.getShadowDepth());
-    start = GetTime();
-    EndDrawing();
-    timings.present = msSince(start);
+void Engine::frame() {
+  if (pendingCutscene.has_value()) {
+    cutscenes.start(pendingCutscene.value());
+    pendingCutscene.reset();
   }
+  if (input.pressed(Action::Click) && !IsCursorHidden()) DisableCursor();
+  float frameTime = GetFrameTime();
+  float dt        = std::min(frameTime, MAX_STEP_SECONDS);
+  // ==== update ==== //
+  double start = GetTime();
+  input.update();
+  Viewpoint view{};
+  if (cutscenes.active()) {
+    if (input.pressed(Action::SkipCutscene)) {
+      cutscenes.skip();
+    } else {
+      cutscenes.update(dt);
+    }
+    view = cutscenes.getViewpoint().value_or(player.getViewpoint());
+  } else {
+    // only update the player outside of a cutscene
+    player.update(dt, world.getGravity());
+    view = player.getViewpoint();
+  }
+  float viewRadius =
+      cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
+  world.update(dt, view.position, viewRadius);
+  view.applyTo(camera);
+  renderer.setTint(view.tint);
+  debug.update();
+  timings.update = msSince(start);
+
+  // ==== cutscene object poses ==== //
+  world.resetPoses();
+  for (const ObjectPose &p : cutscenes.getObjectPoses()) {
+    world.setPose(p.object, p.pose);
+  }
+
+  // ==== upload ==== //
+  start = GetTime();
+  if (!cutscenes.active()) player.draw();
+  world.draw();
+  timings.submit = msSince(start);
+
+  // ==== draw ==== //
+  renderer.flush(camera, timings, [this]() { debug.drawBoxes(); });
+
+  BeginDrawing();
+  ClearBackground(BLACK);
+
+  const Texture2D &renderTexture = renderer.getRenderTexture();
+  DrawTexturePro(renderTexture,
+                 {0, 0, static_cast<float>(renderTexture.width),
+                  -static_cast<float>(renderTexture.height)},
+                 {0, 0, static_cast<float>(GetScreenWidth()),
+                  static_cast<float>(GetScreenHeight())},
+                 {0, 0}, 0.0f, WHITE);
+
+  // ==== overlays ==== //
+  debug.drawOverlays(frameTime, timings, renderer.getShadowDepth());
+  start = GetTime();
+  EndDrawing();
+  timings.present = msSince(start);
 }

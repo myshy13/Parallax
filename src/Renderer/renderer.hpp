@@ -4,6 +4,7 @@
 #include "Sky/sky.hpp"
 #include <functional>
 #include <raylib.h>
+#include <unordered_map>
 #include <vector>
 
 struct DrawCommand {
@@ -16,6 +17,14 @@ struct Batch {
   const Mesh *mesh;
   const Material *material;
   std::vector<Matrix> transforms;
+};
+
+struct CachedBounds {
+  BoundingBox box;
+  const float *vertices;  // mesh.vertices when the box was computed
+  int vertexCount;
+  Vector3 firstVertex;  // copy of vertices[0..2]
+  unsigned int frame;   // last frame this mesh was submitted
 };
 
 class Renderer {
@@ -50,8 +59,10 @@ public:
 
 private:
   // ==== constants ==== //
-  static constexpr int SHADOW_MAP_SIZE = GLSL_VERSION == 100 ? 2048 : 6144;
-  static constexpr float RENDER_SCALE  = GLSL_VERSION == 100 ? 2.0f : 1.5f;
+  static constexpr int SHADOW_MAP_SIZE    = GLSL_VERSION == 100 ? 2048 : 4096;
+  static constexpr float RENDER_SCALE     = GLSL_VERSION == 100 ? 1.3f : 1.5f;
+  static constexpr int NOISE_TEXTURE_SIZE = 1024;
+  static constexpr int NOISE_TEXTURE_SLOT = 6;
 
   // ==== methods ==== //
   void shadowMap(const std::vector<Batch> &batches, Vector3 centre);
@@ -59,8 +70,14 @@ private:
   Shader loadShader(const char *name);
   Shader loadInstancedShader(const char *name);
 
+  // ==== helpers ==== //
+  void addToBatches(std::vector<Batch> &batches, const DrawCommand &command);
+  bool inView(Matrix viewProjection, const Matrix &transform, BoundingBox box);
+  void bakeNoise();
+
   // ==== rendering ==== //
   RenderTexture2D target{};
+  RenderTexture2D noiseTarget{};
   std::vector<DrawCommand> queue{};
   Color tint{WHITE};
 
@@ -79,4 +96,8 @@ private:
   // ==== classes ==== //
   Lighting lighting;
   Sky sky;
+
+  // ==== caches ==== //
+  std::unordered_map<const Mesh *, CachedBounds> boundsCache;
+  unsigned int frameCount = 0;
 };

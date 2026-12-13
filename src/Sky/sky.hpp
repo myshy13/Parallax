@@ -22,6 +22,7 @@ public:
   void draw(Vector3 viewpointPos);
 
   void setCloudOrigin(Vector2 origin);
+  void setNoise(const Texture2D &noise);
 
 private:
   Shader skyShader;

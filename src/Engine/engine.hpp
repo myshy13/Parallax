@@ -19,7 +19,7 @@ struct EngineConfig {
 
   const char *title{"Parallax"};
 
-  int targetFps  = 0;  // 0 means automatic (raylib handles it)
+  int targetFps  = 0;  // 0 means no cap (VSync or the browser can still limit it)
   double fixedDt = 1.0 / 60.0;
 
   unsigned flags = FLAG_VSYNC_HINT;
@@ -45,6 +45,8 @@ public:
   void run();
 
 private:
+  void frame();  // one update and draw
+
   Window window;  // must stay first
   Assets assets;
   Renderer renderer;

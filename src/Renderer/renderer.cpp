@@ -3,11 +3,14 @@
 #include "Raylib/shadowMap.hpp"
 #include "Sky/sky.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
 #include <rlgl.h>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 // Loads assets/shaders/glsl<version>/<name>/<name>.vs and .fs.
@@ -48,14 +51,35 @@ Renderer::Renderer()
   shadowMapTarget =
       LoadShadowmapRenderTexture(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   depthShader = loadShader("depth");
+
+  bakeNoise();
+  sky.setNoise(noiseTarget.texture);
+  int noiseSlot = NOISE_TEXTURE_SLOT;
+  SetShaderValue(groundShader, GetShaderLocation(groundShader, "noiseMap"),
+                 &noiseSlot, SHADER_UNIFORM_INT);
 }
 
 Renderer::~Renderer() {
   UnloadShader(shader);
   UnloadShader(groundShader);
   UnloadRenderTexture(target);
+  UnloadRenderTexture(noiseTarget);
   UnloadShadowmapRenderTexture(shadowMapTarget);
   UnloadShader(depthShader);
+}
+
+void Renderer::addToBatches(std::vector<Batch> &batches,
+                            const DrawCommand &command) {
+  std::vector<Batch>::iterator it =
+      std::find_if(batches.begin(), batches.end(), [&](const Batch &batch) {
+        return batch.mesh == command.mesh && batch.material == command.material;
+      });
+
+  if (it == batches.end()) {
+    batches.push_back({command.mesh, command.material, {command.transform}});
+  } else {
+    it->transforms.push_back(command.transform);
+  }
 }
 
 void Renderer::flush(Camera3D &camera, FrameTimings &timings,
@@ -67,32 +91,62 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   // ==== draw ==== //
   double start = GetTime();
   std::vector<Batch> batches;
+  std::vector<Batch> shadowBatches;
+
+  float far  = rlGetCullDistanceFar();
+  float near = rlGetCullDistanceNear();
+
+  float aspect = (float)GetScreenWidth() / (float)GetScreenHeight();
+  Matrix view  = GetCameraMatrix(camera);
+  Matrix proj =
+      (camera.projection == CAMERA_PERSPECTIVE)
+          ? MatrixPerspective(camera.fovy * DEG2RAD, aspect, near, far)
+          : MatrixOrtho(-camera.fovy * aspect * 0.5, camera.fovy * aspect * 0.5,
+                        -camera.fovy * 0.5, camera.fovy * 0.5, near, far);
+
+  Matrix viewProjection = MatrixMultiply(view, proj);
 
   // ==== build batches ==== //
   for (const DrawCommand &command : queue) {
     if (!command.mesh || !command.material) continue;
 
-    // check it doesn't already exist yet
-    auto it =
-        std::find_if(batches.begin(), batches.end(), [&](const Batch &batch) {
-          return batch.mesh == command.mesh &&
-                 batch.material == command.material;
-        });
+    addToBatches(shadowBatches, command);
 
-    if (it == batches.end()) {
-      batches.push_back({command.mesh, command.material, {command.transform}});
-    } else {
-      it->transforms.push_back(command.transform);
+    // without vertices on the CPU there is no box to test, so draw it anyway
+    const Mesh &mesh = *command.mesh;
+    if (mesh.vertices && mesh.vertexCount > 0) {
+      // a new entry starts zeroed, so it never matches and gets filled below
+      CachedBounds &entry       = boundsCache[command.mesh];
+      const Vector3 firstVertex = {mesh.vertices[0], mesh.vertices[1],
+                                   mesh.vertices[2]};
+
+      if (entry.vertices != mesh.vertices ||
+          entry.vertexCount != mesh.vertexCount ||
+          !(entry.firstVertex == firstVertex)) {
+        entry.box         = GetMeshBoundingBox(mesh);
+        entry.vertices    = mesh.vertices;
+        entry.vertexCount = mesh.vertexCount;
+        entry.firstVertex = firstVertex;
+      }
+      entry.frame = frameCount;  // keeps it through the cache removal below
+
+      if (!inView(viewProjection, command.transform, entry.box)) continue;
     }
+
+    addToBatches(batches, command);
   }
 
   timings.batching  = msSince(start);
   timings.drawCalls = static_cast<int>(batches.size());
 
   start = GetTime();
-  shadowMap(batches, camera.position);
+  shadowMap(shadowBatches, camera.position);
   lighting.setShadow(lightVP, shadowMapTarget.depth);
   timings.shadows = msSince(start);
+
+  rlActiveTextureSlot(NOISE_TEXTURE_SLOT);
+  rlEnableTexture(noiseTarget.texture.id);
+  rlActiveTextureSlot(0);
 
   BeginTextureMode(target);
   ClearBackground(BLACK);
@@ -128,6 +182,14 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   }
   EndTextureMode();
   lighting.unbindShadow();
+
+  // ==== cache removal ==== //
+  std::erase_if(
+      boundsCache,
+      [this](const std::pair<const Mesh *const, CachedBounds> &entry) {
+        return entry.second.frame != frameCount;
+      });
+  frameCount++;
 }
 
 void Renderer::setRenderTexture() {
@@ -174,7 +236,7 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   const float y        = Vector3DotProduct(offset, up);
   centre               = Vector3Subtract(
       centre, Vector3Add(Vector3Scale(right, x - std::round(x / texel) * texel),
-                         Vector3Scale(up, y - std::round(y / texel) * texel)));
+                                       Vector3Scale(up, y - std::round(y / texel) * texel)));
 
   // Far enough back that the whole radius is in front of the camera. +Z is
   // never parallel to the sun, which always has an X or Y part.
@@ -196,12 +258,13 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   BeginMode3D(sunCamera);
   lightVP = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
 
-  // ponytail: draws every batch, even off the map; the GPU clips those, so they
-  // only cost vertex work. Cull by distance if the shadow timing is high.
   for (const Batch &batch : batches) {
     Material depthMaterial = *batch.material;
     depthMaterial.shader   = depthShader;
+    const bool hasBox      = boundsCache.contains(batch.mesh);
     for (const Matrix &transform : batch.transforms) {
+      if (hasBox && !inView(lightVP, transform, boundsCache.at(batch.mesh).box))
+        continue;
       DrawMesh(*batch.mesh, depthMaterial, transform);
     }
   }
@@ -209,4 +272,62 @@ void Renderer::shadowMap(const std::vector<Batch> &batches, Vector3 centre) {
   EndMode3D();
   EndTextureMode();
   rlSetClipPlanes(defaultNear, defaultFar);
+}
+
+bool Renderer::inView(Matrix viewProjection, const Matrix &transform,
+                      BoundingBox box) {
+  std::array<Vector3, 8> corners = {{{box.min.x, box.min.y, box.min.z},
+                                     {box.max.x, box.min.y, box.min.z},
+                                     {box.min.x, box.max.y, box.min.z},
+                                     {box.max.x, box.max.y, box.min.z},
+                                     {box.min.x, box.min.y, box.max.z},
+                                     {box.max.x, box.min.y, box.max.z},
+                                     {box.min.x, box.max.y, box.max.z},
+                                     {box.max.x, box.max.y, box.max.z}}};
+
+  // if any of these is = to 8, then don't draw (return false)
+  int outLeft = 0, outRight = 0, outBottom = 0, outTop = 0, outNear = 0,
+      outFar = 0;
+
+  for (const Vector3 &corner : corners) {
+    Vector3 worldPos = Vector3Transform(corner, transform);
+    Quaternion clip  = QuaternionTransform(
+        {worldPos.x, worldPos.y, worldPos.z, 1.0f}, viewProjection);
+
+    // main checks
+    if (clip.x < -clip.w) outLeft++;
+    if (clip.x > clip.w) outRight++;
+    if (clip.y < -clip.w) outBottom++;
+    if (clip.y > clip.w) outTop++;
+    if (clip.z < -clip.w) outNear++;
+    if (clip.z > clip.w) outFar++;
+  }
+
+  if (outLeft == 8 || outRight == 8 || outBottom == 8 || outTop == 8 ||
+      outNear == 8 || outFar == 8) {
+    return false;
+  }
+
+  return true;
+}
+
+void Renderer::bakeNoise() {
+  Shader noiseShader =
+      LoadShader(nullptr, TextFormat("assets/shaders/glsl%i/%s/%s.fs",
+                                     GLSL_VERSION, "noise", "noise"));
+  noiseTarget      = LoadRenderTexture(NOISE_TEXTURE_SIZE, NOISE_TEXTURE_SIZE);
+  int sizeLoc      = GetShaderLocation(noiseShader, "noiseSize");
+  const float size = NOISE_TEXTURE_SIZE;  // don't send a constexpr
+  SetShaderValue(noiseShader, sizeLoc, &size, SHADER_UNIFORM_FLOAT);
+  BeginTextureMode(noiseTarget);
+  BeginShaderMode(noiseShader);
+  DrawRectangle(0, 0, noiseTarget.texture.width, noiseTarget.texture.height,
+                WHITE);  // draw the noise
+  EndShaderMode();
+  EndTextureMode();
+
+  UnloadShader(noiseShader);
+  SetTextureWrap(noiseTarget.texture, TEXTURE_WRAP_REPEAT);
+  GenTextureMipmaps(&noiseTarget.texture);
+  SetTextureFilter(noiseTarget.texture, TEXTURE_FILTER_TRILINEAR);
 }

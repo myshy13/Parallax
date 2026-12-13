@@ -25,44 +25,20 @@ uniform vec3 fogColour;
 uniform float fogStart;
 uniform float fogEnd;
 
+uniform sampler2D noiseMap;
+
+const float noisePeriod = 64.0;  // must match sky and noise shaders
+
 out vec4 finalColor;
 
 in vec4 fragLightPos;
 in vec3 fragView;
 
 // ==== noise ==== //
-
 const float noiseScale = 0.1; // noise units per metre
-const int   octaves    = 4;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float valueNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f); // smoothstep weight, avoids grid creases
-
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
 
 float fbm(vec2 p) {
-  float sum       = 0.0;
-  float amplitude = 0.5;
-
-  for (int i = 0; i < octaves; i++) {
-    sum       += amplitude * valueNoise(p);
-    p         *= 2.0;
-    amplitude *= 0.5;
-  }
-
-  return sum; // 0 to just under 1
+  return texture(noiseMap, p / noisePeriod).r;
 }
 
 // Weights for the 4 texels around a point t (0 to 1) past the second texel's

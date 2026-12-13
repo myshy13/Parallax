@@ -39,6 +39,13 @@ foreach(f input_kbm.cpp input_touch.cpp input_gamepad.cpp)
     endif()
 endforeach()
 
+# Only one platform file is built, and the other one is dropped.
+if(EMSCRIPTEN)
+    list(REMOVE_ITEM sources "${CMAKE_CURRENT_SOURCE_DIR}/src/Platform/native.cpp")
+else()
+    list(REMOVE_ITEM sources "${CMAKE_CURRENT_SOURCE_DIR}/src/Platform/web.cpp")
+endif()
+
 add_executable(${name} ${sources})
 target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(${name} PRIVATE raylib)
@@ -56,7 +63,6 @@ if(EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dist)
     target_link_options(${name} PRIVATE
         -sUSE_GLFW=3
-        -sASYNCIFY
         "SHELL:--shell-file ${raylib_SOURCE_DIR}/src/minshell.html"
         "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets@/assets")
     # Files are packed at link time, so relink when one changes.
