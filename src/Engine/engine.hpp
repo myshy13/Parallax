@@ -45,6 +45,8 @@ public:
   void run();
 
 private:
+  void frame();  // one update and draw
+
   Window window;  // must stay first
   Assets assets;
   Renderer renderer;

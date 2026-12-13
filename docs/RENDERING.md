@@ -27,7 +27,7 @@ No `#ifdef`s in rendering code. raylib already hides the platform, so the render
 
 - Shader folder: `TextFormat("assets/shaders/glsl%i/lit.fs", GLSL_VERSION)`.
 - Feature limits on GLSL 100: `if constexpr (GLSL_VERSION == 100)`, when both branches compile on both platforms.
-- Platform-only code, such as the main loop if I drop `-sASYNCIFY`: `src/platform.h`, with `src/platform/native.cpp` and `src/platform/web.cpp`. CMake compiles one of them per build. Add this when the main loop has to split, not before.
+- Platform-only code, such as the main loop: `src/Platform/platform.hpp`, with `native.cpp` and `web.cpp` beside it. CMake compiles one of them per build. The web loop is `emscripten_set_main_loop_arg`, so the browser calls `Engine::frame()` once per screen refresh. The build has no `-sASYNCIFY`, so nothing on the web may block or sleep (raylib's `WindowShouldClose` does).
 
 No virtual backend classes (`RendererSource` and subclasses). Each build only ever has one implementation, so there is nothing to choose at runtime. Revisit only if the platforms stop sharing raylib.
 
