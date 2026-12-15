@@ -1,6 +1,8 @@
 # Crash-site plan
 
-## Already done (`feature/crash-site`)
+Everything here is built on `feature/crash-site`; the PR comes at the end.
+
+## Already done
 
 1. game starts just before midday, rather than sunrise
 2. the ship spawns 200-300 meters away from the player
@@ -8,10 +10,9 @@
 
 ## Before the inventory
 
-1. PR and merge `feature/crash-site`.
-2. The wake cutscene, `feature/wake-cutscene` from `main` (notes in `context.md`).
+The wake cutscene (notes in `context.md`).
 
-## Next: the inventory (`feature/inventory` from `main`)
+## Next: the inventory
 
 Selecting a slot holds its item. Slot 0 = nothing (empty hands), slots 1 to 3 = `inventory[0]` to `inventory[2]`.
 
@@ -70,7 +71,7 @@ goes dark at night. Holding it through a wall is fine for now.
 
 ## After that: the tracker and the buried ship (GOAL.md Stage 2, step 9)
 
-Each gets its own branch from `main`. Steps are written when the inventory is merged.
+Outline only; add detail when the inventory is done.
 
 ### 3. The tracker leads to the ship
 
@@ -95,6 +96,8 @@ b. Keep enough showing above the dust to recognise it from close by, on slopes t
 a. Web build and Chromebook: 30 fps at 720p with the tracker held.
 
 b. Play from the start: crash, wake, select the tracker, find the ship. That is Stage 2's finish line.
+
+c. PR for `feature/crash-site`, when the creator says so.
 
 ## Not in this plan
 
