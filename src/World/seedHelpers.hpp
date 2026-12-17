@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <raylib.h>
 
@@ -100,16 +99,16 @@ struct GroundColours {
   Color dustColour;
 };
 
-// One hue for all three, so the dust and rock always match.
+// One hue for every colour, so the dust and rock always match.
 inline GroundColours hashGroundColours(uint32_t seed) {
   float hueUnit = hashToUnit(mixBits(seed ^ GROUND_STREAM_HUE));
   float hue     = MIN_GROUND_HUE + GROUND_HUE_RANGE * hueUnit;
 
-  Color dustDark  = ColorFromHSV(hue, DUST_DARK_SATURATION, DUST_DARK_VALUE);
-  Color dustLight = ColorFromHSV(hue, DUST_LIGHT_SATURATION, DUST_LIGHT_VALUE);
-  Color rockColor = ColorFromHSV(hue, ROCK_SATURATION, ROCK_VALUE);
+  Color dustDark   = ColorFromHSV(hue, DUST_DARK_SATURATION, DUST_DARK_VALUE);
+  Color dustLight  = ColorFromHSV(hue, DUST_LIGHT_SATURATION, DUST_LIGHT_VALUE);
+  Color rockColour = ColorFromHSV(hue, ROCK_SATURATION, ROCK_VALUE);
 
-  return GroundColours{dustDark, dustLight, rockColor,
+  return GroundColours{dustDark, dustLight, rockColour,
                        ColorLerp(dustDark, dustLight, 0.5)};
 }
 

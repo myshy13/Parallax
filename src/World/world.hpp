@@ -5,7 +5,6 @@
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
-#include "World/seedHelpers.hpp"
 #include <cstdint>
 #include <raylib.h>
 #include <raymath.h>
@@ -94,7 +93,7 @@ private:
   Terrain terrain;
   Material groundMaterial;  // chunk meshes; shader belongs to Renderer
 
-  Color dustColour;
+  Color dustColour{BLACK};
 
   float gravity = 9.8f;
 
