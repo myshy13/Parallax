@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <raylib.h>
 
@@ -78,6 +79,38 @@ inline Color hashSkyColour(uint32_t seed) {
       MIN_SKY_HUE + SKY_HUE_RANGE * hueUnit,
       MIN_SKY_SATURATION + SKY_SATURATION_RANGE * saturationUnit,
       MIN_SKY_VALUE + SKY_VALUE_RANGE * valueUnit);
+}
+
+// ==== ground colour ==== //
+constexpr uint32_t GROUND_STREAM_HUE  = 0x1f83d9abu;
+constexpr float MIN_GROUND_HUE        = 10.0f;  // rust
+constexpr float MAX_GROUND_HUE        = 45.0f;  // sand
+constexpr float GROUND_HUE_RANGE      = MAX_GROUND_HUE - MIN_GROUND_HUE;
+constexpr float DUST_DARK_SATURATION  = 0.58f;
+constexpr float DUST_DARK_VALUE       = 0.6f;
+constexpr float DUST_LIGHT_SATURATION = 0.62f;
+constexpr float DUST_LIGHT_VALUE      = 0.75f;
+constexpr float ROCK_SATURATION       = 0.35f;
+constexpr float ROCK_VALUE            = 0.26f;
+
+struct GroundColours {
+  Color dustDark;
+  Color dustLight;
+  Color rockColour;
+  Color dustColour;
+};
+
+// One hue for all three, so the dust and rock always match.
+inline GroundColours hashGroundColours(uint32_t seed) {
+  float hueUnit = hashToUnit(mixBits(seed ^ GROUND_STREAM_HUE));
+  float hue     = MIN_GROUND_HUE + GROUND_HUE_RANGE * hueUnit;
+
+  Color dustDark  = ColorFromHSV(hue, DUST_DARK_SATURATION, DUST_DARK_VALUE);
+  Color dustLight = ColorFromHSV(hue, DUST_LIGHT_SATURATION, DUST_LIGHT_VALUE);
+  Color rockColor = ColorFromHSV(hue, ROCK_SATURATION, ROCK_VALUE);
+
+  return GroundColours{dustDark, dustLight, rockColor,
+                       ColorLerp(dustDark, dustLight, 0.5)};
 }
 
 // ==== cloud origin ==== //

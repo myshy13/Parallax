@@ -5,6 +5,7 @@
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
+#include "World/seedHelpers.hpp"
 #include <cstdint>
 #include <raylib.h>
 #include <raymath.h>
@@ -27,8 +28,6 @@ constexpr float HORIZON_HAZE =
 
 constexpr float AMBIENT_DAY_CEIL    = 0.3f;
 constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
-// Roughly the ground shader's average dust colour, for light bounced off it.
-constexpr Color DUST_COLOUR = Color{146, 80, 49, 255};
 // How much of the sun's light the dust bounces back up onto shaded surfaces.
 constexpr float GROUND_BOUNCE = 0.5f;
 
@@ -94,6 +93,8 @@ private:
   Lighting &lighting;
   Terrain terrain;
   Material groundMaterial;  // chunk meshes; shader belongs to Renderer
+
+  Color dustColour;
 
   float gravity = 9.8f;
 

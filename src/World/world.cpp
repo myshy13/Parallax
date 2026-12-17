@@ -100,6 +100,20 @@ World::World(Renderer &renderer)
   Vector2 seedOffset = hashSeed(seed);
   SetShaderValue(shader, seedOffsetLoc, &seedOffset, SHADER_UNIFORM_VEC2);
 
+  GroundColours ground = hashGroundColours(seed);
+  dustColour           = ground.dustColour;
+  int dustDarkLoc      = GetShaderLocation(shader, "dustDark");
+  int dustLightLoc     = GetShaderLocation(shader, "dustLight");
+  int rockColourLoc    = GetShaderLocation(shader, "rockColour");
+
+  Vector4 dustDarkV   = ColorNormalize(ground.dustDark);
+  Vector4 dustLightV  = ColorNormalize(ground.dustLight);
+  Vector4 rockColourV = ColorNormalize(ground.rockColour);
+
+  SetShaderValue(shader, dustDarkLoc, &dustDarkV, SHADER_UNIFORM_VEC3);
+  SetShaderValue(shader, dustLightLoc, &dustLightV, SHADER_UNIFORM_VEC3);
+  SetShaderValue(shader, rockColourLoc, &rockColourV, SHADER_UNIFORM_VEC3);
+
   dayLengthSecs = hashDayLength(seed);
   elapsed =
       0.4f *
@@ -138,7 +152,7 @@ void World::update(float dt, Vector3 viewerPos, float viewRadius) {
   float ambientLevel =
       std::lerp(AMBIENT_NIGHT_FLOOR, AMBIENT_DAY_CEIL, skyFactor);
   Color skyAmbient    = ColorBrightness(skyColour, ambientLevel - 1.0f);
-  Color groundAmbient = ColorBrightness(ColorTint(DUST_COLOUR, tintedSun),
+  Color groundAmbient = ColorBrightness(ColorTint(dustColour, tintedSun),
                                         dayFactor * GROUND_BOUNCE - 1.0f);
   lighting.setAmbient(skyAmbient, groundAmbient);
 
