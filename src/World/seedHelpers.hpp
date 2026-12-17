@@ -82,8 +82,8 @@ inline Color hashSkyColour(uint32_t seed) {
 
 // ==== ground colour ==== //
 constexpr uint32_t GROUND_STREAM_HUE  = 0x1f83d9abu;
-constexpr float MIN_GROUND_HUE        = 10.0f;  // rust
-constexpr float MAX_GROUND_HUE        = 45.0f;  // sand
+constexpr float MIN_GROUND_HUE        = 12.0f;  // rust
+constexpr float MAX_GROUND_HUE        = 40.0f;  // sand
 constexpr float GROUND_HUE_RANGE      = MAX_GROUND_HUE - MIN_GROUND_HUE;
 constexpr float DUST_DARK_SATURATION  = 0.58f;
 constexpr float DUST_DARK_VALUE       = 0.6f;
