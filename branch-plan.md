@@ -10,7 +10,9 @@ Everything here is built on `feature/crash-site`; the PR comes at the end.
 
 ## Before the inventory
 
-The wake cutscene (notes in `context.md`).
+1. Put the player on the ground at spawn: `getHeightAt`, then `resolveCollisions()`, in `Player`'s constructor.
+2. Wake up inside the crash cutscene (Stage 2 has one cutscene): after the blackout, hold on black, then fade in at the
+   player's eyes. The last key is the player's viewpoint, so taking control doesn't jump.
 
 ## Next: the inventory
 

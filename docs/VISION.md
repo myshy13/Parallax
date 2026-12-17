@@ -98,6 +98,10 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 - Trading or NPCs
 - Combat, if it ever feels right
 
+### Cutscenes
+
+- A wake cutscene after the crash: the camera flies toward the sun, then glides back into the player's eyes
+
 ### Technology
 
 - Point lights (torches, lamps): extend the light array with a position and attenuation, once there is gameplay for them
