@@ -83,8 +83,10 @@ void Engine::frame() {
     player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
-  float viewRadius =
+  float targetRadius =
       cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
+  float keep = powf(0.95f, dt * 60.0f);
+  viewRadius = targetRadius + (viewRadius - targetRadius) * keep;
   world.update(dt, view.position, viewRadius);
   if (freecam) {
     UpdateCamera(&camera, CAMERA_FREE);
