@@ -60,7 +60,7 @@ private:
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
   ~Player();
-  void update(float dt, float gravity);
+  void update(float dt, float gravity, bool handleInput = true);
   Viewpoint getViewpoint() const;
   void draw();
 

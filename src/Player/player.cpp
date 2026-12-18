@@ -145,9 +145,10 @@ Viewpoint Player::getViewpoint() const {
   return Viewpoint{head, viewRotation};
 }
 
-void Player::update(float dt, float gravity) {
+void Player::update(float dt, float gravity, bool handleInput) {
   // No dt here: a mouse delta is already the movement for this frame.
   Vector2 look = input.getLook();
+  if (!handleInput) look = {0, 0};
   yaw -= look.x * LOOK_SENSITIVITY;
   pitch = Clamp(pitch - look.y * LOOK_SENSITIVITY, -MAX_PITCH, MAX_PITCH);
 
@@ -168,6 +169,7 @@ void Player::update(float dt, float gravity) {
   moveRight   = Vector3Normalize(moveRight);
 
   Vector2 move = input.getMove();
+  if (!handleInput) move = {0, 0};
 
   Vector3 moveDir = {0, 0, 0};
   moveDir         = Vector3Add(moveDir, Vector3Scale(moveForward, move.y));
@@ -177,7 +179,7 @@ void Player::update(float dt, float gravity) {
     moveDir = Vector3Normalize(moveDir);
   }
 
-  if (grounded && input.down(Action::Jump)) {
+  if (grounded && input.down(Action::Jump) && handleInput) {
     vel.y += JUMP_SPEED;
     grounded = false;
   }
