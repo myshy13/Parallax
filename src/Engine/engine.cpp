@@ -70,6 +70,7 @@ void Engine::frame() {
   double start = GetTime();
   input.update();
   Viewpoint view{};
+  if (input.pressed(Action::ToggleFreecam)) freecam = !freecam;
   if (cutscenes.active()) {
     if (input.pressed(Action::SkipCutscene)) {
       cutscenes.skip();
@@ -79,13 +80,17 @@ void Engine::frame() {
     view = cutscenes.getViewpoint().value_or(player.getViewpoint());
   } else {
     // only update the player outside of a cutscene
-    player.update(dt, world.getGravity());
+    player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
   float viewRadius =
       cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
   world.update(dt, view.position, viewRadius);
-  view.applyTo(camera);
+  if (freecam) {
+    UpdateCamera(&camera, CAMERA_FREE);
+  } else {
+    view.applyTo(camera);
+  }
   renderer.setTint(view.tint);
   debug.update();
   timings.update = msSince(start);
