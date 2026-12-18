@@ -32,6 +32,7 @@ std::vector<ObjectPose> CutsceneRunner::getObjectPoses() const {
   std::vector<ObjectPose> result{};
   if (!current.has_value()) return result;
   for (const ObjectTrack &track : current->objects) {
+    if (time > track.path.end()) continue;  // back to its rest pose
     result.push_back({track.object, track.path.sample(time)});
   }
   return result;

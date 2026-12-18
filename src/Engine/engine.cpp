@@ -47,7 +47,7 @@ Engine::Engine(const EngineConfig &conf)
   camera = {
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
 
-  pendingCutscene = crashCutscene();
+  pendingCutscene = crashCutscene(player.getViewpoint());
 }
 
 void Engine::run() {
