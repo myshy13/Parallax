@@ -3,6 +3,7 @@
 #include "Camera/viewpoint.hpp"
 #include "cutscene.hpp"
 #include <optional>
+#include <utility>
 #include <vector>
 
 class CutsceneRunner {
@@ -14,7 +15,14 @@ public:
   std::optional<Viewpoint> getViewpoint() const;
   std::vector<ObjectPose> getObjectPoses() const;
 
+  std::vector<GroundPlacement> takeAfterPoses() {
+    return std::exchange(afterPoses, {});
+  }
+
 private:
   float time{0.0f};
   std::optional<Cutscene> current;
+  std::vector<GroundPlacement> afterPoses{};
+
+  void finish();
 };

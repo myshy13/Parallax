@@ -78,7 +78,7 @@ else()
 endif()
 
 # ==== tests (native only, off by default) ==== #
-option(BUILD_TESTS "Build the terrain tests" OFF)
+option(BUILD_TESTS "Build the tests" OFF)
 if(BUILD_TESTS AND NOT EMSCRIPTEN)
     enable_testing()
     add_executable(terrain_test
@@ -105,4 +105,14 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
         target_compile_options(track_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME track COMMAND track_test)
+
+    add_executable(ship_position_test tests/world/ship_position_test.cpp)
+    target_include_directories(ship_position_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(ship_position_test PRIVATE raylib)
+    if(MSVC)
+        target_compile_options(ship_position_test PRIVATE /W4)
+    else()
+        target_compile_options(ship_position_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME ship_position COMMAND ship_position_test)
 endif()

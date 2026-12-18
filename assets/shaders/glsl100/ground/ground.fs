@@ -25,10 +25,9 @@ uniform vec3 fogColour;  // linear; the sky's horizon colour
 uniform float fogStart;  // metres from the camera (X and Z only)
 uniform float fogEnd;
 
-const vec3 dustDark  = vec3(0.6, 0.3607, 0.2509);
-const vec3 dustLight = vec3(0.749, 0.431, 0.286);
-
-const vec3 rockColour = vec3(0.26, 0.2, 0.17);
+uniform vec3 dustDark;
+uniform vec3 dustLight;
+uniform vec3 rockColour;
 
 // ==== noise ==== //
 

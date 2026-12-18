@@ -24,17 +24,16 @@ constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
                                              {1.97f, 2.37f, -2.33f}};
 constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
-
-constexpr float SHIP_POSITION_X = 12.f;
-constexpr float SHIP_POSITION_Z = 3.2f;
 constexpr float SHIP_SINK_DEPTH = 0.3f;
 
 Viewpoint World::placeShipOnTerrain() const {
+  Vector2 shipPosition =
+      hashShipPosition(seed);  // y equates to z in a 3d context
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
   Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
   Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
   Matrix footprint = scale * crashTilt * yaw *
-                     MatrixTranslate(SHIP_POSITION_X, 0, SHIP_POSITION_Z);
+                     MatrixTranslate(shipPosition.x, 0, shipPosition.y);
 
   // Hull bottom corners in order round the box, so 0-2 and 1-3 are diagonals.
   Vector3 lo         = SHIP_HULL_BOUNDS.min;
@@ -69,11 +68,11 @@ Viewpoint World::placeShipOnTerrain() const {
   }
 
   float shipY =
-      planeYAt(SHIP_POSITION_X, SHIP_POSITION_Z) - maxGap - SHIP_SINK_DEPTH;
+      planeYAt(shipPosition.x, shipPosition.y) - maxGap - SHIP_SINK_DEPTH;
   Matrix groundTilt =
       QuaternionToMatrix(QuaternionFromVector3ToVector3({0, 1, 0}, normal));
 
-  return Viewpoint{{SHIP_POSITION_X, shipY, SHIP_POSITION_Z},
+  return Viewpoint{{shipPosition.x, shipY, shipPosition.y},
                    QuaternionFromMatrix(crashTilt * yaw * groundTilt)};
 }
 
@@ -101,6 +100,20 @@ World::World(Renderer &renderer)
   Vector2 seedOffset = hashSeed(seed);
   SetShaderValue(shader, seedOffsetLoc, &seedOffset, SHADER_UNIFORM_VEC2);
 
+  GroundColours ground = hashGroundColours(seed);
+  dustColour           = ground.dustColour;
+  int dustDarkLoc      = GetShaderLocation(shader, "dustDark");
+  int dustLightLoc     = GetShaderLocation(shader, "dustLight");
+  int rockColourLoc    = GetShaderLocation(shader, "rockColour");
+
+  Vector4 dustDarkV   = ColorNormalize(ground.dustDark);
+  Vector4 dustLightV  = ColorNormalize(ground.dustLight);
+  Vector4 rockColourV = ColorNormalize(ground.rockColour);
+
+  SetShaderValue(shader, dustDarkLoc, &dustDarkV, SHADER_UNIFORM_VEC3);
+  SetShaderValue(shader, dustLightLoc, &dustLightV, SHADER_UNIFORM_VEC3);
+  SetShaderValue(shader, rockColourLoc, &rockColourV, SHADER_UNIFORM_VEC3);
+
   dayLengthSecs = hashDayLength(seed);
   elapsed =
       0.4f *
@@ -109,6 +122,17 @@ World::World(Renderer &renderer)
   skyColour = hashSkyColour(seed);
 
   renderer.getSky().setCloudOrigin(hashCloudOrigin(seed));
+}
+
+// yaw in radians
+void World::placeOnGround(ObjectId object, Vector2 groundPos, float yaw) {
+  float yPos             = terrain.getHeightAt(groundPos.x, groundPos.y);
+  Vector3 objectPosition = Vector3{groundPos.x, yPos, groundPos.y};
+  constexpr Vector3 up   = {0, 1, 0};
+  Quaternion rotation    = QuaternionFromVector3ToVector3(
+      up, terrain.getNormalAt(groundPos.x, groundPos.y));
+  rotation = QuaternionMultiply(rotation, QuaternionFromAxisAngle(up, yaw));
+  objects.setRest(object, Viewpoint{objectPosition, rotation, WHITE});
 }
 
 void World::update(float dt, Vector3 viewerPos, float viewRadius) {
@@ -128,7 +152,7 @@ void World::update(float dt, Vector3 viewerPos, float viewRadius) {
   float ambientLevel =
       std::lerp(AMBIENT_NIGHT_FLOOR, AMBIENT_DAY_CEIL, skyFactor);
   Color skyAmbient    = ColorBrightness(skyColour, ambientLevel - 1.0f);
-  Color groundAmbient = ColorBrightness(ColorTint(DUST_COLOUR, tintedSun),
+  Color groundAmbient = ColorBrightness(ColorTint(dustColour, tintedSun),
                                         dayFactor * GROUND_BOUNCE - 1.0f);
   lighting.setAmbient(skyAmbient, groundAmbient);
 

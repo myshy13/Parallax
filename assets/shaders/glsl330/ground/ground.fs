@@ -6,10 +6,9 @@ in vec3 groundNormal;
 const float GAMMA = 2.2; // sRGB is about linear^(1/2.2); matches light.hpp
 const int MAX_LIGHTS = 4; // must match Lighting.hpp and shader.fs
 
-const vec3 dustDark  = vec3(0.6, 0.3607, 0.2509);
-const vec3 dustLight = vec3(0.749, 0.431, 0.286);
-
-const vec3 rockColour = vec3(0.26, 0.2, 0.17);
+uniform vec3 dustDark;
+uniform vec3 dustLight;
+uniform vec3 rockColour;
 
 uniform vec4 colDiffuse;
 uniform vec3 lightDir[MAX_LIGHTS];
