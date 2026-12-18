@@ -20,6 +20,7 @@ struct GroundPlacement {
   ObjectId object;
   Vector2 position;
   float yaw;
+  float time;
 };
 
 struct Cutscene {

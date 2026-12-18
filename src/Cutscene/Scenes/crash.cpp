@@ -7,6 +7,8 @@
 #include <raymath.h>
 #include <utility>
 
+constexpr float BLACKOUT_TIME = 9.0f;
+
 Cutscene crashCutscene(const Viewpoint &eyes) {
   Cutscene cutscene;
   ObjectTrack parachute{ObjectId::Parachute, {}};
@@ -27,7 +29,7 @@ Cutscene crashCutscene(const Viewpoint &eyes) {
   key(3.0f, 35.0f, -70.0f, 10.0f, WHITE);
   key(6.0f, 20.0f, 0.0f, 20.0f, WHITE);
   key(7.5f, 12.5f, 0.0f, 55.0f, WHITE);
-  key(9.0f, 0.0f, -89.0f, 90.0f, BLACK);
+  key(BLACKOUT_TIME, 0.0f, -89.0f, 90.0f, BLACK);
 
   // ==== waking up ==== //
   Viewpoint wake = eyes;
@@ -39,8 +41,10 @@ Cutscene crashCutscene(const Viewpoint &eyes) {
 
   cutscene.objects.push_back(std::move(parachute));
 
-  cutscene.after.push_back(
-      {ObjectId::ParachuteGround, {-5.0f, 0.0f}, 1.0f});  // x/z, yaw
+  cutscene.after.push_back({ObjectId::ParachuteGround,
+                            {-5.0f, 0.0f},
+                            1.0f,
+                            BLACKOUT_TIME});  // x/z, yaw, time
 
   return cutscene;
 }

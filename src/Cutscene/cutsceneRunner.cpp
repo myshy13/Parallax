@@ -18,7 +18,16 @@ void CutsceneRunner::update(float dt) {
   time += dt;
   if (time >= current->duration) {
     finish();
+    return;
   }
+  // one loop, two jobs: erases and move due placements into afterPoses
+  std::erase_if(current->after, [this](const GroundPlacement &placement) {
+    if (time >= placement.time) {
+      afterPoses.push_back(placement);
+      return true;
+    }
+    return false;
+  });
 }
 
 void CutsceneRunner::skip() { finish(); }
