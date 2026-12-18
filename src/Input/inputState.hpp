@@ -8,7 +8,10 @@
 enum class Action {
   Jump,
   Click,
+
   OpenDebug,
+  ToggleFreecam,
+
   SkipCutscene,
 
   Count
