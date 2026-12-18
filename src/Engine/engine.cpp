@@ -47,7 +47,7 @@ Engine::Engine(const EngineConfig &conf)
   camera = {
       {10.0f, 10.0f, 10.0f}, {0, 0, 0}, {0, 1, 0}, 100.0f, CAMERA_PERSPECTIVE};
 
-  pendingCutscene = crashCutscene();
+  pendingCutscene = crashCutscene(player.getViewpoint());
 }
 
 void Engine::run() {
@@ -83,8 +83,10 @@ void Engine::frame() {
     player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
-  float viewRadius =
+  float targetRadius =
       cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
+  float keep = powf(0.95f, dt * 60.0f);
+  viewRadius = targetRadius + (viewRadius - targetRadius) * keep;
   world.update(dt, view.position, viewRadius);
   if (freecam) {
     UpdateCamera(&camera, CAMERA_FREE);
@@ -97,8 +99,13 @@ void Engine::frame() {
 
   // ==== cutscene object poses ==== //
   world.resetPoses();
+  // during poses
   for (const ObjectPose &p : cutscenes.getObjectPoses()) {
     world.setPose(p.object, p.pose);
+  }
+  // after poses
+  for (const GroundPlacement &p : cutscenes.takeAfterPoses()) {
+    world.placeOnGround(p.object, p.position, p.yaw);
   }
 
   // ==== upload ==== //

@@ -27,8 +27,6 @@ constexpr float HORIZON_HAZE =
 
 constexpr float AMBIENT_DAY_CEIL    = 0.3f;
 constexpr float AMBIENT_NIGHT_FLOOR = 0.15f;
-// Roughly the ground shader's average dust colour, for light bounced off it.
-constexpr Color DUST_COLOUR = Color{146, 80, 49, 255};
 // How much of the sun's light the dust bounces back up onto shaded surfaces.
 constexpr float GROUND_BOUNCE = 0.5f;
 
@@ -74,6 +72,8 @@ public:
   void setPose(ObjectId id, const Viewpoint &pose);
   void resetPoses();
 
+  void placeOnGround(ObjectId object, Vector2 groundPos, float yaw);
+
 private:
   float dayFactor{};
   float skyFactor{};
@@ -92,6 +92,8 @@ private:
   Lighting &lighting;
   Terrain terrain;
   Material groundMaterial;  // chunk meshes; shader belongs to Renderer
+
+  Color dustColour{BLACK};
 
   float gravity = 9.8f;
 

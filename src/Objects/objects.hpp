@@ -8,7 +8,7 @@
 #include <raylib.h>
 #include <raymath.h>
 
-enum class ObjectId { Ship, Parachute, Count };
+enum class ObjectId { Ship, Parachute, ParachuteGround, Count };
 
 struct SceneObject {
   Model model;

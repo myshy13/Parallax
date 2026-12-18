@@ -63,6 +63,8 @@ private:
   CutsceneRunner cutscenes;
   std::optional<Cutscene> pendingCutscene;
 
+  float viewRadius{CUTSCENE_VIEW_RADIUS_M};
+
   // ==== debug toggles ==== //
   bool freecam{false};
 };
