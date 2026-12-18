@@ -62,4 +62,7 @@ private:
 
   CutsceneRunner cutscenes;
   std::optional<Cutscene> pendingCutscene;
+
+  // ==== debug toggles ==== //
+  bool freecam{false};
 };
