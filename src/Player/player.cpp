@@ -26,6 +26,10 @@ Player::Player(Renderer &renderer, Assets &assets, Input &input,
   SetMaterialTexture(&playerModel.materials[0], MATERIAL_MAP_ALBEDO,
                      assets.getTexture(playerTextureHandle));
   playerModel.materials[0].shader = renderer.getShader();
+
+  transform.translation.y =
+      terrain.getHeightAt(transform.translation.x, transform.translation.z);
+  grounded = resolveCollisions();
 }
 
 // Frees the mesh and maps only; the shader and texture belong to Renderer and
