@@ -3,12 +3,18 @@
 #include "Assets/assets.hpp"
 #include "Camera/viewpoint.hpp"
 #include "Input/input.hpp"
+#include "Items/items.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
 #include "World/world.hpp"
+#include <array>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
+
+// amount of items the player can carry
+constexpr int INVENTORY_SLOTS = 3;
 
 // Player handles movement and provides a viewpoint
 class Player {
@@ -56,6 +62,10 @@ private:
   // Pushes the body out of everything it overlaps; true if it ended on a floor.
   bool resolveCollisions();
   bool applyContact(Vector3 normal, float depth);
+
+  // ==== inventory ==== //
+  std::array<std::optional<Item>, INVENTORY_SLOTS> inventory;
+  int selectedSlot{0};
 
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
