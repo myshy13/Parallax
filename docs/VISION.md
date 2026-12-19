@@ -89,6 +89,7 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 - Survival: resources, energy, oxygen, hazards
 - Crafting and upgrades
 - Mining asteroids and surface deposits
+- Examining objects: looking closely at things in the world (such as the parachute after the crash cutscene)
 - Exploration goals: scanning, cataloguing
 
 ### Life and content

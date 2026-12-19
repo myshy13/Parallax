@@ -18,6 +18,7 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | --- | --- |
 | The ship crashed, then dust buried it | DECIDED |
 | Carrying a tracker for your own ship is normal in this world | DECIDED |
+| The collapsed parachute lies on the ground near the protagonist when they wake | DECIDED |
 | The burial shows the player that more time has passed than they assumed. The protagonist says: "I must've been here longer than I thought." | DECIDED |
 | Time passed between the crash and waking up: **3–4 days** | DECIDED |
 | The helper later tells the protagonist that he was watching during that time | WORKING IDEA |
@@ -25,5 +26,6 @@ Status labels (DECIDED, WORKING IDEA, PROPOSED, OPEN) are explained in [README.m
 | The memory loss is caused by the rough landing from the faulty parachute | PROPOSED |
 | What the atmosphere is like and why it affected the parachute | OPEN |
 | Why the dust buried the ship but not the protagonist | OPEN |
+| Whether the dust buried the parachute, given that it buried the ship | OPEN |
 | How the protagonist survived 3–4 days unconscious | OPEN |
 | Whether Solas knows the protagonist survived, and why it doesn't find them | OPEN |
