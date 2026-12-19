@@ -90,6 +90,7 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 - Crafting and upgrades
 - Mining asteroids and surface deposits
 - Exploration goals: scanning, cataloguing
+- Picking up objects: each object's spec says which item it becomes (`std::optional<ItemType>`, not a bool), plus aiming or a distance check, an interact key, removing it from the world and a full-inventory rule. Not for the tracker: the story puts it on the belt
 
 ### Life and content
 
