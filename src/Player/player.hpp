@@ -15,6 +15,8 @@
 // amount of items the player can carry
 constexpr int INVENTORY_SLOTS = 3;
 
+using Inventory = std::array<std::optional<Item>, INVENTORY_SLOTS>;
+
 // Player handles movement and provides a viewpoint
 class Player {
 private:
@@ -63,8 +65,8 @@ private:
   bool applyContact(Vector3 normal, float depth);
 
   // ==== inventory ==== //
-  std::array<std::optional<Item>, INVENTORY_SLOTS> inventory;
-  int selectedSlot{0};
+  Inventory inventory;
+  int selectedSlot{0};  // slot = inventory index 0-2; players and UI see 1-3
 
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
@@ -75,6 +77,10 @@ public:
 
   const Vector3 &getVel() const { return vel; };
   const Vector3 &getPosition() const { return transform.translation; }
+
+  int getSelectedSlot() const { return selectedSlot; }
+  std::optional<Item> getHeldItem() const { return inventory[selectedSlot]; }
+  const Inventory &getInventory() const { return inventory; }
 
   [[nodiscard]] bool giveItem(Item item);
 };
