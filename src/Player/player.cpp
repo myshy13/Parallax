@@ -223,6 +223,13 @@ void Player::update(float dt, float gravity, bool handleInput) {
       requestedSlot < INVENTORY_SLOTS) {
     selectedSlot = *requestedSlot;
   }
+  if (handleInput && input.pressed(Action::NextHotbarSlot)) {
+    selectedSlot = (selectedSlot + 1) % INVENTORY_SLOTS;
+  }
+  if (handleInput && input.pressed(Action::PreviousHotbarSlot)) {
+    // + INVENTORY_SLOTS first: in C++, -1 % 3 is -1, not 2
+    selectedSlot = (selectedSlot - 1 + INVENTORY_SLOTS) % INVENTORY_SLOTS;
+  }
 }
 
 bool Player::giveItem(Item item) {

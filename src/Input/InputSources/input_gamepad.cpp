@@ -28,6 +28,8 @@ private:
       {Action::Click, GAMEPAD_BUTTON_RIGHT_FACE_DOWN},       // A: menus only
       {Action::OpenDebug, GAMEPAD_BUTTON_LEFT_FACE_DOWN},    // Left DPad down
       {Action::SkipCutscene, GAMEPAD_BUTTON_RIGHT_FACE_UP},  // Y
+      {Action::NextHotbarSlot, GAMEPAD_BUTTON_RIGHT_TRIGGER_1},      // RB
+      {Action::PreviousHotbarSlot, GAMEPAD_BUTTON_LEFT_TRIGGER_1},   // LB
   };
 
   Vector2 cursor{0, 0};

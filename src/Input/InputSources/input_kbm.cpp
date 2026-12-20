@@ -24,6 +24,8 @@ class InputKbm : public InputSource {
       {false, KEY_K},             // OpenDebug
       {false, KEY_G},             // ToggleFreecam
       {false, KEY_ESCAPE},        // SkipCutscene
+      {false, KEY_NULL},          // NextHotbarSlot: number keys instead
+      {false, KEY_NULL},          // PreviousHotbarSlot: number keys instead
   };
 
   static_assert(std::size(BINDS) == static_cast<size_t>(Action::Count),

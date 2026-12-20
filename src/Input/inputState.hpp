@@ -14,6 +14,9 @@ enum class Action {
 
   SkipCutscene,
 
+  NextHotbarSlot,
+  PreviousHotbarSlot,
+
   Count
 };
 
