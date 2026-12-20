@@ -83,16 +83,17 @@ void Engine::frame() {
     player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
-  float targetRadius =
+  const float targetRadius =
       cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
-  float keep = powf(0.95f, dt * 60.0f);
+  const float keep = powf(0.95f, dt * 60.0f);
   viewRadius = targetRadius + (viewRadius - targetRadius) * keep;
-  world.update(dt, view.position, viewRadius);
   if (freecam) {
     UpdateCamera(&camera, CAMERA_FREE);
   } else {
     view.applyTo(camera);
   }
+  // after the camera moves, so chunks load around this frame's camera
+  world.update(dt, player.getPosition(), camera.position, viewRadius);
   renderer.setTint(view.tint);
   debug.update();
   timings.update = msSince(start);
@@ -115,7 +116,7 @@ void Engine::frame() {
   timings.submit = msSince(start);
 
   // ==== draw ==== //
-  renderer.flush(camera, timings, [this]() { debug.drawBoxes(); });
+  renderer.flush(camera, timings, [this]() { debug.drawBoxes(camera.position); });
 
   BeginDrawing();
   ClearBackground(BLACK);

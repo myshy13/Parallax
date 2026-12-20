@@ -135,7 +135,8 @@ void World::placeOnGround(ObjectId object, Vector2 groundPos, float yaw) {
   objects.setRest(object, Viewpoint{objectPosition, rotation, WHITE});
 }
 
-void World::update(float dt, Vector3 viewerPos, float viewRadius) {
+void World::update(float dt, Vector3 playerPos, Vector3 cameraPos,
+                   float viewRadius) {
   elapsed += dt;
   elapsed         = std::fmod(elapsed, dayLengthSecs);
   dayFactor       = getDayFactor();
@@ -170,14 +171,20 @@ void World::update(float dt, Vector3 viewerPos, float viewRadius) {
 
   // ==== build missing chunk meshes, nearest first ==== //
   std::vector<const Chunk *> missing;
-  for (const Chunk *c : terrain.getChunks(viewerPos, viewRadius)) {
+  for (const Chunk *c : terrain.getChunks(cameraPos, viewRadius)) {
     if (!chunkMeshes.contains(packId(c->cx, c->cz))) missing.push_back(c);
   }
 
+  // make sure the player chunk is loaded, in case the free-cam gets too far
+  const Chunk *playerChunk = terrain.getChunkAt(playerPos.x, playerPos.z);
+  if (!chunkMeshes.contains(packId(playerChunk->cx, playerChunk->cz)) &&
+      std::find(missing.begin(), missing.end(), playerChunk) == missing.end())
+    missing.push_back(playerChunk);
+
   // squared distance from the viewer to the chunk's centre (X and Z only)
   auto distSq = [&](const Chunk *c) {
-    float dx = (c->cx + 0.5f) * CHUNK_SIZE_M - viewerPos.x;
-    float dz = (c->cz + 0.5f) * CHUNK_SIZE_M - viewerPos.z;
+    float dx = (c->cx + 0.5f) * CHUNK_SIZE_M - cameraPos.x;
+    float dz = (c->cz + 0.5f) * CHUNK_SIZE_M - cameraPos.z;
     return dx * dx + dz * dz;
   };
   std::sort(
@@ -194,9 +201,11 @@ void World::update(float dt, Vector3 viewerPos, float viewRadius) {
   // ==== unload meshes well outside the view ==== //
   std::unordered_set<int64_t> keep;
   for (const Chunk *c :
-       terrain.getChunks(viewerPos, viewRadius + UNLOAD_MARGIN_M)) {
+       terrain.getChunks(cameraPos, viewRadius + UNLOAD_MARGIN_M)) {
     keep.insert(packId(c->cx, c->cz));
   }
+
+  keep.insert(packId(playerChunk->cx, playerChunk->cz));
 
   for (auto it = chunkMeshes.begin(); it != chunkMeshes.end();
        /* no increment */) {
