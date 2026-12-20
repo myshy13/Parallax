@@ -50,10 +50,11 @@ add_executable(${name} ${sources})
 target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(${name} PRIVATE raylib)
 
+# Optimisation comes from the build type: Release adds -O3 (MSVC /O2), Debug adds none.
 if(MSVC)
-    target_compile_options(${name} PRIVATE /W4 /O2)
+    target_compile_options(${name} PRIVATE /W4)
 else()
-    target_compile_options(${name} PRIVATE -Wall -Wextra -O3)
+    target_compile_options(${name} PRIVATE -Wall -Wextra)
 endif()
 
 if(EMSCRIPTEN)
