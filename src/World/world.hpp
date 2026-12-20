@@ -56,7 +56,8 @@ public:
   // Everything the player can't walk through; built once, nothing here moves.
   const std::vector<OBB> &getColliders() const { return colliders; }
 
-  void update(float dt, Vector3 viewerPos, float viewRadius);
+  void update(float dt, Vector3 playerPos, Vector3 cameraPos,
+              float viewRadius);
   void draw();  // upload to renderer
 
   Vector3 getSunDirection() const;

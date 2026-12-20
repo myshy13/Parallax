@@ -35,6 +35,7 @@ private:
   std::unordered_map<int64_t, Chunk> cache;
 
   Triangle getTriangleAt(float x, float z) const;
+  const Chunk *getOrCreateChunk(int cx, int cz);
 
 public:
   Terrain(int64_t seed);
@@ -48,5 +49,6 @@ public:
   Vector3 getNormalAt(float x, float z) const;
   Vector3 getPosition(int64_t id) const;
   std::vector<const Chunk *> getChunks(Vector3 centre, float radius);
+  const Chunk *getChunkAt(float x, float z);  // x/z in metres; never null
   void update(Vector3 viewpointPos);
 };
