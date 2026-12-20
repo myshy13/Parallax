@@ -69,7 +69,7 @@ void Engine::frame() {
   // ==== update ==== //
   double start = GetTime();
   input.update();
-  Viewpoint view{};
+  Viewpoint view;
   if (input.pressed(Action::ToggleFreecam)) freecam = !freecam;
   if (cutscenes.active()) {
     if (input.pressed(Action::SkipCutscene)) {
@@ -79,7 +79,7 @@ void Engine::frame() {
     }
     view = cutscenes.getViewpoint().value_or(player.getViewpoint());
   } else {
-    // only update the player outside of a cutscene
+    // only update the player outside a cutscene
     player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
