@@ -11,7 +11,6 @@
 #include <array>
 #include <optional>
 #include <raylib.h>
-#include <raymath.h>
 
 // amount of items the player can carry
 constexpr int INVENTORY_SLOTS = 3;
@@ -47,7 +46,7 @@ private:
   bool grounded{false};  // calculate first frame
 
   AssetHandle playerTextureHandle;  // from assets
-  Model playerModel;
+  Model playerModel{};
 
   Renderer &renderer;  // reference to engine
   Input &input;
@@ -76,4 +75,6 @@ public:
 
   const Vector3 &getVel() const { return vel; };
   const Vector3 &getPosition() const { return transform.translation; }
+
+  [[nodiscard]] bool giveItem(Item item);
 };

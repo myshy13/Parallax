@@ -1,6 +1,7 @@
 #include "Camera/viewpoint.hpp"
 #include "Cutscene/cutscene.hpp"
 #include "Cutscene/scenes.hpp"
+#include "Items/items.hpp"
 #include "Objects/objects.hpp"
 #include <functional>
 #include <raylib.h>
@@ -45,6 +46,7 @@ Cutscene crashCutscene(const Viewpoint &eyes) {
                             {-5.0f, 0.0f},
                             1.0f,
                             BLACKOUT_TIME});  // x/z, yaw, time
+  cutscene.items.push_back({Item{ItemType::Tracker}, BLACKOUT_TIME});
 
   return cutscene;
 }

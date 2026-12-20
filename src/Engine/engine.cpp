@@ -11,6 +11,7 @@
 #include "Renderer/renderer.hpp"
 #include "World/world.hpp"
 #include <algorithm>
+#include <cassert>
 #include <optional>
 #include <raylib.h>
 
@@ -103,9 +104,14 @@ void Engine::frame() {
   for (const ObjectPose &p : cutscenes.getObjectPoses()) {
     world.setPose(p.object, p.pose);
   }
-  // after poses
+  // ==== cutscene objects and items ==== //
   for (const GroundPlacement &p : cutscenes.takeAfterPoses()) {
     world.placeOnGround(p.object, p.position, p.yaw);
+  }
+  for (const auto &[item, time] : cutscenes.takeDueItems()) {
+    // TODO: full-inventory rule when picking up exists (VISION.md); a bug until then
+    [[maybe_unused]] const bool given = player.giveItem(item);
+    assert(given);
   }
 
   // ==== upload ==== //
