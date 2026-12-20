@@ -216,6 +216,13 @@ void Player::update(float dt, float gravity, bool handleInput) {
       vel                   = savedVel;
     }
   }
+
+  // ==== hotbar ==== //
+  const std::optional<int> requestedSlot = input.getHotbarSlot();
+  if (handleInput && requestedSlot.has_value() && requestedSlot >= 0 &&
+      requestedSlot < INVENTORY_SLOTS) {
+    selectedSlot = *requestedSlot;
+  }
 }
 
 bool Player::giveItem(Item item) {
