@@ -115,7 +115,7 @@ void Engine::frame() {
   timings.submit = msSince(start);
 
   // ==== draw ==== //
-  renderer.flush(camera, timings, [this]() { debug.drawBoxes(); });
+  renderer.flush(camera, timings, [this]() { debug.drawBoxes(camera.position); });
 
   BeginDrawing();
   ClearBackground(BLACK);

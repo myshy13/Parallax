@@ -105,13 +105,13 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings,
       {0, 0}, 0.0f, WHITE);
 }
 
-void Debug::drawBoxes() {
+void Debug::drawBoxes(Vector3 cameraPos) {
   if (!enabled) return;
   // visual overlays
   constexpr Color LINES_COLOUR = WHITE;
   // Radius per metre of distance; about 1 px at the render resolution.
   constexpr float LINES_RADIUS_PER_METRE = 0.005f;
-  Vector3 viewPos                        = player.getViewpoint().position;
+  Vector3 viewPos                        = cameraPos;
 
   for (const OBB &o : world.getColliders()) {
     DrawOBB(o, LINES_COLOUR, viewPos, LINES_RADIUS_PER_METRE);
