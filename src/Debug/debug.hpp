@@ -29,6 +29,6 @@ public:
   Debug(const Player &player, const Input &input, const World &world);
   void drawOverlays(float dt, const FrameTimings &timings,
                     const Texture2D &shadowMap);
-  void drawBoxes();
+  void drawBoxes(Vector3 cameraPos);
   void update();
 };

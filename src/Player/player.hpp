@@ -3,19 +3,12 @@
 #include "Assets/assets.hpp"
 #include "Camera/viewpoint.hpp"
 #include "Input/input.hpp"
-#include "Items/items.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
 #include "World/world.hpp"
-#include <array>
-#include <optional>
 #include <raylib.h>
-
-// amount of items the player can carry
-constexpr int INVENTORY_SLOTS = 3;
-
-using Inventory = std::array<std::optional<Item>, INVENTORY_SLOTS>;
+#include <raymath.h>
 
 // Player handles movement and provides a viewpoint
 class Player {
@@ -48,7 +41,7 @@ private:
   bool grounded{false};  // calculate first frame
 
   AssetHandle playerTextureHandle;  // from assets
-  Model playerModel{};
+  Model playerModel;
 
   Renderer &renderer;  // reference to engine
   Input &input;
@@ -64,10 +57,6 @@ private:
   bool resolveCollisions();
   bool applyContact(Vector3 normal, float depth);
 
-  // ==== inventory ==== //
-  Inventory inventory;
-  int selectedSlot{0};  // slot = inventory index 0-2; players and UI see 1-3
-
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
   ~Player();
@@ -77,10 +66,4 @@ public:
 
   const Vector3 &getVel() const { return vel; };
   const Vector3 &getPosition() const { return transform.translation; }
-
-  int getSelectedSlot() const { return selectedSlot; }
-  std::optional<Item> getHeldItem() const { return inventory[selectedSlot]; }
-  const Inventory &getInventory() const { return inventory; }
-
-  [[nodiscard]] bool giveItem(Item item);
 };

@@ -16,36 +16,33 @@ Everything here is built on `feature/crash-site`; the PR comes at the end.
 
 ## Next: the inventory
 
-There is always a selected slot, and it holds whatever is in it (an empty slot = empty hands).
-
-**Slot numbering:** in code a slot is the inventory index, 0 to 2 (`selectedSlot`, `inventory[i]`). The player sees
-1 to 3. Anything shown on screen, debug overlay included, uses 1 to 3: add 1 only where the number is drawn.
+Selecting a slot holds its item. Slot 0 = nothing (empty hands), slots 1 to 3 = `inventory[0]` to `inventory[2]`.
 
 ### 1. Add a player inventory
 
-a. Done: `src/Items/items.hpp` with `ItemType`, `Item` and `ITEM_NAMES`.
+a. New header `src/Items/item.hpp`: `enum class ItemType { Tracker, Count };` and `struct Item { ItemType type; };`
+   (its own file, so other code can use items without including `Player`).
 
-b. Done: `Inventory` (`std::array<std::optional<Item>, INVENTORY_SLOTS>`) on `Player`, `INVENTORY_SLOTS` = 3.
+b. Add to `Player`: `std::array<std::optional<Item>, INVENTORY_SLOTS> inventory`, with `INVENTORY_SLOTS` a `constexpr` 3.
 
-c. Done: `int selectedSlot{0}`, so slot 1 is selected on waking.
+c. Add `int selectedSlot{0}` to `Player`, so the player wakes up empty-handed.
 
-d. Done: the crash cutscene hands the tracker over at `BLACKOUT_TIME` (`ItemHandout`, `Player::giveItem`), not the
-   constructor.
+d. In the `Player` constructor, put the tracker in `inventory[0]` (slot 1).
 
-e. `input_kbm.cpp` already matches: keys 1 to 9 give 0 to 8 (`key - KEY_ONE`). Key 0 means nothing.
+e. In `input_kbm.cpp`, make `newHotBarSlot` the number on the key: accept `KEY_ZERO` to `KEY_NINE` and subtract
+   `KEY_ZERO`. Today key 1 gives 0, and key 0 isn't read.
 
-f. In `Player::update`, read `input.getHotbarSlot()` and set `selectedSlot` if it is 0 to `INVENTORY_SLOTS - 1`.
-   Ignore anything else: keys 4 to 9 still send a number. Cutscenes skip `Player::update`, so they block switching.
+f. In `Player::update`, read `input.getHotbarSlot()` and set `selectedSlot` if it is 0 to `INVENTORY_SLOTS`. Ignore
+   anything else: keys 4 to 9 still send a number. Cutscenes skip `Player::update`, so they block switching for free.
 
 g. Gamepad: add `UpHotbarSlot` and `DownHotbarSlot` to `Action` (LB/RB, from sandboxNetwork, without the repeat
-   cooldown). `input_kbm.cpp` needs a `KEY_NULL` row for each. Wrap over `INVENTORY_SLOTS` positions, and add that
+   cooldown). `input_kbm.cpp` needs a `KEY_NULL` row for each. Wrap over `INVENTORY_SLOTS + 1` positions, and add that
    before the `%`, or stepping down from 0 goes negative.
 
-h. Done: `getHeldItem()` returns `inventory[selectedSlot]` (empty if the slot is).
+h. Add `std::optional<Item> getHeldItem() const`: nothing for slot 0, else `inventory[selectedSlot - 1]`. This is the
+   only place with the `- 1`.
 
-i. Debug overlay rows: the selected slot and each slot's item, numbered 1 to 3.
-
-**Check (debug overlay):** keys 1 to 3 select slots 1 to 3; 0 and 4 to 9 change nothing; LB/RB wrap 3 → 1 and 1 → 3.
+**Check:** print the held item. 1 gives the tracker; 0, 2 and 3 give nothing; 4 to 9 change nothing.
 
 ### 2. Draw the held item
 

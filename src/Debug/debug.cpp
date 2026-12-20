@@ -1,7 +1,5 @@
 #include "debug.hpp"
 #include "Input/inputState.hpp"
-#include "Items/items.hpp"
-#include "Player/player.hpp"
 #include "Raylib/collision.hpp"
 #include "frameTimings.hpp"
 #include <algorithm>
@@ -9,7 +7,6 @@
 #include <deque>
 #include <iomanip>
 #include <numeric>
-#include <optional>
 #include <raylib.h>
 #include <raymath.h>
 #include <rlgl.h>
@@ -96,14 +93,6 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings,
   drawText(TextFormat("World Day Phase: %.3f", world.getDayPhase()));
   drawText(TextFormat("World Day length: %.1f", world.getDayLength()));
   drawText(TextFormat("Current Time (24hrs): %s", worldTime.str().c_str()));
-  drawText("Inventory Slots:");
-  drawText(TextFormat(" Selected: %i", player.getSelectedSlot() + 1));
-  const Inventory &inventory = player.getInventory();
-  for (int i = 0; i < INVENTORY_SLOTS; i++) {
-    const std::optional<Item> &slot = inventory[i];
-    const char *name = slot.has_value() ? itemName(slot->type) : "-";
-    drawText(TextFormat(" Slot %i: %s", i + 1, name));
-  }
 
   // shadow map
   constexpr float SHADOW_MAP_DISPLAY_SIZE = 150;
@@ -116,13 +105,13 @@ void Debug::drawOverlays(float dt, const FrameTimings &timings,
       {0, 0}, 0.0f, WHITE);
 }
 
-void Debug::drawBoxes() {
+void Debug::drawBoxes(Vector3 cameraPos) {
   if (!enabled) return;
   // visual overlays
   constexpr Color LINES_COLOUR = WHITE;
   // Radius per metre of distance; about 1 px at the render resolution.
   constexpr float LINES_RADIUS_PER_METRE = 0.005f;
-  Vector3 viewPos                        = player.getViewpoint().position;
+  Vector3 viewPos                        = cameraPos;
 
   for (const OBB &o : world.getColliders()) {
     DrawOBB(o, LINES_COLOUR, viewPos, LINES_RADIUS_PER_METRE);

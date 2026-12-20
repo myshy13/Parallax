@@ -19,15 +19,10 @@ public:
     return std::exchange(afterPoses, {});
   }
 
-  std::vector<ItemHandout> takeDueItems() {
-    return std::exchange(dueItems, {});
-  }
-
 private:
   float time{0.0f};
   std::optional<Cutscene> current;
   std::vector<GroundPlacement> afterPoses{};
-  std::vector<ItemHandout> dueItems{};
 
   void finish();
 };
