@@ -2,13 +2,13 @@
 #include "Assets/assets.hpp"
 #include "Input/input.hpp"
 #include "Input/inputState.hpp"
+#include "Items/items.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
 #include "World/world.hpp"
 #include <algorithm>
 #include <cmath>
-#include <cstddef>
 #include <raylib.h>
 #include <raymath.h>
 
@@ -216,4 +216,20 @@ void Player::update(float dt, float gravity, bool handleInput) {
       vel                   = savedVel;
     }
   }
+
+  // ==== hotbar ==== //
+  const std::optional<int> requestedSlot = input.getHotbarSlot();
+  if (handleInput && requestedSlot.has_value() && requestedSlot >= 0 &&
+      requestedSlot < INVENTORY_SLOTS) {
+    selectedSlot = *requestedSlot;
+  }
+}
+
+bool Player::giveItem(Item item) {
+  for (std::optional<Item> &slot : inventory) {
+    if (slot.has_value()) continue;
+    slot = item;
+    return true;
+  }
+  return false;
 }
