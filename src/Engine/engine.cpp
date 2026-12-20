@@ -11,7 +11,6 @@
 #include "Renderer/renderer.hpp"
 #include "World/world.hpp"
 #include <algorithm>
-#include <cassert>
 #include <optional>
 #include <raylib.h>
 
@@ -70,7 +69,7 @@ void Engine::frame() {
   // ==== update ==== //
   double start = GetTime();
   input.update();
-  Viewpoint view;
+  Viewpoint view{};
   if (input.pressed(Action::ToggleFreecam)) freecam = !freecam;
   if (cutscenes.active()) {
     if (input.pressed(Action::SkipCutscene)) {
@@ -80,7 +79,7 @@ void Engine::frame() {
     }
     view = cutscenes.getViewpoint().value_or(player.getViewpoint());
   } else {
-    // only update the player outside a cutscene
+    // only update the player outside of a cutscene
     player.update(dt, world.getGravity(), !freecam);
     view = player.getViewpoint();
   }
@@ -104,14 +103,9 @@ void Engine::frame() {
   for (const ObjectPose &p : cutscenes.getObjectPoses()) {
     world.setPose(p.object, p.pose);
   }
-  // ==== cutscene objects and items ==== //
+  // after poses
   for (const GroundPlacement &p : cutscenes.takeAfterPoses()) {
     world.placeOnGround(p.object, p.position, p.yaw);
-  }
-  for (const auto &[item, time] : cutscenes.takeDueItems()) {
-    // TODO: full-inventory rule when picking up exists (VISION.md); a bug until then
-    [[maybe_unused]] const bool given = player.giveItem(item);
-    assert(given);
   }
 
   // ==== upload ==== //

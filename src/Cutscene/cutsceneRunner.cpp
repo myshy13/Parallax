@@ -20,19 +20,10 @@ void CutsceneRunner::update(float dt) {
     finish();
     return;
   }
-  // one loop, two jobs: erase due placements and move them into afterPoses
+  // one loop, two jobs: erases and move due placements into afterPoses
   std::erase_if(current->after, [this](const GroundPlacement &placement) {
     if (time >= placement.time) {
       afterPoses.push_back(placement);
-      return true;
-    }
-    return false;
-  });
-
-  // one loop, two jobs: erase due items and move them into dueItems
-  std::erase_if(current->items, [this](const ItemHandout &item) {
-    if (time >= item.time) {
-      dueItems.push_back(item);
       return true;
     }
     return false;
@@ -60,6 +51,5 @@ void CutsceneRunner::finish() {
   if (!current.has_value()) return;
   afterPoses.insert(afterPoses.end(), current->after.begin(),
                     current->after.end());
-  dueItems.insert(dueItems.end(), current->items.begin(), current->items.end());
   current.reset();
 }
