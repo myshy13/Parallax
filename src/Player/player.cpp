@@ -19,8 +19,10 @@
 #include <raymath.h>
 
 constexpr const char *NEEDLE_MODEL_PATH = "assets/models/needle.glb";
-// metres from the tracker's origin to the screen's centre, 1 mm above the glass
-constexpr Vector3 SCREEN_OFFSET = {0.f, 0.0235f, -0.09f};
+// tracker's origin to just above its screen's centre, before the item's scale
+constexpr Vector3 SCREEN_OFFSET = {0.0f, 0.0157f, -0.06f};
+// needle size relative to the tracker's, so it still fits the screen when turned
+constexpr float NEEDLE_SCALE = 2.0f / 3.0f;
 
 Player::Player(Renderer &renderer, Assets &assets, Input &input,
                const World &world)
@@ -189,11 +191,13 @@ void Player::draw() {
           eyes.rotation,
           QuaternionFromAxisAngle({0.0f, 1.0f, 0.0f}, getShipDirection()));
       Vector3 needlePosition =
-          eyes.position + Vector3RotateByQuaternion(
-                              spec.handOffset + SCREEN_OFFSET, eyes.rotation);
+          eyes.position +
+          Vector3RotateByQuaternion(
+              spec.handOffset + SCREEN_OFFSET * spec.scale, eyes.rotation);
 
-      Matrix needleMat =
-          poseMatrix(Vector3One(), Viewpoint{needlePosition, needleRotation});
+      float needleScale = spec.scale * NEEDLE_SCALE;
+      Matrix needleMat  = poseMatrix({needleScale, needleScale, needleScale},
+                                     Viewpoint{needlePosition, needleRotation});
       for (int i = 0; i < needleModel.meshCount; i++) {
         renderer.submit(DrawCommand{
             &needleModel.meshes[i],

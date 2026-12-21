@@ -10,4 +10,4 @@ compile_commands.json
 context.md
 
 # blender autosaves
-.blend1
+*.blend1
