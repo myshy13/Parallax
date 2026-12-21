@@ -27,13 +27,13 @@ constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
 constexpr float SHIP_SINK_DEPTH = 0.3f;
 
 Viewpoint World::placeShipOnTerrain() const {
-  Vector2 shipPosition =
+  Vector2 shipGroundPos =
       hashShipPosition(seed);  // y equates to z in a 3d context
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
   Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
   Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
   Matrix footprint = scale * crashTilt * yaw *
-                     MatrixTranslate(shipPosition.x, 0, shipPosition.y);
+                     MatrixTranslate(shipGroundPos.x, 0, shipGroundPos.y);
 
   // Hull bottom corners in order round the box, so 0-2 and 1-3 are diagonals.
   Vector3 lo         = SHIP_HULL_BOUNDS.min;
@@ -68,11 +68,11 @@ Viewpoint World::placeShipOnTerrain() const {
   }
 
   float shipY =
-      planeYAt(shipPosition.x, shipPosition.y) - maxGap - SHIP_SINK_DEPTH;
+      planeYAt(shipGroundPos.x, shipGroundPos.y) - maxGap - SHIP_SINK_DEPTH;
   Matrix groundTilt =
       QuaternionToMatrix(QuaternionFromVector3ToVector3({0, 1, 0}, normal));
 
-  return Viewpoint{{shipPosition.x, shipY, shipPosition.y},
+  return Viewpoint{{shipGroundPos.x, shipY, shipGroundPos.y},
                    QuaternionFromMatrix(crashTilt * yaw * groundTilt)};
 }
 
@@ -87,6 +87,7 @@ World::World(Renderer &renderer)
   groundMaterial.shader                           = renderer.getGroundShader();
 
   Viewpoint shipPose = placeShipOnTerrain();
+  shipPosition       = shipPose.position;
   objects.setRest(ObjectId::Ship, shipPose);
   Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //

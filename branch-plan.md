@@ -157,10 +157,12 @@ anything inside it is always in shade. If it clips through the near view, move i
 
 ## The tracker and the buried ship (GOAL.md Stage 2, step 9)
 
-### 3. The tracker leads to the ship (still on `feature/inventory`)
+### 3. The tracker leads to the ship (its own branch: `feature/tracker`, from `main`, after the inventory PR is merged)
 
 GOAL.md says how it shows the way is decided in play. First version: a needle on the tracker that turns to point at the
 ship. It needs no HUD or text.
+
+Done (3a to 3c, `1368070`, `49cd1ef` and `9c56b1e`), play-checked 2026-12-22. What's left is its PR.
 
 #### 3a. The ship's position
 
@@ -184,7 +186,7 @@ matches the direction the needle turns in 3c. If the needle points the mirror wa
 
 #### 3c. The needle
 
-- Model a thin needle in Blender, pointing along +Y, origin at its pivot. Export as `assets/models/tracker_needle.glb`
+- Model a thin needle in Blender, pointing along +Y, origin at its pivot. Export as `assets/models/needle.glb`
   (same settings as 2a).
 - Load it on `Player` with `loadModelWithShader` (like 2d), free it in the destructor.
 - When the held item is the tracker, draw the needle with the tracker's pose turned by the angle **in the tracker's own
@@ -197,9 +199,9 @@ Shortcut, said plainly: the needle is tracker-only code in `Player::draw`. If a 
 that's when it gets its own row of data instead.
 
 Check: the seed changes every run (`srand(time(NULL))` in `main.cpp`). Over several runs, walk following only the
-needle and reach the ship each time. Then commit, and open the inventory PR (section 5).
+needle and reach the ship each time. Then commit, and open its PR.
 
-### 4. The buried ship (its own branch: `feature/buried-ship`, from `main`, after the inventory PR is merged)
+### 4. The buried ship (its own branch: `feature/buried-ship`, from `main`, after the tracker PR is merged)
 
 a. Sink the wreck deeper: `SHIP_SINK_DEPTH` in `world.cpp` (now 0.3 m). The colliders use the same matrix, so they
 follow.
@@ -212,9 +214,9 @@ b. Keep enough showing above the dust to recognise it from close by, on slopes t
 
 a. Remove or keep the "(temp)" debug rows: your call, but decide before the PR.
 
-b. Play from the start: crash, wake, the tracker in slot 1, follow it to the ship.
+b. Play from the start: crash, wake, the tracker in slot 1, held and lit.
 
-c. Open the PR (`gh pr create`, or `/pr` with Claude). **Never `git merge` into `main` by hand**: that's how the
+c. The PR is open (#25). **Never `git merge` into `main` by hand**: that's how the
 inventory ended up on `main` by mistake on 2026-12-20. Every branch reaches `main` through a PR, merged with
 `gh pr merge --merge`.
 
@@ -222,7 +224,7 @@ inventory ended up on `main` by mistake on 2026-12-20. Every branch reaches `mai
 
 In this order:
 
-1. **`feature/buried-ship`** (step 4 above).
+1. **`feature/tracker`** (step 3 above), then **`feature/buried-ship`** (step 4 above).
 2. **The rest of GOAL.md Stage 2, step 7 (events):** only the fade exists. Letterbox bars, camera shake and a line of
    on-screen text were never built. Decide which the crash cutscene really needs; GOAL lists them, so either build
    them or take them out of GOAL.md on purpose.
