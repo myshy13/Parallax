@@ -203,7 +203,7 @@ needle and reach the ship each time. Then commit, and open its PR.
 
 ### 4. The buried ship (its own branch: `feature/buried-ship`, from `main`, after the tracker PR is merged)
 
-a. Sink the wreck deeper: `SHIP_SINK_DEPTH` in `world.cpp` (now 0.3 m). The colliders use the same matrix, so they
+a. Sink the wreck deeper: `SHIP_SINK_DEPTH` in `world.cpp` (was 0.3 m, now 0.8 m). The colliders use the same matrix, so they
 follow.
 
 b. Keep enough showing above the dust to recognise it from close by, on slopes too.
