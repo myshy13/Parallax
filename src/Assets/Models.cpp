@@ -1,5 +1,3 @@
-#pragma once
-
 #include "Models.hpp"
 #include "Lighting/light.hpp"
 #include <cmath>
