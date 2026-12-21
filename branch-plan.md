@@ -162,6 +162,8 @@ anything inside it is always in shade. If it clips through the near view, move i
 GOAL.md says how it shows the way is decided in play. First version: a needle on the tracker that turns to point at the
 ship. It needs no HUD or text.
 
+Done (3a to 3c, `1368070` and `49cd1ef`), play-checked 2026-12-22. What's left is its PR.
+
 #### 3a. The ship's position
 
 `World` places the ship in its constructor (`placeShipOnTerrain()` in `world.cpp`) but doesn't keep the result. Keep
@@ -184,7 +186,7 @@ matches the direction the needle turns in 3c. If the needle points the mirror wa
 
 #### 3c. The needle
 
-- Model a thin needle in Blender, pointing along +Y, origin at its pivot. Export as `assets/models/tracker_needle.glb`
+- Model a thin needle in Blender, pointing along +Y, origin at its pivot. Export as `assets/models/needle.glb`
   (same settings as 2a).
 - Load it on `Player` with `loadModelWithShader` (like 2d), free it in the destructor.
 - When the held item is the tracker, draw the needle with the tracker's pose turned by the angle **in the tracker's own
