@@ -24,7 +24,7 @@ constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
                                              {1.97f, 2.37f, -2.33f}};
 constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
-constexpr float SHIP_SINK_DEPTH = 0.3f;
+constexpr float SHIP_SINK_DEPTH = 0.8f;
 
 Viewpoint World::placeShipOnTerrain() const {
   Vector2 shipGroundPos =
