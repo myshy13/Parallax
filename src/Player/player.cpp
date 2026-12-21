@@ -189,7 +189,7 @@ void Player::draw() {
       // Spin on the screen first, then tilt with the tracker.
       Quaternion needleRotation = QuaternionMultiply(
           eyes.rotation,
-          QuaternionFromAxisAngle({0.0f, 1.0f, 0.0f}, getShipDirection()));
+          QuaternionFromAxisAngle({0.0f, 1.0f, 0.0f}, getShipAngle()));
       Vector3 needlePosition =
           eyes.position +
           Vector3RotateByQuaternion(
@@ -304,16 +304,16 @@ void Player::update(float dt, float gravity, bool handleInput) {
 
 bool Player::giveItem(Item item) {
   for (std::optional<Item> &slot : inventory) {
-    if (slot) continue;
+    if (slot.has_value()) continue;
     slot = item;
     return true;
   }
   return false;
 }
 
-float Player::getShipDirection() const {
-  Vector3 toShip  = {world.getShipPosition() - transform.translation};
-  toShip.y        = 0;
+float Player::getShipAngle() const {
+  Vector3 toShip  = world.getShipPosition() - transform.translation;
+  toShip.y        = 0.0f;
   Vector3 forward = Vector3RotateByQuaternion(FORWARD, transform.rotation);
   return atan2f(forward.z * toShip.x - forward.x * toShip.z,
                 forward.x * toShip.x + forward.z * toShip.z);

@@ -162,7 +162,7 @@ anything inside it is always in shade. If it clips through the near view, move i
 GOAL.md says how it shows the way is decided in play. First version: a needle on the tracker that turns to point at the
 ship. It needs no HUD or text.
 
-Done (3a to 3c, `1368070` and `49cd1ef`), play-checked 2026-12-22. What's left is its PR.
+Done (3a to 3c, `1368070`, `49cd1ef` and `9c56b1e`), play-checked 2026-12-22. What's left is its PR.
 
 #### 3a. The ship's position
 
