@@ -1,8 +1,11 @@
 #include "player.hpp"
+
+#include "Assets/Models.hpp"
 #include "Assets/assets.hpp"
 #include "Input/input.hpp"
 #include "Input/inputState.hpp"
 #include "Items/items.hpp"
+#include "Objects/objects.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
@@ -30,11 +33,21 @@ Player::Player(Renderer &renderer, Assets &assets, Input &input,
   transform.translation.y =
       terrain.getHeightAt(transform.translation.x, transform.translation.z);
   grounded = resolveCollisions();
+
+  for (std::size_t i = 0; i < static_cast<std::size_t>(ItemType::Count); i++) {
+    itemModels[i] =
+        loadModelWithShader(ITEM_SPECS[i].modelPath, renderer.getShader());
+  }
 }
 
-// Frees the mesh and maps only; the shader and texture belong to Renderer and
+// Frees player owned items only; the shader and texture belong to Renderer and
 // Assets.
-Player::~Player() { UnloadModel(playerModel); }
+Player::~Player() {
+  UnloadModel(playerModel);
+  for (std::size_t i = 0; i < static_cast<std::size_t>(ItemType::Count); i++) {
+    unloadModelAndTextures(itemModels[i]);
+  }
+}
 
 Vector3 Player::getBodyCentre() const {
   return Vector3Add(transform.translation, {0.0f, transform.scale.y / 2, 0.0f});
@@ -136,6 +149,24 @@ void Player::draw() {
   Matrix transformMatrix = scale * rotation * translation;
   renderer.submit(DrawCommand{&playerModel.meshes[0], &playerModel.materials[0],
                               transformMatrix});
+
+  // ==== inventory ==== //
+  std::optional<Item> held = getHeldItem();
+  if (held.has_value()) {
+    const ItemSpec &spec = itemSpec(held->type);
+    const Model &model   = itemModels[static_cast<std::size_t>(held->type)];
+
+    Viewpoint eyes       = getViewpoint();
+    Vector3 itemPosition = eyes.position + Vector3RotateByQuaternion(
+                                               spec.handOffset, eyes.rotation);
+
+    Matrix mat = poseMatrix({spec.scale, spec.scale, spec.scale},
+                            Viewpoint{itemPosition, eyes.rotation});
+    for (int i = 0; i < model.meshCount; i++) {
+      renderer.submit(DrawCommand{
+          &model.meshes[i], &model.materials[model.meshMaterial[i]], mat});
+    }
+  }
 }
 
 Viewpoint Player::getViewpoint() const {

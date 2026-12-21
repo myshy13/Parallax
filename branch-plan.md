@@ -24,20 +24,21 @@ b. Done: `Inventory` (`std::array<std::optional<Item>, INVENTORY_SLOTS>`) on `Pl
 c. Done: `int selectedSlot{0}`, so slot 1 is selected on waking.
 
 d. Done: the crash cutscene hands the tracker over at `BLACKOUT_TIME` (`ItemHandout`, `Player::giveItem`), not the
-   constructor.
+constructor.
 
 e. `input_kbm.cpp` already matches: keys 1 to 9 give 0 to 8 (`key - KEY_ONE`). Key 0 means nothing.
 
 f. Done (`9d6a051`): number keys 1 to 3 select a slot, only when `handleInput` is true.
 
 g. Done but **not tested** (`24fe275`): `NextHotbarSlot` (RB) and `PreviousHotbarSlot` (LB), wrapping. To test, you
-   need a controller and a build with the gamepad backend, because `CMakeLists.txt` compiles either `input_kbm.cpp` or
-   `input_gamepad.cpp`, never both:
-   - CLion: Settings › Build, Execution, Deployment › CMake › `+`. Name it `Debug-Gamepad`, build type Debug,
-     CMake options `-DUSE_GAMEPAD_INPUT=ON`. Pick it in the toolbar's profile dropdown and run.
-   - Open the debug overlay with D-pad down. Expect: RB 1 → 2 → 3 → 1; LB 1 → 3 → 2 → 1; holding a bumper moves one
-     slot only; nothing changes in freecam or during the cutscene.
-   - If nothing happens at all, check the controller is seen: raylib prints `GAMEPAD` lines in the console at start.
+need a controller and a build with the gamepad backend, because `CMakeLists.txt` compiles either `input_kbm.cpp` or
+`input_gamepad.cpp`, never both:
+
+- CLion: Settings › Build, Execution, Deployment › CMake › `+`. Name it `Debug-Gamepad`, build type Debug,
+  CMake options `-DUSE_GAMEPAD_INPUT=ON`. Pick it in the toolbar's profile dropdown and run.
+- Open the debug overlay with D-pad down. Expect: RB 1 → 2 → 3 → 1; LB 1 → 3 → 2 → 1; holding a bumper moves one
+  slot only; nothing changes in freecam or during the cutscene.
+- If nothing happens at all, check the controller is seen: raylib prints `GAMEPAD` lines in the console at start.
 
 h. Done: `getHeldItem()` returns `inventory[selectedSlot]` (empty if the slot is).
 
@@ -101,7 +102,8 @@ own; unloading it breaks every other untextured model, which is why the loop ski
 
 Also convert each material's base colour here. A `.glb` stores Base Color as linear, raylib copies it unchanged into the
 albedo map's `color`, and `shader.fs` treats that as sRGB and darkens it a second time (`pow(colDiffuse, GAMMA)`). So in
-the loader, raise r, g and b (as 0 to 1, not alpha) to `1 / GAMMA` before storing them back. Tricky: only Base Color, not
+the loader, raise r, g and b (as 0 to 1, not alpha) to `1 / GAMMA` before storing them back. Tricky: only Base Color,
+not
 the texture, which is already sRGB. White stays white, so the ship and parachutes don't change.
 
 Check: the ship and both parachutes look exactly as before. Commit this on its own ("Share model loading between
@@ -195,7 +197,7 @@ needle and reach the ship each time. Then commit, and open the inventory PR (sec
 ### 4. The buried ship (its own branch: `feature/buried-ship`, from `main`, after the inventory PR is merged)
 
 a. Sink the wreck deeper: `SHIP_SINK_DEPTH` in `world.cpp` (now 0.3 m). The colliders use the same matrix, so they
-   follow.
+follow.
 
 b. Keep enough showing above the dust to recognise it from close by, on slopes too.
 
@@ -208,8 +210,8 @@ a. Remove or keep the "(temp)" debug rows: your call, but decide before the PR.
 b. Play from the start: crash, wake, the tracker in slot 1, follow it to the ship.
 
 c. Open the PR (`gh pr create`, or `/pr` with Claude). **Never `git merge` into `main` by hand**: that's how the
-   inventory ended up on `main` by mistake on 2026-12-20. Every branch reaches `main` through a PR, merged with
-   `gh pr merge --merge`.
+inventory ended up on `main` by mistake on 2026-12-20. Every branch reaches `main` through a PR, merged with
+`gh pr merge --merge`.
 
 ## After `feature/inventory`
 
@@ -220,11 +222,11 @@ In this order:
    on-screen text were never built. Decide which the crash cutscene really needs; GOAL lists them, so either build
    them or take them out of GOAL.md on purpose.
 3. **Stage 2, step 10, polish**, including the open fixes in `context.md`. The ones you can do alone:
-   - `engine.cpp`: include `<cmath>`; name the `0.95f` view-radius smoothing constant.
-   - `auto` in `world.cpp`, `terrain.cpp`, `Lighting.cpp`, `collision.hpp`; missing final newlines in `objects.hpp` and
-     `engine.hpp`.
-   - `placeShipOnTerrain` repeats the ship's scale that `SPECS` in `objects.cpp` already holds.
-   - `CutsceneRunner::start` should assert every track has keys.
+    - `engine.cpp`: include `<cmath>`; name the `0.95f` view-radius smoothing constant.
+    - `auto` in `world.cpp`, `terrain.cpp`, `Lighting.cpp`, `collision.hpp`; missing final newlines in `objects.hpp` and
+      `engine.hpp`.
+    - `placeShipOnTerrain` repeats the ship's scale that `SPECS` in `objects.cpp` already holds.
+    - `CutsceneRunner::start` should assert every track has keys.
 4. **Recheck `bugs.md` (the player's body showing in cutscenes).** Until 2026-12-20 CLion's run configuration
    launched an old Release build (`build/parallax`) instead of the one it had just built, which may explain a fix that
    "didn't work". Run the Debug build now and see if it still happens.
