@@ -129,8 +129,9 @@ inline Vector2 hashCloudOrigin(uint32_t seed) {
 // ==== ship position ==== //
 constexpr uint32_t SHIP_STREAM_ANGLE    = 0x510e527fu;
 constexpr uint32_t SHIP_STREAM_DISTANCE = 0x9b05688bu;
-constexpr float MIN_SHIP_DISTANCE_M     = 200.0f;  // past the fog at spawn
-constexpr float SHIP_DISTANCE_RANGE_M   = 100.0f;  // 200 to 300 m away
+// TEMP REMOVE BEFORE BRANCH FINISHES
+constexpr float MIN_SHIP_DISTANCE_M     = 10.0f;  // past the fog at spawn
+constexpr float SHIP_DISTANCE_RANGE_M   = 5.0f;  // 200 to 300 m away
 
 // Where the wreck lies (x, z), on the -X side: the game starts with the sun at +X.
 inline Vector2 hashShipPosition(uint32_t seed) {
