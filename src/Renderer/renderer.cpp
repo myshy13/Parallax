@@ -110,7 +110,7 @@ void Renderer::flush(Camera3D &camera, FrameTimings &timings,
   for (const DrawCommand &command : queue) {
     if (!command.mesh || !command.material) continue;
 
-    addToBatches(shadowBatches, command);
+    if (command.castsShadow) addToBatches(shadowBatches, command);
 
     // without vertices on the CPU there is no box to test, so draw it anyway
     const Mesh &mesh = *command.mesh;

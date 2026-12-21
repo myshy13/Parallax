@@ -11,6 +11,7 @@ struct DrawCommand {
   const Mesh *mesh;
   const Material *material;  // shader + uniforms/textures
   Matrix transform;
+  bool castsShadow = true;
 };
 
 struct Batch {

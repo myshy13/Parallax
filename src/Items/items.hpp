@@ -14,7 +14,7 @@ struct ItemSpec {
   const char *name;
   const char *modelPath;
   float scale;
-  Vector3 handOffset;  // from the eyes; z past -0.4 clears the body's shadow
+  Vector3 handOffset;  // metres from the eyes: +X right, +Y up, -Z forward
 };
 
 // one spec per ItemType, in the same order

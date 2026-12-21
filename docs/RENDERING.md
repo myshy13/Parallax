@@ -94,7 +94,7 @@ Distant ground and the ship fade into the sky's horizon colour, so chunks load i
 
 ## Shadows
 
-The sun (light 0) casts shadows through one shadow map that follows the player. Only the sun is shadowed; ambient and any other light are not.
+The sun (light 0) casts shadows through one shadow map that follows the player. Only the sun is shadowed; ambient and any other light are not. A `DrawCommand` with `castsShadow` false is left out of the map (the player's body and held item).
 
 - **Depth pass:** `Renderer::shadowMap()` runs in `flush()` after the batches are built and before `BeginTextureMode(target)` (texture modes don't nest: `EndTextureMode` always returns to the screen). It draws every mesh that `inView(lightVP, ...)` finds inside the map (and any without a cached box) with `DrawMesh` and `depthShader` (`assets/shaders/glsl*/depth/`, position only), from an orthographic camera at `centre + sun->dir * 2R` looking at `centre`. It is skipped while the sun is below the horizon.
 - **Size:** `SHADOW_RADIUS_M` (20 m, in `shadowMap()`) is the map's half-width; `SHADOW_MAP_SIZE` (`renderer.hpp`) is 4096 native and 2048 web. Texels are about 1 cm native and 2 cm web. The near and far planes sit just around the radius (`distance ± R`), so the depth range equals the map's width: one texel of depth is `1 / SHADOW_MAP_SIZE`.

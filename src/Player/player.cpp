@@ -150,8 +150,9 @@ void Player::draw() {
   Vector3 centre         = getBodyCentre();
   Matrix translation     = MatrixTranslate(centre.x, centre.y, centre.z);
   Matrix transformMatrix = scale * rotation * translation;
+  // No shadow: looking down swings the held item inside the body box.
   renderer.submit(DrawCommand{&playerModel.meshes[0], &playerModel.materials[0],
-                              transformMatrix});
+                              transformMatrix, false});
 
   // ==== inventory ==== //
   std::optional<Item> held = getHeldItem();
@@ -165,9 +166,11 @@ void Player::draw() {
 
     Matrix mat = poseMatrix({spec.scale, spec.scale, spec.scale},
                             Viewpoint{itemPosition, eyes.rotation});
+    // No shadow either, or it would float on the ground without a body.
     for (int i = 0; i < model.meshCount; i++) {
-      renderer.submit(DrawCommand{
-          &model.meshes[i], &model.materials[model.meshMaterial[i]], mat});
+      renderer.submit(DrawCommand{&model.meshes[i],
+                                  &model.materials[model.meshMaterial[i]], mat,
+                                  false});
     }
   }
 }
