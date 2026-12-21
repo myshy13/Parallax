@@ -8,3 +8,6 @@ build-web/
 compile_commands.json
 
 context.md
+
+# blender autosaves
+.blend1
