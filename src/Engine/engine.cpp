@@ -109,9 +109,9 @@ void Engine::frame() {
   for (const GroundPlacement &p : cutscenes.takeAfterPoses()) {
     world.placeOnGround(p.object, p.position, p.yaw);
   }
-  for (const auto &[item, time] : cutscenes.takeDueItems()) {
+  for (const ItemHandout &handout : cutscenes.takeDueItems()) {
     // TODO: full-inventory rule when picking up exists (VISION.md); a bug until then
-    [[maybe_unused]] const bool given = player.giveItem(item);
+    [[maybe_unused]] const bool given = player.giveItem(handout.item);
     assert(given);
   }
 

@@ -2,14 +2,12 @@
 
 #include "Assets/Models.hpp"
 #include "Camera/viewpoint.hpp"
-#include "Items/items.hpp"
 #include "Renderer/renderer.hpp"
 #include <cstddef>
 #include <iterator>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
-#include <rlgl.h>
 
 struct ObjectSpec {
   const char *path;
@@ -36,7 +34,7 @@ Matrix poseMatrix(Vector3 scale, const Viewpoint &pose) {
 Objects::Objects(Shader shader) {
   int count = static_cast<int>(std::size(SPECS));
   for (int i = 0; i < count; i++) {
-    const ObjectSpec spec = SPECS[i];
+    const ObjectSpec &spec = SPECS[i];
 
     objects[i].model = loadModelWithShader(spec.path, shader);
     objects[i].scale = spec.scale;

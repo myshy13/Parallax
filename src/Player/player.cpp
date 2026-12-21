@@ -2,6 +2,7 @@
 
 #include "Assets/Models.hpp"
 #include "Assets/assets.hpp"
+#include "Camera/viewpoint.hpp"
 #include "Input/input.hpp"
 #include "Input/inputState.hpp"
 #include "Items/items.hpp"
@@ -12,6 +13,8 @@
 #include "World/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
 

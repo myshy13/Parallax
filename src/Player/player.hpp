@@ -9,6 +9,7 @@
 #include "Terrain/terrain.hpp"
 #include "World/world.hpp"
 #include <array>
+#include <cstddef>
 #include <optional>
 #include <raylib.h>
 
