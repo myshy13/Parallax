@@ -14,12 +14,12 @@ struct ItemSpec {
   const char *name;
   const char *modelPath;
   float scale;
-  Vector3 handOffset;
+  Vector3 handOffset;  // from the eyes; z past -0.4 clears the body's shadow
 };
 
 // one spec per ItemType, in the same order
 constexpr ItemSpec ITEM_SPECS[] = {
-    {"Tracker", "assets/models/tracker.glb", 1.5f, {0.12f, -0.25f, -0.25f}}};
+    {"Tracker", "assets/models/tracker.glb", 1.5f, {0.2f, -0.3f, -0.45f}}};
 static_assert(std::size(ITEM_SPECS) ==
                   static_cast<std::size_t>(ItemType::Count),
               "every ItemType needs a SPEC");
