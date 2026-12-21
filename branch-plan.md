@@ -17,7 +17,7 @@ There is always a selected slot, and it holds whatever is in it (an empty slot =
 
 All done except one test (g).
 
-a. Done: `src/Items/items.hpp` with `ItemType`, `Item` and `ITEM_NAMES`.
+a. Done: `src/Items/items.hpp` with `ItemType`, `Item` and `ITEM_NAMES` (now `ITEM_SPECS`, step 2b).
 
 b. Done: `Inventory` (`std::array<std::optional<Item>, INVENTORY_SLOTS>`) on `Player`, `INVENTORY_SLOTS` = 3.
 
@@ -45,6 +45,11 @@ h. Done: `getHeldItem()` returns `inventory[selectedSlot]` (empty if the slot is
 i. Done (`9b0c24a`): debug overlay rows for the selected slot and each slot's item, numbered 1 to 3.
 
 ### 2. Draw the held item
+
+Built (2a to 2e, `55432f8` and the fixes after it). Now `ITEM_SPECS` has scale 1.5 and offset `{0.2, -0.3, -0.45}`; the
+numbers below are the starting points. The files are `Models.hpp` and `Models.cpp`. The body
+and the held item cast no shadow (`DrawCommand::castsShadow`), so 2f's 0.45 m rule no longer applies. The cost: the
+player has no shadow on the ground.
 
 Goal: when the selected slot holds the tracker, a small tracker model floats in the lower right of the view and moves
 with the camera. Empty slot: nothing. Cutscene: nothing (Engine already skips `player.draw()` during one).
