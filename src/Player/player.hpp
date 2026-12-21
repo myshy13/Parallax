@@ -70,6 +70,7 @@ private:
   int selectedSlot{0};  // slot = inventory index 0-2; players and UI see 1-3
 
   std::array<Model, static_cast<std::size_t>(ItemType::Count)> itemModels{};
+  Model needleModel{}; // used for the tracker
 
 public:
   Player(Renderer &renderer, Assets &assets, Input &input, const World &world);
@@ -91,4 +92,6 @@ public:
   const Inventory &getInventory() const { return inventory; }
 
   [[nodiscard]] bool giveItem(Item item);
+
+  float getShipDirection() const;
 };

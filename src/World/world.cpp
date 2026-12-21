@@ -87,6 +87,7 @@ World::World(Renderer &renderer)
   groundMaterial.shader                           = renderer.getGroundShader();
 
   Viewpoint shipPose = placeShipOnTerrain();
+  shipPosition = shipPose.position;
   objects.setRest(ObjectId::Ship, shipPose);
   Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //

@@ -18,6 +18,10 @@
 #include <raylib.h>
 #include <raymath.h>
 
+constexpr const char *NEEDLE_MODEL_PATH = "assets/models/needle.glb";
+// metres from the tracker's origin to the screen's centre, 1 mm above the glass
+constexpr Vector3 SCREEN_OFFSET = {0.f, 0.0235f, -0.09f};
+
 Player::Player(Renderer &renderer, Assets &assets, Input &input,
                const World &world)
     : playerTextureHandle(assets.loadAsset("assets/textures/player.png")),
@@ -41,12 +45,16 @@ Player::Player(Renderer &renderer, Assets &assets, Input &input,
     itemModels[i] =
         loadModelWithShader(ITEM_SPECS[i].modelPath, renderer.getShader());
   }
+
+  needleModel = loadModelWithShader(NEEDLE_MODEL_PATH, renderer.getShader());
 }
 
 // Frees player owned items only; the shader and texture belong to Renderer and
 // Assets.
 Player::~Player() {
   UnloadModel(playerModel);
+
+  unloadModelAndTextures(needleModel);
   for (std::size_t i = 0; i < static_cast<std::size_t>(ItemType::Count); i++) {
     unloadModelAndTextures(itemModels[i]);
   }
@@ -154,13 +162,14 @@ void Player::draw() {
   renderer.submit(DrawCommand{&playerModel.meshes[0], &playerModel.materials[0],
                               transformMatrix, false});
 
+  Viewpoint eyes = getViewpoint();
+
   // ==== inventory ==== //
   std::optional<Item> held = getHeldItem();
   if (held.has_value()) {
     const ItemSpec &spec = itemSpec(held->type);
     const Model &model   = itemModels[static_cast<std::size_t>(held->type)];
 
-    Viewpoint eyes       = getViewpoint();
     Vector3 itemPosition = eyes.position + Vector3RotateByQuaternion(
                                                spec.handOffset, eyes.rotation);
 
@@ -171,6 +180,26 @@ void Player::draw() {
       renderer.submit(DrawCommand{&model.meshes[i],
                                   &model.materials[model.meshMaterial[i]], mat,
                                   false});
+    }
+
+    // ==== tracker needle ==== //
+    if (held->type == ItemType::Tracker) {
+      // Spin on the screen first, then tilt with the tracker.
+      Quaternion needleRotation = QuaternionMultiply(
+          eyes.rotation,
+          QuaternionFromAxisAngle({0.0f, 1.0f, 0.0f}, getShipDirection()));
+      Vector3 needlePosition =
+          eyes.position + Vector3RotateByQuaternion(
+                              spec.handOffset + SCREEN_OFFSET, eyes.rotation);
+
+      Matrix needleMat =
+          poseMatrix(Vector3One(), Viewpoint{needlePosition, needleRotation});
+      for (int i = 0; i < needleModel.meshCount; i++) {
+        renderer.submit(DrawCommand{
+            &needleModel.meshes[i],
+            &needleModel.materials[needleModel.meshMaterial[i]], needleMat,
+            false});
+      }
     }
   }
 }
@@ -271,9 +300,17 @@ void Player::update(float dt, float gravity, bool handleInput) {
 
 bool Player::giveItem(Item item) {
   for (std::optional<Item> &slot : inventory) {
-    if (slot.has_value()) continue;
+    if (slot) continue;
     slot = item;
     return true;
   }
   return false;
+}
+
+float Player::getShipDirection() const {
+  Vector3 toShip  = {world.getShipPosition() - transform.translation};
+  toShip.y        = 0;
+  Vector3 forward = Vector3RotateByQuaternion(FORWARD, transform.rotation);
+  return atan2f(forward.z * toShip.x - forward.x * toShip.z,
+                forward.x * toShip.x + forward.z * toShip.z);
 }
