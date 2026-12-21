@@ -1,4 +1,6 @@
 #include "objects.hpp"
+
+#include "Assets/Models.hpp"
 #include "Camera/viewpoint.hpp"
 #include "Renderer/renderer.hpp"
 #include <cstddef>
@@ -6,7 +8,6 @@
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
-#include <rlgl.h>
 
 struct ObjectSpec {
   const char *path;
@@ -34,26 +35,15 @@ Objects::Objects(Shader shader) {
   int count = static_cast<int>(std::size(SPECS));
   for (int i = 0; i < count; i++) {
     const ObjectSpec &spec = SPECS[i];
-    Model model            = LoadModel(spec.path);
 
-    for (int m = 0; m < model.materialCount; m++) {
-      model.materials[m].shader = shader;
-    }
-
-    objects[i].model = model;
+    objects[i].model = loadModelWithShader(spec.path, shader);
     objects[i].scale = spec.scale;
   }
 }
 
 Objects::~Objects() {
   for (SceneObject &o : objects) {
-    for (int i = 0; i < o.model.materialCount; i++) {
-      if (o.model.materials[i].maps[MATERIAL_MAP_ALBEDO].texture.id ==
-          rlGetTextureIdDefault())
-        continue;
-      UnloadTexture(o.model.materials[i].maps[MATERIAL_MAP_ALBEDO].texture);
-    }
-    UnloadModel(o.model);
+    unloadModelAndTextures(o.model);
   }
 }
 

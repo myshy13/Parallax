@@ -1,7 +1,12 @@
 #include "player.hpp"
+
+#include "Assets/Models.hpp"
 #include "Assets/assets.hpp"
+#include "Camera/viewpoint.hpp"
 #include "Input/input.hpp"
 #include "Input/inputState.hpp"
+#include "Items/items.hpp"
+#include "Objects/objects.hpp"
 #include "Raylib/collision.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/terrain.hpp"
@@ -9,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <raylib.h>
 #include <raymath.h>
 
@@ -30,11 +36,21 @@ Player::Player(Renderer &renderer, Assets &assets, Input &input,
   transform.translation.y =
       terrain.getHeightAt(transform.translation.x, transform.translation.z);
   grounded = resolveCollisions();
+
+  for (std::size_t i = 0; i < static_cast<std::size_t>(ItemType::Count); i++) {
+    itemModels[i] =
+        loadModelWithShader(ITEM_SPECS[i].modelPath, renderer.getShader());
+  }
 }
 
-// Frees the mesh and maps only; the shader and texture belong to Renderer and
+// Frees player owned items only; the shader and texture belong to Renderer and
 // Assets.
-Player::~Player() { UnloadModel(playerModel); }
+Player::~Player() {
+  UnloadModel(playerModel);
+  for (std::size_t i = 0; i < static_cast<std::size_t>(ItemType::Count); i++) {
+    unloadModelAndTextures(itemModels[i]);
+  }
+}
 
 Vector3 Player::getBodyCentre() const {
   return Vector3Add(transform.translation, {0.0f, transform.scale.y / 2, 0.0f});
@@ -134,8 +150,29 @@ void Player::draw() {
   Vector3 centre         = getBodyCentre();
   Matrix translation     = MatrixTranslate(centre.x, centre.y, centre.z);
   Matrix transformMatrix = scale * rotation * translation;
+  // No shadow: looking down swings the held item inside the body box.
   renderer.submit(DrawCommand{&playerModel.meshes[0], &playerModel.materials[0],
-                              transformMatrix});
+                              transformMatrix, false});
+
+  // ==== inventory ==== //
+  std::optional<Item> held = getHeldItem();
+  if (held.has_value()) {
+    const ItemSpec &spec = itemSpec(held->type);
+    const Model &model   = itemModels[static_cast<std::size_t>(held->type)];
+
+    Viewpoint eyes       = getViewpoint();
+    Vector3 itemPosition = eyes.position + Vector3RotateByQuaternion(
+                                               spec.handOffset, eyes.rotation);
+
+    Matrix mat = poseMatrix({spec.scale, spec.scale, spec.scale},
+                            Viewpoint{itemPosition, eyes.rotation});
+    // No shadow either, or it would float on the ground without a body.
+    for (int i = 0; i < model.meshCount; i++) {
+      renderer.submit(DrawCommand{&model.meshes[i],
+                                  &model.materials[model.meshMaterial[i]], mat,
+                                  false});
+    }
+  }
 }
 
 Viewpoint Player::getViewpoint() const {
@@ -216,4 +253,27 @@ void Player::update(float dt, float gravity, bool handleInput) {
       vel                   = savedVel;
     }
   }
+
+  // ==== hotbar ==== //
+  const std::optional<int> requestedSlot = input.getHotbarSlot();
+  if (handleInput && requestedSlot.has_value() && requestedSlot >= 0 &&
+      requestedSlot < INVENTORY_SLOTS) {
+    selectedSlot = *requestedSlot;
+  }
+  if (handleInput && input.pressed(Action::NextHotbarSlot)) {
+    selectedSlot = (selectedSlot + 1) % INVENTORY_SLOTS;
+  }
+  if (handleInput && input.pressed(Action::PreviousHotbarSlot)) {
+    // + INVENTORY_SLOTS first: in C++, -1 % 3 is -1, not 2
+    selectedSlot = (selectedSlot - 1 + INVENTORY_SLOTS) % INVENTORY_SLOTS;
+  }
+}
+
+bool Player::giveItem(Item item) {
+  for (std::optional<Item> &slot : inventory) {
+    if (slot.has_value()) continue;
+    slot = item;
+    return true;
+  }
+  return false;
 }

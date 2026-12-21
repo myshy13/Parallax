@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Camera/viewpoint.hpp"
+#include "Items/items.hpp"
 #include "Objects/objects.hpp"
 #include "track.hpp"
+
 #include <raylib.h>
 #include <vector>
 
@@ -23,10 +25,16 @@ struct GroundPlacement {
   float time;
 };
 
+struct ItemHandout {
+  Item item;
+  float time;
+};
+
 struct Cutscene {
   float duration;
   // ==== keyframes ==== //
   Track<Viewpoint> camera;
   std::vector<ObjectTrack> objects;
   std::vector<GroundPlacement> after;
+  std::vector<ItemHandout> items;
 };
