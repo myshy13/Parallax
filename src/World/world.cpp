@@ -24,14 +24,17 @@ constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
                                              {1.97f, 2.37f, -2.33f}};
 constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
                                              {2.00f, 2.37f, 8.33f}};
-constexpr float SHIP_SINK_DEPTH = 0.3f;
+constexpr float SHIP_SINK_DEPTH      = .8f;
+constexpr float SHIP_CRASH_PITCH_DEG = 6.5f;
+constexpr float SHIP_CRASH_ROLL_DEG  = -13.0f;
 
 Viewpoint World::placeShipOnTerrain() const {
   Vector2 shipGroundPos =
       hashShipPosition(seed);  // y equates to z in a 3d context
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
   Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
-  Matrix crashTilt = MatrixRotateXYZ({5.f * DEG2RAD, 0, -10.f * DEG2RAD});
+  Matrix crashTilt = MatrixRotateXYZ(
+      {SHIP_CRASH_PITCH_DEG * DEG2RAD, 0, SHIP_CRASH_ROLL_DEG * DEG2RAD});
   Matrix footprint = scale * crashTilt * yaw *
                      MatrixTranslate(shipGroundPos.x, 0, shipGroundPos.y);
 
