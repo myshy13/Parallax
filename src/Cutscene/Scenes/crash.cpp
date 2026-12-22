@@ -3,6 +3,7 @@
 #include "Cutscene/scenes.hpp"
 #include "Items/items.hpp"
 #include "Objects/objects.hpp"
+#include <cmath>
 #include <functional>
 #include <raylib.h>
 #include <raymath.h>
@@ -11,7 +12,6 @@
 constexpr float BLACKOUT_TIME = 9.0f;
 
 // ==== ship ==== //
-constexpr Vector3 SHIP_NOSE = {1.0f, 0.0f, 0.0f};  // the model's nose is +X
 constexpr float DIVE_TIME   = 4.5f;
 constexpr float IMPACT_TIME = 6.0f;  // before the fade to black starts at 7.5 s
 // metres back along the flight line from the wreck, and up from it
@@ -19,6 +19,14 @@ constexpr float SHIP_START_BACK_M = 450.0f;
 constexpr float SHIP_START_UP_M   = 160.0f;
 constexpr float SHIP_DIVE_BACK_M  = 90.0f;
 constexpr float SHIP_DIVE_UP_M    = 30.0f;
+
+// upright ship, nose (+X) along a unit dir: pitch first, then yaw like the wreck
+static Quaternion shipFacing(Vector3 dir) {
+  Quaternion pitch = QuaternionFromAxisAngle({0.0f, 0.0f, 1.0f}, asinf(dir.y));
+  Quaternion yaw =
+      QuaternionFromAxisAngle({0.0f, 1.0f, 0.0f}, -atan2f(dir.z, dir.x));
+  return QuaternionMultiply(yaw, pitch);
+}
 
 Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
   Cutscene cutscene;
@@ -59,13 +67,11 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
 
   // ==== ship ==== //
   // nose along the path to the next key; the last key is the wreck itself
-  ship.path.add(
-      0.0f, Viewpoint{start, QuaternionFromVector3ToVector3(
-                                 SHIP_NOSE, Vector3Normalize(dive - start))});
+  ship.path.add(0.0f,
+                Viewpoint{start, shipFacing(Vector3Normalize(dive - start))});
   ship.path.add(
       DIVE_TIME,
-      Viewpoint{dive, QuaternionFromVector3ToVector3(
-                          SHIP_NOSE, Vector3Normalize(wreck.position - dive))});
+      Viewpoint{dive, shipFacing(Vector3Normalize(wreck.position - dive))});
   ship.path.add(IMPACT_TIME, wreck);
 
   // ==== waking up ==== //
