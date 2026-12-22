@@ -47,7 +47,7 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
                           pitchDeg * DEG2RAD,
                           yawDeg * DEG2RAD + yawToWreck, 0),
                       tint});
-        parachute.path.add(time, {position, QuaternionIdentity()});
+        parachute.path.add(time, {position, QuaternionFromEuler(0,yawToWreck,0)});
       };
 
   key(0.0f, 50.0f, 0.0f, 20.0f, WHITE);
