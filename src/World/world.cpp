@@ -32,7 +32,8 @@ Viewpoint World::placeShipOnTerrain() const {
   Vector2 shipGroundPos =
       hashShipPosition(seed);  // y equates to z in a 3d context
   Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
-  Matrix yaw       = MatrixRotateY(10.f * DEG2RAD);
+  // nose (+X) faces away from spawn, which is assumed to be the origin
+  Matrix yaw       = MatrixRotateY(-atan2f(shipGroundPos.y, shipGroundPos.x));
   Matrix crashTilt = MatrixRotateXYZ(
       {SHIP_CRASH_PITCH_DEG * DEG2RAD, 0, SHIP_CRASH_ROLL_DEG * DEG2RAD});
   Matrix footprint = scale * crashTilt * yaw *
