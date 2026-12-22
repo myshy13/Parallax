@@ -10,27 +10,63 @@
 
 constexpr float BLACKOUT_TIME = 9.0f;
 
-Cutscene crashCutscene(const Viewpoint &eyes) {
+// ==== ship ==== //
+constexpr Vector3 SHIP_NOSE = {1.0f, 0.0f, 0.0f};  // the model's nose is +X
+constexpr float DIVE_TIME   = 4.5f;
+constexpr float IMPACT_TIME = 6.0f;  // before the fade to black starts at 7.5 s
+// metres back along the flight line from the wreck, and up from it
+constexpr float SHIP_START_BACK_M = 450.0f;
+constexpr float SHIP_START_UP_M   = 160.0f;
+constexpr float SHIP_DIVE_BACK_M  = 90.0f;
+constexpr float SHIP_DIVE_UP_M    = 30.0f;
+
+Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
   Cutscene cutscene;
   ObjectTrack parachute{ObjectId::Parachute, {}};
+  ObjectTrack ship{ObjectId::Ship, {}};
+
+  // flat direction of flight: over the player, then on to the wreck
+  const Vector3 flight =
+      Vector3Normalize({wreck.position.x - eyes.position.x, 0.0f,
+                        wreck.position.z - eyes.position.z});
+  const Vector3 start = wreck.position - flight * SHIP_START_BACK_M +
+                        Vector3{0.0f, SHIP_START_UP_M, 0.0f};
+  const Vector3 dive  = wreck.position - flight * SHIP_DIVE_BACK_M +
+                        Vector3{0.0f, SHIP_DIVE_UP_M, 0.0f};
+
+  const float yawToWreck = atan2f(-flight.x, -flight.z);
 
   // y is metres above the player's eyes
   std::function<void(float, float, float, float, Color)> key =
       [&](float time, float y, float pitchDeg, float yawDeg, Color tint) {
         Vector3 position = Vector3Add(eyes.position, {0, y, 0});
-        cutscene.camera.add(time,
-                            Viewpoint{position,
-                                      QuaternionFromEuler(pitchDeg * DEG2RAD,
-                                                          yawDeg * DEG2RAD, 0),
-                                      tint});
+        cutscene.camera.add(
+            time,
+            Viewpoint{position,
+                      QuaternionFromEuler(
+                          pitchDeg * DEG2RAD,
+                          yawDeg * DEG2RAD + yawToWreck, 0),
+                      tint});
         parachute.path.add(time, {position, QuaternionIdentity()});
       };
 
-  key(0.0f, 50.0f, 89.0f, 0.0f, WHITE);
-  key(3.0f, 35.0f, -70.0f, 10.0f, WHITE);
-  key(6.0f, 20.0f, 0.0f, 20.0f, WHITE);
-  key(7.5f, 12.5f, 0.0f, 55.0f, WHITE);
-  key(BLACKOUT_TIME, 0.0f, -89.0f, 90.0f, BLACK);
+  key(0.0f, 50.0f, 0.0f, 20.0f, WHITE);
+  key(3.0f, 35.0f, 76.0f, 5.0f, WHITE);
+  key(4.0f, 30.0f, 30.0f, 5.0f, WHITE);
+  key(5.5f, 22.5f, 2.0f, 1.0f, WHITE);
+  key(7.5f, 12.5f, -5.0f, 0.0f, WHITE);
+  key(BLACKOUT_TIME, 0.0f, -89.0f, 0.0f, BLACK);
+
+  // ==== ship ==== //
+  // nose along the path to the next key; the last key is the wreck itself
+  ship.path.add(
+      0.0f, Viewpoint{start, QuaternionFromVector3ToVector3(
+                                 SHIP_NOSE, Vector3Normalize(dive - start))});
+  ship.path.add(
+      DIVE_TIME,
+      Viewpoint{dive, QuaternionFromVector3ToVector3(
+                          SHIP_NOSE, Vector3Normalize(wreck.position - dive))});
+  ship.path.add(IMPACT_TIME, wreck);
 
   // ==== waking up ==== //
   Viewpoint wake = eyes;
@@ -41,6 +77,7 @@ Cutscene crashCutscene(const Viewpoint &eyes) {
   cutscene.duration = cutscene.camera.end();
 
   cutscene.objects.push_back(std::move(parachute));
+  cutscene.objects.push_back(std::move(ship));
 
   cutscene.after.push_back({ObjectId::ParachuteGround,
                             {-5.0f, 0.0f},

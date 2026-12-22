@@ -70,7 +70,8 @@ public:
   Terrain &getTerrain() { return terrain; }
   const Terrain &getTerrain() const { return terrain; }
 
-  Vector3 getShipPosition() const { return shipPosition; }
+  Vector3 getShipPosition() const { return shipPose.position; }
+  Viewpoint getShipPose() const { return shipPose; }
 
   void setPose(ObjectId id, const Viewpoint &pose);
   void resetPoses();
@@ -90,7 +91,7 @@ private:
   Color skyColour{BLACK};
   std::vector<OBB> colliders;
 
-  Vector3 shipPosition{};
+  Viewpoint shipPose{};
 
   Renderer &renderer;
   Objects objects;

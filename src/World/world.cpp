@@ -90,8 +90,7 @@ World::World(Renderer &renderer)
   groundMaterial.maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
   groundMaterial.shader                           = renderer.getGroundShader();
 
-  Viewpoint shipPose = placeShipOnTerrain();
-  shipPosition       = shipPose.position;
+  shipPose = placeShipOnTerrain();
   objects.setRest(ObjectId::Ship, shipPose);
   Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //
