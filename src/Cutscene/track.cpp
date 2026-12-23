@@ -7,14 +7,14 @@ static float keySpeed(float in, float out) {
   return in * out > 0 ? 2 * in * out / (in + out) : 0;
 }
 
-// cubic Hermite from a to b; the track's first and last keys have zero speed
+// cubic Hermite from a to b; a smooth first or last key has zero speed
 static float curve(float before, float a, float b, float after,
                    const Spans &spans, float u) {
   float speed = (b - a) / spans.across;
   float in    = spans.before > 0 ? (a - before) / spans.before : 0.f;
   float out   = spans.after > 0 ? (after - b) / spans.after : 0.f;
-  float m0    = keySpeed(in, speed) * spans.across;
-  float m1    = keySpeed(speed, out) * spans.across;
+  float m0    = (spans.sharpStart ? speed : keySpeed(in, speed)) * spans.across;
+  float m1    = (spans.sharpEnd ? speed : keySpeed(speed, out)) * spans.across;
 
   float u2 = u * u;
   float u3 = u2 * u;
@@ -66,9 +66,12 @@ static Color blend(const Color &before, const Color &a, const Color &b,
 
 Viewpoint blend(const Viewpoint &before, const Viewpoint &a, const Viewpoint &b,
                 const Viewpoint &after, const Spans &spans, float u) {
-  return {blend(before.position, a.position, b.position, after.position, spans,
-                u),
-          blend(before.rotation, a.rotation, b.rotation, after.rotation, spans,
-                u),
-          blend(before.tint, a.tint, b.tint, after.tint, spans, u)};
+  Spans smoothSpans      = spans;
+  smoothSpans.sharpStart = false;
+  smoothSpans.sharpEnd   = false;
+  return {
+      blend(before.position, a.position, b.position, after.position, spans, u),
+      blend(before.rotation, a.rotation, b.rotation, after.rotation,
+            smoothSpans, u),
+      blend(before.tint, a.tint, b.tint, after.tint, smoothSpans, u)};
 }

@@ -2,6 +2,7 @@
 #include "Cutscene/cameraShake.hpp"
 #include "Cutscene/cutscene.hpp"
 #include "Cutscene/scenes.hpp"
+#include "Cutscene/track.hpp"
 #include "Items/items.hpp"
 #include "Objects/objects.hpp"
 #include <cmath>
@@ -10,7 +11,8 @@
 #include <raymath.h>
 #include <utility>
 
-constexpr float BLACKOUT_TIME = 9.0f;
+constexpr float LANDING_TIME  = 8.5f;
+constexpr float BLACKOUT_TIME = 9.4f;
 
 // ==== ship ==== //
 constexpr float DIVE_TIME   = 4.5f;
@@ -23,6 +25,11 @@ constexpr float SHIP_DIVE_UP_M    = 30.0f;
 
 constexpr float SHAKE_ANGLE    = 1.3f;
 constexpr float SHAKE_DURATION = 2.1f;
+
+// ==== fall ==== //
+// metres above the player's eyes
+constexpr float MAX_HEIGHT     = 50.0f;
+constexpr float LANDING_HEIGHT = 1.0f;
 
 // upright ship, nose (+X) along a unit dir: pitch first, then yaw like the wreck
 static Quaternion shipFacing(Vector3 dir) {
@@ -48,26 +55,31 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
 
   const float yawToWreck = atan2f(-flight.x, -flight.z);
 
-  // y is metres above the player's eyes
-  std::function<void(float, float, float, float, Color)> key =
-      [&](float time, float y, float pitchDeg, float yawDeg, Color tint) {
-        Vector3 position = Vector3Add(eyes.position, {0, y, 0});
+  // falls at one speed until LANDING_TIME, then stays at LANDING_HEIGHT
+  std::function<void(float, float, float, Color)> key =
+      [&](float time, float pitchDeg, float yawDeg, Color tint) {
+        float left       = fmaxf(1.0f - time / LANDING_TIME, 0.0f);
+        float height     = Lerp(LANDING_HEIGHT, MAX_HEIGHT, left);
+        Vector3 position = Vector3Add(eyes.position, {0, height, 0});
         cutscene.camera.add(
             time,
             Viewpoint{position,
                       QuaternionFromEuler(pitchDeg * DEG2RAD,
                                           yawDeg * DEG2RAD + yawToWreck, 0),
-                      tint});
+                      tint},
+            KeyShape::Sharp);
         parachute.path.add(time,
-                           {position, QuaternionFromEuler(0, yawToWreck, 0)});
+                           {position, QuaternionFromEuler(0, yawToWreck, 0)},
+                           KeyShape::Sharp);
       };
 
-  key(0.0f, 50.0f, 0.0f, 20.0f, WHITE);
-  key(3.0f, 35.0f, 76.0f, 5.0f, WHITE);
-  key(4.0f, 30.0f, 30.0f, 5.0f, WHITE);
-  key(5.5f, 22.5f, 2.0f, 1.0f, WHITE);
-  key(7.5f, 12.5f, -5.0f, 0.0f, WHITE);
-  key(BLACKOUT_TIME, 0.0f, -89.0f, 0.0f, BLACK);
+  key(0.0f, 0.0f, 20.0f, WHITE);
+  key(3.0f, 76.0f, 5.0f, WHITE);
+  key(4.0f, 30.0f, 5.0f, WHITE);
+  key(5.5f, 2.0f, 1.0f, WHITE);
+  key(7.5f, -5.0f, 0.0f, WHITE);
+  key(LANDING_TIME, -89.0f, 0.0f, WHITE);
+  key(BLACKOUT_TIME, -89.0f, 0.0f, BLACK);
 
   // ==== ship ==== //
   // nose along the path to the next key; the last key is the wreck itself

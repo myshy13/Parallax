@@ -6,15 +6,20 @@
 #include <raylib.h>
 #include <vector>
 
+enum class KeyShape { Smooth, Sharp };
+
 template <typename T>
 struct Keyframe {
   float time;
   T value;
+  KeyShape shape;
 };
 
 // seconds before, across and after a segment; zero means there is no key there
 struct Spans {
   float before, across, after;
+  bool sharpStart{false};
+  bool sharpEnd{false};
 };
 
 // the value u of the way from a to b, keeping its speed through both keys
@@ -29,7 +34,7 @@ Viewpoint blend(const Viewpoint &before, const Viewpoint &a, const Viewpoint &b,
 template <typename T>
 class Track {
 public:
-  void add(float time, const T &value);
+  void add(float time, const T &value, KeyShape shape = KeyShape::Smooth);
   T sample(float t) const;
 
   bool empty() const { return keys.empty(); }
@@ -40,9 +45,9 @@ private:
 };
 
 template <typename T>
-void Track<T>::add(float time, const T &value) {
+void Track<T>::add(float time, const T &value, KeyShape shape) {
   assert(keys.empty() || time > keys.back().time);
-  keys.push_back({time, value});
+  keys.push_back({time, value, shape});
 }
 
 template <typename T>
@@ -67,7 +72,8 @@ T Track<T>::sample(float t) const {
   const Keyframe<T> &before = i >= 2 ? keys[i - 2] : a;
   const Keyframe<T> &after  = i + 1 < keys.size() ? keys[i + 1] : b;
 
-  Spans spans{a.time - before.time, b.time - a.time, after.time - b.time};
+  Spans spans{a.time - before.time, b.time - a.time, after.time - b.time,
+              a.shape == KeyShape::Sharp, b.shape == KeyShape::Sharp};
   float u = (t - a.time) / spans.across;
 
   return blend(before.value, a.value, b.value, after.value, spans, u);
