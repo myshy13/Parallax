@@ -1,4 +1,5 @@
 #include "Camera/viewpoint.hpp"
+#include "Cutscene/cameraShake.hpp"
 #include "Cutscene/cutscene.hpp"
 #include "Cutscene/scenes.hpp"
 #include "Items/items.hpp"
@@ -19,6 +20,9 @@ constexpr float SHIP_START_BACK_M = 450.0f;
 constexpr float SHIP_START_UP_M   = 160.0f;
 constexpr float SHIP_DIVE_BACK_M  = 90.0f;
 constexpr float SHIP_DIVE_UP_M    = 30.0f;
+
+constexpr float SHAKE_ANGLE    = 1.3f;
+constexpr float SHAKE_DURATION = 2.1f;
 
 // upright ship, nose (+X) along a unit dir: pitch first, then yaw like the wreck
 static Quaternion shipFacing(Vector3 dir) {
@@ -73,6 +77,8 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
       DIVE_TIME,
       Viewpoint{dive, shipFacing(Vector3Normalize(wreck.position - dive))});
   ship.path.add(IMPACT_TIME, wreck);
+
+  cutscene.shakes.push_back({IMPACT_TIME, SHAKE_DURATION, SHAKE_ANGLE});
 
   // ==== waking up ==== //
   Viewpoint wake = eyes;
