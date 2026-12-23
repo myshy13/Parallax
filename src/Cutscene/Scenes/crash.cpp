@@ -23,8 +23,11 @@ constexpr float SHIP_START_UP_M   = 160.0f;
 constexpr float SHIP_DIVE_BACK_M  = 90.0f;
 constexpr float SHIP_DIVE_UP_M    = 30.0f;
 
-constexpr float SHAKE_ANGLE    = 1.3f;
-constexpr float SHAKE_DURATION = 2.1f;
+constexpr float IMPACT_SHAKE_ANGLE    = 1.3f;
+constexpr float IMPACT_SHAKE_DURATION = 2.1f;
+
+constexpr float LANDING_SHAKE_ANGLE    = 1.5f;
+constexpr float LANDING_SHAKE_DURATION = .5f;
 
 // ==== fall ==== //
 // metres above the player's eyes
@@ -90,7 +93,10 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
       Viewpoint{dive, shipFacing(Vector3Normalize(wreck.position - dive))});
   ship.path.add(IMPACT_TIME, wreck);
 
-  cutscene.shakes.push_back({IMPACT_TIME, SHAKE_DURATION, SHAKE_ANGLE});
+  cutscene.shakes.push_back(
+      CameraShake{IMPACT_TIME, IMPACT_SHAKE_DURATION, IMPACT_SHAKE_ANGLE});
+  cutscene.shakes.push_back(
+      CameraShake{LANDING_TIME, LANDING_SHAKE_DURATION, LANDING_SHAKE_ANGLE});
 
   // ==== waking up ==== //
   Viewpoint wake = eyes;
