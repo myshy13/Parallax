@@ -16,7 +16,7 @@ constexpr float BLACKOUT_TIME = 9.4f;
 
 // ==== ship ==== //
 constexpr float DIVE_TIME   = 4.5f;
-constexpr float IMPACT_TIME = 6.0f;  // before the fade to black starts at 7.5 s
+constexpr float IMPACT_TIME = 6.0f;  // before the fade to black starts at 8.5 s
 // metres back along the flight line from the wreck, and up from it
 constexpr float SHIP_START_BACK_M = 450.0f;
 constexpr float SHIP_START_UP_M   = 160.0f;
