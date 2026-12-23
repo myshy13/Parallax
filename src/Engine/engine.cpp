@@ -71,7 +71,13 @@ void Engine::frame() {
   double start = GetTime();
   input.update();
   Viewpoint view;
-  if (input.pressed(Action::ToggleFreecam)) freecam = !freecam;
+  if (input.pressed(Action::ToggleFreecam)) {
+    freecam = !freecam;
+    // if freecam was just turned on
+    if (freecam) {
+      camera.up = UP;
+    }
+  }
   if (cutscenes.active()) {
     if (input.pressed(Action::SkipCutscene)) {
       cutscenes.skip();
