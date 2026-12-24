@@ -107,6 +107,18 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
     endif()
     add_test(NAME track COMMAND track_test)
 
+    add_executable(shake_test
+        tests/cutscene/shake_test.cpp
+        src/Cutscene/cameraShake.cpp)
+    target_include_directories(shake_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(shake_test PRIVATE raylib)
+    if(MSVC)
+        target_compile_options(shake_test PRIVATE /W4)
+    else()
+        target_compile_options(shake_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME shake COMMAND shake_test)
+
     add_executable(ship_position_test tests/world/ship_position_test.cpp)
     target_include_directories(ship_position_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(ship_position_test PRIVATE raylib)
@@ -116,4 +128,10 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
         target_compile_options(ship_position_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME ship_position COMMAND ship_position_test)
+
+    # builds and runs every test
+    add_custom_target(run_tests
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        DEPENDS terrain_test track_test shake_test ship_position_test
+        USES_TERMINAL)
 endif()
