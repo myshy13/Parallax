@@ -6,6 +6,7 @@
 #include <raylib.h>
 #include <vector>
 
+// Smooth eases through the key; Sharp lets the position change speed at once
 enum class KeyShape { Smooth, Sharp };
 
 template <typename T>
@@ -22,7 +23,7 @@ struct Spans {
   bool sharpEnd{false};
 };
 
-// the value u of the way from a to b, keeping its speed through both keys
+// the value u of the way from a to b, keeping its speed through smooth keys
 Vector3 blend(const Vector3 &before, const Vector3 &a, const Vector3 &b,
               const Vector3 &after, const Spans &spans, float u);
 Quaternion blend(const Quaternion &before, const Quaternion &a,
