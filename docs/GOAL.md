@@ -101,7 +101,7 @@ This stage builds a small cutscene system and uses it for one cutscene: the cras
 - **Fog first:** Stage 1's last step (hiding the ground's edge). A camera in the air sees the edge of the loaded terrain, so the cutscene needs it.
 - **A game state:** the game is either playing or in a cutscene. In a cutscene, player input is ignored except a skip key, and the camera follows the cutscene instead of the player.
 - **Tracks on a timeline:** a cutscene is a length in seconds plus tracks, each a list of keyframes (a time and a value). Playing it means reading every track at the current time.
-  - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently.
+  - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently, except where a move should be sudden (the landing).
   - **Ship:** its transform along a path, ending exactly where `World` places the wreck.
   - **Parachute:** the protagonist ejecting and coming down under a failing parachute, a transform along a path like the ship's, ending where the player wakes up.
   - **Events:** things that happen at a moment or over a span: fade to and from black (the blackout) and camera shake.
