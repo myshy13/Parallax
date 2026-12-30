@@ -15,7 +15,7 @@ struct ObjectSpec {
 };
 
 static constexpr ObjectSpec SPECS[] = {
-    {"assets/models/ship.glb", {0.8f, 1.f, 0.8f}},      // Ship
+    {"assets/models/ship.glb", {1, 1, 1}},              // Ship
     {"assets/models/parachute.glb", {1, 1, 1}},         // Parachute
     {"assets/models/parachute_ground.glb", {1, 1, 1}},  // ParachuteGround
 };

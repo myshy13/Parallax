@@ -17,21 +17,41 @@
 #include <vector>
 
 // ==== ship collider bounds, in the model's own space ==== //
-constexpr BoundingBox SHIP_HULL_BOUNDS{{-6.02f, 0.0f, -2.78f},
-                                       {6.25f, 3.53f, 2.79f}};
-// Thin planks, so each wing is its own box and the space under it stays open.
-constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
-                                             {1.97f, 2.37f, -2.33f}};
-constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
-                                             {2.00f, 2.37f, 8.33f}};
-constexpr float SHIP_SINK_DEPTH      = .8f;
-constexpr float SHIP_CRASH_PITCH_DEG = 6.5f;
-constexpr float SHIP_CRASH_ROLL_DEG  = -13.0f;
+// The hull's bottom corners also place the wreck on the ground.
+constexpr BoundingBox SHIP_HULL_BOUNDS{{-5.0f, 0.0f, -1.6f},
+                                       {2.9f, 2.6f, 1.6f}};
+constexpr BoundingBox SHIP_CENTRE_BOUNDS[] = {
+    SHIP_HULL_BOUNDS,
+    {{2.9f, 0.25f, -1.45f}, {4.3f, 2.35f, 1.45f}},    // nose, back half
+    {{4.3f, 0.48f, -1.05f}, {5.7f, 1.88f, 1.05f}},    // nose, front half
+    {{-4.5f, 2.6f, -0.83f}, {3.8f, 3.06f, 0.83f}},    // cockpit and spine
+    {{-5.75f, 0.67f, -0.75f}, {-5.0f, 2.17f, 0.75f}}  // main nozzle
+};
+// Parts on the +Z side; each also gets a mirrored box on the -Z side.
+// Thin planks for the wings, so the space under them stays open.
+constexpr BoundingBox SHIP_SIDE_BOUNDS[] = {
+    {{-4.7f, 0.62f, 1.9f}, {1.35f, 2.22f, 3.54f}},    // engine
+    {{-3.95f, 1.14f, 3.54f}, {-0.36f, 1.53f, 5.0f}},  // wing, inner half
+    {{-4.1f, 1.12f, 5.0f}, {-1.4f, 1.4f, 5.95f}},     // wing, outer half
+    {{-4.1f, 1.12f, 5.95f}, {-2.15f, 2.07f, 6.43f}},  // winglet
+    {{-5.14f, 2.15f, 1.03f}, {-2.4f, 4.23f, 1.91f}}   // tail fin
+};
+
+constexpr float SHIP_SINK_DEPTH      = .5f;
+constexpr float SHIP_CRASH_ROLL_DEG  = 6.5f;
+constexpr float SHIP_CRASH_PITCH_DEG = -13.0f;
+
+// the same box on the other side of the ship's centre line
+static constexpr BoundingBox mirrorZ(const BoundingBox &box) {
+  return {{box.min.x, box.min.y, -box.max.z},
+          {box.max.x, box.max.y, -box.min.z}};
+}
 
 Viewpoint World::placeShipOnTerrain() const {
   Vector2 shipGroundPos =
       hashShipPosition(seed);  // y equates to z in a 3d context
-  Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
+  Vector3 shipScale = objects.getScale(ObjectId::Ship);
+  Matrix scale      = MatrixScale(shipScale.x, shipScale.y, shipScale.z);
   // nose (+X) faces away from spawn, which is assumed to be the origin
   Matrix yaw       = MatrixRotateY(-atan2f(shipGroundPos.y, shipGroundPos.x));
   Matrix crashTilt = MatrixRotateXYZ(
@@ -94,9 +114,12 @@ World::World(Renderer &renderer)
   objects.setRest(ObjectId::Ship, shipPose);
   Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_HULL_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_NEG_Z_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_POS_Z_BOUNDS));
+  for (const BoundingBox &bounds : SHIP_CENTRE_BOUNDS)
+    colliders.push_back(GetOBBFromMatrix(shipMatrix, bounds));
+  for (const BoundingBox &bounds : SHIP_SIDE_BOUNDS) {
+    colliders.push_back(GetOBBFromMatrix(shipMatrix, bounds));
+    colliders.push_back(GetOBBFromMatrix(shipMatrix, mirrorZ(bounds)));
+  }
 
   Shader shader     = renderer.getGroundShader();
   int seedOffsetLoc = GetShaderLocation(shader, "seedOffset");
