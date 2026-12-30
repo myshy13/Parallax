@@ -34,6 +34,8 @@ constexpr float LANDING_SHAKE_DURATION = .5f;
 constexpr float MAX_HEIGHT     = 50.0f;
 constexpr float LANDING_HEIGHT = 1.0f;
 
+constexpr float DOWN_PITCH = -89.0f;
+
 // upright ship, nose (+X) along a unit dir: pitch first, then yaw like the wreck
 static Quaternion shipFacing(Vector3 dir) {
   Quaternion pitch = QuaternionFromAxisAngle({0.0f, 0.0f, 1.0f}, asinf(dir.y));
@@ -81,8 +83,8 @@ Cutscene crashCutscene(const Viewpoint &eyes, const Viewpoint &wreck) {
   key(4.0f, 30.0f, 5.0f, WHITE);
   key(5.5f, 2.0f, 1.0f, WHITE);
   key(7.5f, -5.0f, 0.0f, WHITE);
-  key(LANDING_TIME, -89.0f, 0.0f, WHITE);
-  key(BLACKOUT_TIME, -89.0f, 0.0f, BLACK);
+  key(LANDING_TIME, DOWN_PITCH, 0.0f, WHITE);
+  key(BLACKOUT_TIME, DOWN_PITCH, 0.0f, BLACK);
 
   // ==== ship ==== //
   // nose along the path to the next key; the last key is the wreck itself
