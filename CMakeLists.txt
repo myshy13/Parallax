@@ -144,6 +144,8 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN)
     # builds and runs every test
     add_custom_target(run_tests
         COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+            "$<$<BOOL:$<CONFIG>>:-C;$<CONFIG>>"  # no build type, no -C
+        COMMAND_EXPAND_LISTS
         DEPENDS terrain_test track_test shake_test sharp_key_test
             ship_position_test
         USES_TERMINAL)
