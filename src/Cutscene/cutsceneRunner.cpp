@@ -2,6 +2,7 @@
 #include "Camera/viewpoint.hpp"
 #include "cameraShake.hpp"
 #include "cutscene.hpp"
+#include <cassert>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
@@ -9,6 +10,11 @@
 #include <vector>
 
 void CutsceneRunner::start(Cutscene c) {
+  // a track with no keys has nothing to sample
+  assert(!c.camera.empty());
+  for ([[maybe_unused]] const ObjectTrack &track : c.objects)
+    assert(!track.path.empty());
+
   finish();  // just in case a cutscene is already playing
   current = std::move(c);
   time    = 0.f;
