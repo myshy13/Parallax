@@ -1,9 +1,11 @@
 // Tests that Sharp keys move at one speed and Smooth keys still ease.
+#include "Camera/viewpoint.hpp"
 #include "Cutscene/track.hpp"
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <raylib.h>
+#include <raymath.h>
 #include <vector>
 
 struct Key {
@@ -240,6 +242,32 @@ void testKeysAndOutside() {
                       "6: before one Sharp key", "6: after one Sharp key");
 }
 
+// ==== behaviour 7 ==== //
+
+void testOnlyPositionIsSharp() {
+  const Viewpoint from{FALL_START, QuaternionIdentity(), BLACK};
+  const Viewpoint to{LANDING, QuaternionFromEuler(1.0f, 0.0f, 0.0f), WHITE};
+  Track<Viewpoint> sharp;
+  Track<Viewpoint> smooth;
+  sharp.add(FALL_START_S, from, SHARP);
+  sharp.add(LANDING_S, to, SHARP);
+  smooth.add(FALL_START_S, from, SMOOTH);
+  smooth.add(LANDING_S, to, SMOOTH);
+
+  for (float fraction : FRACTIONS) {
+    float t        = FALL_START_S + (LANDING_S - FALL_START_S) * fraction;
+    float done     = (t - FALL_START_S) / (LANDING_S - FALL_START_S);
+    Viewpoint got  = sharp.sample(t);
+    Viewpoint want = smooth.sample(t);
+    checkNear(got.position, Vector3Lerp(FALL_START, LANDING, done), t,
+              "7: position is steady between Sharp keys");
+    check(QuaternionEquals(got.rotation, want.rotation),
+          "7: rotation still eases between Sharp keys");
+    check(ColorIsEqual(got.tint, want.tint),
+          "7: tint still eases between Sharp keys");
+  }
+}
+
 // ==== schema ==== //
 
 void testEmptyAndEnd() {
@@ -259,6 +287,7 @@ int main() {
   testGentleEnds();
   testDefaultIsSmooth();
   testKeysAndOutside();
+  testOnlyPositionIsSharp();
   testEmptyAndEnd();
 
   std::printf("%d checks, %d failures\n", checks, fails);
