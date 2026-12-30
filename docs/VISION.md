@@ -103,6 +103,8 @@ GLSL shader work: atmospheric scattering, normal-mapped lighting, a glow or bloo
 ### Cutscenes
 
 - A wake cutscene after the crash: the camera flies toward the sun, then glides back into the player's eyes
+- Letterbox bars during a cutscene (decoration only)
+- A line of on-screen text. First use: "I must've been here longer than I thought." when the player finds the buried ship (DECIDED in docs/story/opening.md), so it is triggered in play, not by the crash cutscene
 
 ### Technology
 

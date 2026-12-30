@@ -101,10 +101,10 @@ This stage builds a small cutscene system and uses it for one cutscene: the cras
 - **Fog first:** Stage 1's last step (hiding the ground's edge). A camera in the air sees the edge of the loaded terrain, so the cutscene needs it.
 - **A game state:** the game is either playing or in a cutscene. In a cutscene, player input is ignored except a skip key, and the camera follows the cutscene instead of the player.
 - **Tracks on a timeline:** a cutscene is a length in seconds plus tracks, each a list of keyframes (a time and a value). Playing it means reading every track at the current time.
-  - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently.
+  - **Camera:** position along a smooth curve through its keyframes, rotation blended between keyframes, with easing so moves start and stop gently, except where a move should be sudden (the landing).
   - **Ship:** its transform along a path, ending exactly where `World` places the wreck.
   - **Parachute:** the protagonist ejecting and coming down under a failing parachute, a transform along a path like the ship's, ending where the player wakes up.
-  - **Events:** things that happen at a moment or over a span: fade to and from black (the blackout), letterbox bars, camera shake, a line of on-screen text.
+  - **Events:** things that happen at a moment or over a span: fade to and from black (the blackout) and camera shake.
 - **Handover:** at the end (or on skip), the camera hands over to the player's viewpoint, where they landed, away from the ship. The viewpoint is already separate from movement (Stage 1), so this is a swap, not a rewrite.
 - **The crash cutscene:** written in C++ as data (lists of keyframes), using the existing ship, terrain, sky and lighting.
 - **The tracker:** after the handover, the player can find the ship by following a tracker on their belt. How it shows the way is decided in play.
@@ -120,7 +120,7 @@ Something watchable exists at every point; the order is a guide.
 4. Easing, and a smooth curve through the keyframes
 5. Camera rotation between keyframes
 6. A ship track, then a parachute track
-7. Events: fade, letterbox, shake, text
+7. Events: fade, shake
 8. The crash cutscene itself, tuned in play
 9. The tracker and the buried ship
 10. Polish
@@ -134,11 +134,11 @@ Something watchable exists at every point; the order is a guide.
 
 ### Assets
 
-A placeholder parachute (a few shapes). The ship, terrain, sky and lighting already exist; the text uses the existing font.
+A placeholder parachute (a few shapes). The ship, terrain, sky and lighting already exist.
 
 ### Out of scope for Stage 2
 
-Dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, sound and music, character animation, particles (fire, smoke, dust), more than one cutscene. Parked in VISION.md.
+Letterbox bars, on-screen text, dialogue, branching or choices, a cutscene editor, cutscenes loaded from files, sound and music, character animation, particles (fire, smoke, dust), more than one cutscene. Parked in VISION.md.
 
 ## Later stages (not committed)
 

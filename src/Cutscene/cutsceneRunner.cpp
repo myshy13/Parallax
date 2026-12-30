@@ -1,5 +1,6 @@
 #include "cutsceneRunner.hpp"
 #include "Camera/viewpoint.hpp"
+#include "cameraShake.hpp"
 #include "cutscene.hpp"
 #include <optional>
 #include <raylib.h>
@@ -43,7 +44,11 @@ void CutsceneRunner::skip() { finish(); }
 
 std::optional<Viewpoint> CutsceneRunner::getViewpoint() const {
   if (!current.has_value()) return std::nullopt;
-  return Viewpoint{current.value().camera.sample(time)};
+  Viewpoint view = Viewpoint{current.value().camera.sample(time)};
+  for (const CameraShake &shake : current->shakes)
+    view.rotation =
+        QuaternionMultiply(view.rotation, shakeRotation(shake, time));
+  return view;
 }
 
 std::vector<ObjectPose> CutsceneRunner::getObjectPoses() const {

@@ -3,6 +3,7 @@
 #include "Camera/viewpoint.hpp"
 #include "Items/items.hpp"
 #include "Objects/objects.hpp"
+#include "cameraShake.hpp"
 #include "track.hpp"
 
 #include <raylib.h>
@@ -37,4 +38,5 @@ struct Cutscene {
   std::vector<ObjectTrack> objects;
   std::vector<GroundPlacement> after;
   std::vector<ItemHandout> items;
+  std::vector<CameraShake> shakes;
 };
