@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <optional>
 #include <raylib.h>
+#include <span>
 #include <raymath.h>
 
 enum class ObjectId { Ship, Parachute, ParachuteGround, Count };
@@ -32,7 +33,8 @@ public:
   void draw(Renderer &renderer) const;
 
   Vector3 getScale(ObjectId id) const;
-  
+  static std::span<const BoundingBox> getBounds(ObjectId id);
+
 
 private:
   std::array<SceneObject, static_cast<size_t>(ObjectId::Count)> objects;

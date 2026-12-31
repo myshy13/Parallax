@@ -2,23 +2,27 @@
 
 #include "Assets/Models.hpp"
 #include "Camera/viewpoint.hpp"
+#include "ObjectConfigs/ship.hpp"
 #include "Renderer/renderer.hpp"
 #include <cstddef>
 #include <iterator>
 #include <optional>
 #include <raylib.h>
 #include <raymath.h>
+#include <span>
 
 struct ObjectSpec {
   const char *path;
   Vector3 scale;
+  std::span<const BoundingBox> bounds;
 };
 
 static constexpr ObjectSpec SPECS[] = {
-    {"assets/models/ship.glb", {0.8f, 1.f, 0.8f}},      // Ship
-    {"assets/models/parachute.glb", {1, 1, 1}},         // Parachute
-    {"assets/models/parachute_ground.glb", {1, 1, 1}},  // ParachuteGround
+    {"assets/models/ship.glb", {1, 1, 1}, SHIP_BOUNDS},     // Ship
+    {"assets/models/parachute.glb", {1, 1, 1}, {}},         // Parachute
+    {"assets/models/parachute_ground.glb", {1, 1, 1}, {}},  // ParachuteGround
 };
+
 static_assert(std::size(SPECS) == static_cast<std::size_t>(ObjectId::Count));
 
 // Scale, then rotate, then move, so the scale never skews or shifts the object.
@@ -57,6 +61,10 @@ void Objects::setRest(ObjectId id, const Viewpoint &pose) {
 
 Vector3 Objects::getScale(ObjectId id) const {
   return objects[static_cast<size_t>(id)].scale;
+}
+
+std::span<const BoundingBox> Objects::getBounds(ObjectId id) {
+  return SPECS[static_cast<size_t>(id)].bounds;
 }
 
 void Objects::resetPoses() {

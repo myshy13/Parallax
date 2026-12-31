@@ -4,11 +4,8 @@ What is left of Stage 2 (`docs/GOAL.md`), in order. The inventory, the tracker, 
 (fade and camera shake) are built; their steps are in this file's git history.
 
 1. **Step 10, polish**, including the open fixes in `context.md`. The ones you can do alone:
-    - `engine.cpp`: include `<cmath>`; name the `0.95f` view-radius smoothing constant.
     - `auto` in `world.cpp`, `terrain.cpp`, `Lighting.cpp`, `collision.hpp`; missing final newlines in `objects.hpp` and
       `engine.hpp`.
-    - `placeShipOnTerrain` repeats the ship's scale that `SPECS` in `objects.cpp` already holds.
-    - `CutsceneRunner::start` should assert every track has keys.
 2. **Recheck `bugs.md` (the player's body showing in cutscenes).** Until 2026-12-20 CLion's run configuration
    launched an old Release build (`build/parallax`) instead of the one it had just built, which may explain a fix that
    "didn't work". Run the Debug build now and see if it still happens.

@@ -1,12 +1,14 @@
 #include "world.hpp"
 #include "Camera/viewpoint.hpp"
 #include "Lighting/light.hpp"
+#include "Objects/ObjectConfigs/ship.hpp"
 #include "Objects/objects.hpp"
 #include "Renderer/renderer.hpp"
 #include "Terrain/heightPoints.hpp"
 #include "Terrain/terrain.hpp"
 #include "rlgl.h"
 #include "seedHelpers.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -16,26 +18,19 @@
 #include <unordered_set>
 #include <vector>
 
-// ==== ship collider bounds, in the model's own space ==== //
-constexpr BoundingBox SHIP_HULL_BOUNDS{{-6.02f, 0.0f, -2.78f},
-                                       {6.25f, 3.53f, 2.79f}};
-// Thin planks, so each wing is its own box and the space under it stays open.
-constexpr BoundingBox SHIP_WING_NEG_Z_BOUNDS{{-0.03f, 2.17f, -8.33f},
-                                             {1.97f, 2.37f, -2.33f}};
-constexpr BoundingBox SHIP_WING_POS_Z_BOUNDS{{-0.03f, 2.117f, 2.30f},
-                                             {2.00f, 2.37f, 8.33f}};
-constexpr float SHIP_SINK_DEPTH      = .8f;
-constexpr float SHIP_CRASH_PITCH_DEG = 6.5f;
-constexpr float SHIP_CRASH_ROLL_DEG  = -13.0f;
+constexpr float SHIP_SINK_DEPTH      = .5f;
+constexpr float SHIP_CRASH_ROLL_DEG  = 6.5f;
+constexpr float SHIP_CRASH_PITCH_DEG = -13.0f;
 
 Viewpoint World::placeShipOnTerrain() const {
   Vector2 shipGroundPos =
       hashShipPosition(seed);  // y equates to z in a 3d context
-  Matrix scale     = MatrixScale(0.8f, 1.f, 0.8f);
+  Vector3 shipScale = objects.getScale(ObjectId::Ship);
+  Matrix scale      = MatrixScale(shipScale.x, shipScale.y, shipScale.z);
   // nose (+X) faces away from spawn, which is assumed to be the origin
   Matrix yaw       = MatrixRotateY(-atan2f(shipGroundPos.y, shipGroundPos.x));
   Matrix crashTilt = MatrixRotateXYZ(
-      {SHIP_CRASH_PITCH_DEG * DEG2RAD, 0, SHIP_CRASH_ROLL_DEG * DEG2RAD});
+      {SHIP_CRASH_ROLL_DEG * DEG2RAD, 0, SHIP_CRASH_PITCH_DEG * DEG2RAD});
   Matrix footprint = scale * crashTilt * yaw *
                      MatrixTranslate(shipGroundPos.x, 0, shipGroundPos.y);
 
@@ -94,9 +89,9 @@ World::World(Renderer &renderer)
   objects.setRest(ObjectId::Ship, shipPose);
   Matrix shipMatrix = poseMatrix(objects.getScale(ObjectId::Ship), shipPose);
   // ==== colliders ==== //
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_HULL_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_NEG_Z_BOUNDS));
-  colliders.push_back(GetOBBFromMatrix(shipMatrix, SHIP_WING_POS_Z_BOUNDS));
+  for (const BoundingBox &bounds : Objects::getBounds(ObjectId::Ship)) {
+    colliders.push_back(GetOBBFromMatrix(shipMatrix, bounds));
+  }
 
   Shader shader     = renderer.getGroundShader();
   int seedOffsetLoc = GetShaderLocation(shader, "seedOffset");

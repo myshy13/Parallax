@@ -12,11 +12,14 @@
 #include "World/world.hpp"
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <optional>
 #include <raylib.h>
 
 // Longest step the simulation takes; a longer frame runs slow, not in one jump.
 constexpr float MAX_STEP_SECONDS = 0.05f;
+// Share of the gap to the target view radius left after each 1/60 s.
+constexpr float VIEW_RADIUS_KEEP = 0.95f;
 
 Window::Window(const EngineConfig &conf) {
   SetConfigFlags(conf.flags);
@@ -92,7 +95,7 @@ void Engine::frame() {
   }
   const float targetRadius =
       cutscenes.active() ? CUTSCENE_VIEW_RADIUS_M : VIEW_RADIUS_M;
-  const float keep = powf(0.95f, dt * 60.0f);
+  const float keep = powf(VIEW_RADIUS_KEEP, dt * 60.0f);
   viewRadius = targetRadius + (viewRadius - targetRadius) * keep;
   if (freecam) {
     UpdateCamera(&camera, CAMERA_FREE);
