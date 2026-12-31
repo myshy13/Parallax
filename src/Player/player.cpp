@@ -82,7 +82,7 @@ bool Player::applyContact(Vector3 normal, float depth) {
     // Floor: push straight up, so a slope can't be crept down.
     transform.translation.y += push / normal.y;
     vel.y = std::max(vel.y, 0.0f);
-    return true;
+    return vel.y <= 0.0f;
   } else if (normal.y <= -minFloorNormalY) {
     // Ceiling: push out along the normal, so it never pushes further down than
     // the overlap. On the ground, walking into it stops like a wall; in the
